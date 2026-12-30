@@ -19,7 +19,7 @@ const INSTRUCTIUNI = (r, cazuri) => {
 <h2>Prima gardă, pas cu pas</h2>
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacientul nou apare în listă cu un punct galben. Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
-  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii sau analize de sânge. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
+  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
   <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
   <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare.</li>
@@ -29,6 +29,10 @@ const INSTRUCTIUNI = (r, cazuri) => {
 <div class="start-card">
   <p><strong>Un exemplu.</strong> Un pacient stabil are durere în fosa iliacă dreaptă. Ceri analize și ecografie. Ecografia arată un apendice inflamat, așa că pui diagnosticul de apendicită și operezi cu echipa parțială. Fiind o operație mică, cealaltă jumătate a echipei rămâne liberă pentru o altă urgență.</p>
 </div>
+
+<h2>Nivelurile</h2>
+${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
+<p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil, jocul nu îți spune care pacient e o capcană; afli în debriefing. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
 
 <h2>Cum se punctează</h2>
 <p>Fiecare caz are o greutate de la ${Math.min(...greutati)} la ${Math.max(...greutati)}, după gravitate. Scorul gărzii, de la 0 la 100, arată cât ai obținut din punctele tuturor cazurilor.</p>
@@ -78,12 +82,14 @@ ${lista([
 <h2>Regulile spitalului</h2>
 ${lista([
     r.paturi + " paturi pe secție, " + r.ati + " locuri la ATI, " + r.sange + " unități de sânge, " + r.sali + " săli de operație.",
-    "Vin între " + r.pacientiPeGarda[0] + " și " + r.pacientiPeGarda[1] + " pacienți, și noaptea. Un pacient netratat se poate agrava în orice minut.",
+    "Vin între " + r.pacientiPeGarda[0] + " și " + r.pacientiPeGarda[1] + " pacienți, și noaptea" + r.niveluri.filter((x) => x.pacientiPeGarda).map((x) => "; la " + x.nume + ", între " + x.pacientiPeGarda.join(" și ")).join("") + ". Un pacient netratat se poate agrava în orice minut.",
     "Ai o singură echipă chirurgicală. Întreagă, face orice operație. Echipa parțială începe singură doar operații mici.",
     "Dacă echipa e deja în sală, o poți împărți pentru încă o operație. O operație mare făcută cu jumătate din echipă durează mai mult și are riscuri mai mari.",
-    "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize, îi scoate de la coadă.",
+    "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize și ECG, îi scoate de la coadă.",
     "La un pacient stabil, CT-ul se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
+    "La un pacient foarte instabil, CT-ul poate să nu se poată face. Ocupă totuși aparatul " + r.aparate.ct.durata + " minute și nu primești niciun rezultat.",
     "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
+    "ECG-ul se face la pat, oricând în afară de sală, și vine în " + r.ecg.durata + " minute. Nu ține loc de imagistică.",
     "Pleurostoma se face în UPU, fără sală și fără echipă.",
     "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",

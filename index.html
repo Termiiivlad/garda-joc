@@ -19,6 +19,7 @@
     <p class="start-intro">Ești chirurgul de gardă 24 de ore, de la 08:00 la 08:00. Hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
     <p><a class="secundar" id="la-instructiuni" href="#instructiuni">Instrucțiuni și reguli</a></p>
     <section class="start-card" id="partida-salvata" hidden></section>
+    <fieldset class="niveluri" id="niveluri"></fieldset>
     <section class="start-card zilei" id="garda-zilei"></section>
     <form id="formular-start">
       <label for="seed">Altă gardă, după seed</label>
@@ -26,7 +27,7 @@
         <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
         <button class="secundar" type="submit">Începe garda</button>
       </div>
-      <p class="nota">Același seed aduce aceiași pacienți, la aceleași ore și cu același noroc.</p>
+      <p class="nota">La același nivel, același seed aduce aceiași pacienți, la aceleași ore și cu același noroc.</p>
     </form>
     <p class="nota" id="instalare" hidden></p>
     <section id="garzi-jucate" hidden></section>
@@ -53,7 +54,7 @@
       <div class="viteze" id="viteze" role="group" aria-label="Viteza timpului"></div>
       <p class="bara-nota" id="bara-nota"></p>
       <button class="ultimul" id="ultimul" type="button" hidden></button>
-      <p class="seed">Seed <strong id="seed-curent"></strong></p>
+      <p class="seed">Nivel <strong id="nivel-curent"></strong>, seed <strong id="seed-curent"></strong></p>
     </header>
 
     <section class="cronologie" id="cronologie" aria-label="Programul sălilor"></section>
@@ -81,12 +82,16 @@
     <nav class="vederi" id="vederi" aria-label="Panouri"></nav>
   </div>
 
+  <!-- Doar la nivelul Ușor: ce înseamnă cuvântul atins. -->
+  <aside id="lamurire" class="lamurire" aria-live="polite" aria-label="Explicație" hidden></aside>
+
   <main id="ecran-final" class="final" hidden></main>
 
   <!-- Scripturi clasice, în ordine: jocul se deschide cu dublu-click, fără server. -->
   <script src="js/cazuri.js"></script>
   <script src="js/reguli.js"></script>
   <script src="js/motor.js"></script>
+  <script src="js/explicatii.js"></script>
   <script src="js/instructiuni.js"></script>
   <script src="js/interfata.js"></script>
 </body>

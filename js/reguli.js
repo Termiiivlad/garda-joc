@@ -13,6 +13,15 @@ const REGULI = {
 
   // Pacienții gărzii, trași la sorți din cazuri.js
   pacientiPeGarda: [14, 18],             // aprobat de autor, minim și maxim
+  // Nivelurile de dificultate (cerute de autor). capcane: partea din pacienți cu o prezentare mai puțin tipică, dacă sunt destule în cazuri.js.
+  // explicatii: cuvintele din fișă se pot atinge, iar analizele arată valorile normale (js/explicatii.js). pacientiPeGarda: în locul celui general.
+  // Bolile, riscurile și punctajul sunt aceleași la toate.
+  niveluri: [
+    { id: "usor", nume: "Ușor", capcane: 0, explicatii: true, indicii: 5, pacientiPeGarda: [8, 10],
+      descriere: "Mai puțini pacienți, explicații la fiecare semn, analiză și boală, și 5 indicii. Nu îți trebuie cunoștințe medicale." },
+    { id: "mediu", nume: "Mediu", capcane: 0, descriere: "Cazuri tipice, fără explicații. Pentru studenți și rezidenți în primul an." },
+    { id: "dificil", nume: "Dificil", capcane: 0.3, descriere: "O parte dintre pacienți nu arată ca în carte. Pentru rezidenți mari și specialiști." }
+  ],
   // Când vin: „pondere” este partea din pacienți care vine până la minutul „pana”, de la intervalul dinainte.
   // Ultimul poate veni la 06:30, ca să mai fie timp de o decizie.
   sosiri: [                              // aprobat de autor
@@ -32,7 +41,7 @@ const REGULI = {
   sange: 10,                             // unități
   aparate: {                             // duratele pe pacient sunt stabilite de autor
     eco: { nume: "ecograf", investigatie: "Ecografie", bucati: 1, durata: 5 },
-    ct: { nume: "CT", investigatie: "CT", bucati: 1, durata: 10,
+    ct: { nume: "CT", investigatie: "CT", bucati: 1, durata: 10,   // la fel și când pacientul e prea instabil și CT-ul nu iese (aprobat de autor)
       // La pacientul stabil: uree și creatinină înainte de contrast, iar la creatinină peste 3 nu se face (regulile autorului)
       cerePanou: "Biochimie", creatininaMaxima: 3,
       // La aceste diagnostice prezumtive, CT-ul se face imediat, oricare ar fi creatinina
@@ -86,6 +95,25 @@ const REGULI = {
     ] }
   ],
 
+  /*
+    ECG: la pat, la cerere, oricând în afară de sală; nu blochează nimic. Se descrie traseul, nu diagnosticul.
+    Frecvența este cea din fișă, iar potasiul, cel al pacientului din acel moment, ca traseul să nu contrazică analizele.
+    variante: când cazul nu are „ecg” propriu, în cazuri.js.
+  */
+  ecg: {
+    durata: 5,                             // minute până la rezultat; aprobat de autor
+    bradicardie: 60, tahicardie: 100,      // sub, respectiv peste: ritmul sinusal își schimbă numele
+    potasiu: {                             // mmol/L; praguri și texte aprobate de autor
+      peste: 6, textPeste: "Unde T înalte, ascuțite.",
+      sub: 2.8, textSub: "Unde T aplatizate, cu unde U."
+    },
+    variante: [                            // aprobate de autor
+      { stadii: [0, 1], sansa: 1, text: "Fără modificări de ST." },
+      { stadii: [2], sansa: 0.7, text: "Fără modificări de ST." },
+      { stadii: [2], sansa: 0.3, text: "Subdenivelare difuză de ST, de 1 mm." }
+    ]
+  },
+
   // Ce arată o radiografie când cazul nu are un rezultat propriu.
   radiografiiNormale: {
     torace: "Fără pneumotorax, fără lichid pleural, fără gaz sub diafragm.",
@@ -96,7 +124,7 @@ const REGULI = {
   /*
     Diagnosticele prezumtive din care alege jucătorul, aceleași la toți pacienții.
     echipa: "partiala" dacă operația pentru acest diagnostic o poate face și echipa parțială.
-    sangerare: true la bolile care sângerează. Contează doar în debriefing: împărțirea echipei pentru ele nu e o greșeală.  DE_VALIDAT
+    sangerare: true la bolile care sângerează. Contează doar în debriefing: împărțirea echipei pentru ele nu e o greșeală. Lista: aprobată de autor.
   */
   diagnostice: [
     { grup: "Generic", lista: [

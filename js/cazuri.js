@@ -1,7 +1,7 @@
 /*
   CAZURILE JOCULUI „GARDA”. Pacienți fictivi.
 
-  Conținutul medical este validat de autor, în afară de ultimele 3 cazuri, care se externează. O valoare nouă,
+  Conținutul medical este validat de autor. O valoare nouă,
   propusă de Claude, primește un comentariu DE_VALIDAT, pe care îl șterge doar autorul.
 
   Cum editezi un caz:
@@ -63,6 +63,11 @@
     · riscDecesStadiu: trei valori (stabil, agravat, critic), cu cât crește riscul de deces la operație,
       în locul celor din reguli.js. Se poate pune și direct la un caz;
     · tratament, internare, stabilizare, scor: le înlocuiesc pe ale cazului.
+  - prezentari: capcanele, adică alte feluri în care aceeași boală arată la sosire. Apar doar la nivelul Dificil; câți pacienți
+    au una scrie în reguli.js, la niveluri. Fiecare are id, motiv și nota (ce apare în debriefing),
+    plus stadii: pentru fiecare stadiu, doar ce diferă (examen, semne), sau null. ecg (opțional) înlocuiește traseele cazului.
+    evidentClinic: false dacă boala nu se mai vede la examen, deci operația fără imagistică are risc în plus.
+    Boala, investigațiile, tratamentul și punctele nu se pot schimba aici;
 
   Investigațiile dau rezultate, nu diagnosticul:
   - ecografie și ct: investigații separate, fiecare cu variantele ei de rezultat.
@@ -70,8 +75,19 @@
     contrazică între ele (de exemplu, dimensiunile);
   - analize: doar cele care diferă de valorile generale din reguli.js (panouri).
     Trei intervale [minim, maxim]: stabil, agravat, critic;
+  - indiciu: doar pentru nivelul Ușor, pe înțelesul unui nespecialist.
+      intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”); listă goală dacă ajunge examenul clinic
+      rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; loc: „ati” dacă supravegherea se face de la început la ATI
+      context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
+      doar: true dacă după „intai” nu se mai cer alte imagini, pentru că nu ajută la această boală
+      neclar (opțional): de ce se trece la tratament, deși imaginile nu au lămurit cazul
+      dren (opțional), tratament: de ce urmează pasul respectiv, adevărat în orice stadiu. Dacă tratamentul se schimbă pe parcurs,
+        are mai multe texte: supraveghere, operatie (la pacientul stabil), agravat (instabil, dar fără operație) și instabil (operat)
+      ctNeclar (opțional, la bolile cu două forme): ce se face cât CT-ul nu arată forma: supraveghere sau, la lactat peste „lactat”, operatie
   - radiografii (opțional): torace, abdomen, membre, cu variante ca la ecografie și CT.
     Ce lipsește de aici iese normal;
+  - ecg (opțional): variante de traseu, când diferă de cele generale din reguli.js. „ritm” înlocuiește ritmul sinusal;
+    frecvența se adaugă singură, din fișă. „concludent: true” dacă traseul arată boala, false dacă repetarea poate da alt rezultat;
   - radiografiiLegate: true dacă toracele, abdomenul și primul CT se trag cu același zar, ca să nu se contrazică.
     Primele variante trebuie să fie cele cu semnul căutat, mai rare la investigația care îl arată mai greu;
   - variantele: „stadii” spune în ce stadii poate apărea
@@ -84,6 +100,11 @@
 const CAZURI = [
   {
     id: "apendicita",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Durerea s-a fixat în partea dreaptă, jos, iar mușchii abdomenului se încordează la apăsare. Acolo se află apendicele, însă durerea poate veni și de la intestin sau, la femei, de la ovar.",
+      tratament: "Apendicele inflamat se scoate prin operație, cât mai repede: dacă se sparge, infecția se poate răspândi în tot abdomenul."
+    },
     varsta: [16, 45],
     gravitate: 1,
     motiv: [
@@ -105,6 +126,14 @@ const CAZURI = [
         semne: { TA: "90/50", AV: 128, temp: 39.4, SpO2: 94 },
         examen: "Contractură generalizată, extremități reci, confuzie ușoară.",
         sansaAgravare: 0.051
+      }
+    ],
+    prezentari: [
+      {
+        id: "retrocecala",
+        motiv: "Durere în flancul drept și în spate, de o zi. Greață, fără vărsături.",
+        stadii: [{ examen: "Durere la palpare în flancul drept, mai mare la extensia coapsei. Abdomen suplu, fără apărare." }],
+        nota: "Apendicele retrocecal doare în flanc, iar abdomenul poate fi suplu. Dacă ecografia nu îl vede, CT-ul îl arată."
       }
     ],
     investigatie: {
@@ -153,6 +182,12 @@ const CAZURI = [
 
   {
     id: "ulcer-perforat",
+    indiciu: {
+      intai: ["rx", "ct"], rx: ["torace", "abdomen"], doar: true,
+      neclar: "Un abdomen atât de tare cântărește mai mult decât o imagine neclară.",
+      context: "Durerea a apărut brusc, iar partea de sus a abdomenului este foarte tare. Așa se manifestă de obicei o ruptură în peretele stomacului sau al intestinului, prin care aerul și lichidul din interior ajung în abdomen.",
+      tratament: "Perforația trebuie închisă prin operație. Lichidele și antibioticele sunt de ajutor, dar nu pot rezolva singure problema."
+    },
     varsta: [38, 74],
     gravitate: 2,
     motiv: [
@@ -174,6 +209,14 @@ const CAZURI = [
         semne: { TA: "80/45", AV: 136, temp: 39.1, SpO2: 91 },
         examen: "Abdomen de lemn, extremități marmorate, somnolență, oligurie.",
         sansaAgravare: 0.18
+      }
+    ],
+    prezentari: [
+      {
+        id: "acoperita",
+        motiv: "Durere epigastrică puternică, instalată brusc acum 6 ore, acum mai slabă.",
+        stadii: [{ examen: "Epigastru sensibil, cu apărare discretă. Restul abdomenului este suplu." }],
+        nota: "O perforație acoperită poate durea mai puțin după câteva ore. Debutul brusc rămâne semnul de alarmă."
       }
     ],
     investigatie: {
@@ -232,6 +275,18 @@ const CAZURI = [
 
   {
     id: "splina",
+    indiciu: {
+      intai: ["eco", "ct"], loc: "ati",
+      ctNeclar: {
+        supraveghere: "CT-ul nu arată clar splina. Cât timp pacientul rămâne stabil, locul lui este la ATI, sub supraveghere atentă."
+      },
+      context: "Lovitura a fost în partea stângă, în dreptul splinei, un organ prin care trece mult sânge. Paloarea și durerea din umăr pot trăda o hemoragie internă.",
+      tratament: {
+        supraveghere: "Splina este ruptă, dar la CT nu se vede o sângerare activă, iar pacientul este stabil. Operația poate fi evitată, cu condiția ca pacientul să fie supravegheat îndeaproape, la ATI.",
+        operatie: "CT-ul arată că splina sângerează chiar acum. Pacientul este încă stabil, dar poate pierde mult sânge în scurt timp, așa că hemoragia trebuie oprită prin operație.",
+        instabil: "Pacientul a devenit instabil, semn că splina sângerează în continuare. Hemoragia trebuie oprită acum, prin operație."
+      }
+    },
     varsta: [19, 60],
     gravitate: 3,
     motiv: [
@@ -253,6 +308,14 @@ const CAZURI = [
         semne: { TA: "65/40", AV: 148, temp: 35.4, SpO2: 90 },
         examen: "Șoc: obnubilare, puls periferic abia perceptibil, abdomen în tensiune.",
         sansaAgravare: 0.218             // înlocuită de fiecare formă
+      }
+    ],
+    prezentari: [
+      {
+        id: "intarziata",
+        motiv: "Durere la baza toracelui, în stânga, și în umărul stâng, mai mare când respiră adânc. A alunecat pe gheață acum 5 zile.",
+        stadii: [{ semne: { AV: 94 }, examen: "Durere la apăsarea coastelor stângi de jos și sub ele. Murmur prezent bilateral. Abdomen suplu, fără echimoze." }],
+        nota: "Splina se poate rupe în doi timpi, la zile după lovitură. Durerea din umărul stâng poate veni de la sângele de sub diafragm; o hemoglobină în scădere întărește suspiciunea."
       }
     ],
     investigatie: {
@@ -330,6 +393,11 @@ const CAZURI = [
 
   {
     id: "colecistita",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Durerea este sub coastele din dreapta, în dreptul vezicii biliare, și se accentuează când pacientul inspiră adânc.",
+      tratament: "Vezica biliară inflamată se scoate prin operație, iar rezultatele sunt mai bune dacă intervenția nu se amână."
+    },
     varsta: [30, 78],
     gravitate: 1,
     motiv: [
@@ -351,6 +419,14 @@ const CAZURI = [
         semne: { TA: "85/50", AV: 130, temp: 39.5, SpO2: 92 },
         examen: "Contractură în jumătatea dreaptă a abdomenului, extremități reci, confuzie.",
         sansaAgravare: 0.033
+      }
+    ],
+    prezentari: [
+      {
+        id: "semne-putine",
+        motiv: "Disconfort epigastric și greață de o zi, fără poftă de mâncare.",
+        stadii: [{ semne: { temp: 37.3 }, examen: "Epigastru și hipocondru drept discret sensibile, fără apărare." }],
+        nota: "Semnele locale pot fi minime, fără febră. Ecografia și analizele inflamatorii o arată."
       }
     ],
     investigatie: {
@@ -401,6 +477,11 @@ const CAZURI = [
 
   {
     id: "hernie",
+    indiciu: {
+      intai: [],
+      context: "Umflătura din zona inghinală este tare, dureroasă și nu mai intră la loc. Vărsăturile și balonarea arată că în ea este prinsă o porțiune de intestin, prin care nu mai trece nimic.",
+      tratament: "Intestinul prins în hernie poate rămâne fără sânge în doar câteva ore, de aceea operația nu se amână."
+    },
     varsta: [45, 85],
     gravitate: 2,
     motiv: [
@@ -422,6 +503,14 @@ const CAZURI = [
         semne: { TA: "85/50", AV: 132, temp: 39.0, SpO2: 92 },
         examen: "Contractură abdominală, tegument violaceu inghinal, extremități reci.",
         sansaAgravare: 0.14
+      }
+    ],
+    prezentari: [
+      {
+        id: "nevazuta", evidentClinic: false,
+        motiv: "Crampe abdominale, balonare și vărsături de 10 ore. Operație de apendicită în tinerețe.",
+        stadii: [{ examen: "Abdomen moderat destins, cicatrice veche în fosa iliacă dreaptă. Regiunile inghinale sunt greu de examinat din cauza obezității." }],
+        nota: "La pacientul obez, o hernie mică se poate pierde la examen, iar cicatricea duce gândul la bride. La orice ocluzie se caută hernia, la nevoie cu ecografie sau CT."
       }
     ],
     investigatie: {
@@ -482,6 +571,11 @@ const CAZURI = [
 
   {
     id: "abces",
+    indiciu: {
+      intai: [],
+      context: "Umflătura este roșie, caldă și moale în mijloc, semn că sub piele s-a adunat puroi.",
+      tratament: "Puroiul trebuie evacuat printr-o incizie. Antibioticele singure nu sunt suficiente."
+    },
     varsta: [22, 65],
     gravitate: 1,
     motiv: [
@@ -553,6 +647,11 @@ const CAZURI = [
 
   {
     id: "pancreatita",
+    indiciu: {
+      intai: ["analize", "eco", "ct"], ajung: "Biochimie", loc: "ati",
+      context: "Durerea este foarte puternică, în partea de sus a abdomenului, în dreptul stomacului și al pancreasului. Ca să afli de unde vine, cere analizele: lipaza, din biochimie, crește mult când pancreasul este bolnav.",
+      tratament: "Pancreasul inflamat se tratează cu lichide, medicamente împotriva durerii și supraveghere atentă. O operație făcută devreme aduce mai multe riscuri decât beneficii."
+    },
     varsta: [32, 70],
     gravitate: 2,
     tratament: "conservator",
@@ -638,6 +737,20 @@ const CAZURI = [
 
   {
     id: "ocluzie",
+    indiciu: {
+      intai: ["rx", "ct"], rx: ["abdomen"], doar: true,
+      ctNeclar: {
+        supraveghere: "CT-ul nu arată dacă intestinul suferă. Pacientul rămâne sub supraveghere și se operează la primul semn de agravare.",
+        operatie: "CT-ul nu arată dacă intestinul suferă, dar lactatul crescut este un semn de alarmă. În această situație, operația este mai sigură decât așteptarea.",
+        lactat: 2   // prag aprobat de autor
+      },
+      context: "Crampele, vărsăturile și balonarea arată că intestinul este blocat. Cicatricea poate fi explicația: după o operație, în abdomen se pot forma benzi de țesut care strâng intestinul.",
+      tratament: {
+        supraveghere: "Intestinul este blocat, dar nimic nu arată că ar suferi. De multe ori se deblochează fără operație, cu lichide și cu o sondă care golește stomacul.",
+        operatie: "O porțiune de intestin este prinsă la ambele capete și riscă să rămână fără sânge. Sonda și lichidele nu sunt suficiente, este nevoie de operație.",
+        instabil: "Starea s-a agravat, iar intestinul poate fi în suferință. Sonda și lichidele nu mai sunt suficiente, este nevoie de operație."
+      }
+    },
     varsta: [35, 80],
     gravitate: 2,
     motiv: [
@@ -659,6 +772,14 @@ const CAZURI = [
         semne: { TA: "80/45", AV: 136, temp: 38.9, SpO2: 91 },
         examen: "Contractură generalizată, extremități marmorate, vărsături fecaloide.",
         sansaAgravare: 0.077
+      }
+    ],
+    prezentari: [
+      {
+        id: "cu-scaun",
+        motiv: "Crampe, balonare și vărsături de o zi, după o masă la restaurant. Două scaune moi azi-dimineață.",
+        stadii: [{ examen: "Abdomen moderat destins, sensibil difuz, fără apărare. Zgomote intestinale intense. Cicatrice veche pe linia mediană." }],
+        nota: "La începutul ocluziei, intestinul de sub obstacol se golește, deci un scaun nu o exclude. Cicatricea, balonarea și vărsăturile cer o imagine."
       }
     ],
     investigatie: {
@@ -744,6 +865,12 @@ const CAZURI = [
 
   {
     id: "ischemie",
+    indiciu: {
+      intai: ["ct"], doar: true,
+      neclar: "CT-ul nu a lămurit cazul, dar durerea foarte puternică și pulsul neregulat rămân suspecte.",
+      context: "Durerea este foarte puternică, deși abdomenul este moale. Pulsul neregulat dă de gândit: din inimă poate pleca un cheag care să astupe artera intestinului. Fiecare oră contează.",
+      tratament: "Un intestin rămas fără sânge moare în câteva ore, așa că operația nu mai poate fi amânată."
+    },
     varsta: [62, 86],
     gravitate: 3,
     motiv: [
@@ -767,6 +894,19 @@ const CAZURI = [
         sansaAgravare: 0.25
       }
     ],
+    prezentari: [
+      {
+        id: "fara-aritmie",
+        motiv: "Dureri abdominale difuze de 5 ore, două vărsături și scaune moi. Palpitații în ultimele săptămâni.",
+        stadii: [{ examen: "Abdomen suplu, sensibil difuz, fără apărare. Puls regulat." }],
+        // Fibrilația este intermitentă: lipsește la sosire și reapare după agravare.
+        ecg: [
+          { stadii: [0], sansa: 1, text: "Fără modificări de ST." },
+          { stadii: [1, 2], sansa: 1, ritm: "Fibrilație atrială", text: "Fără supradenivelare de ST." }
+        ],
+        nota: "Pulsul regulat nu exclude embolia: fibrilația atrială poate fi intermitentă. Palpitațiile recente sunt indiciul."
+      }
+    ],
     investigatie: {
       analize: [
         { nume: "Leucocite", valori: [[11000, 18000], [16000, 24000], [19000, 30000]] },
@@ -779,6 +919,9 @@ const CAZURI = [
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
         { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
       ],
+      ecg: [   // aprobat de autor
+        { stadii: [0, 1, 2], sansa: 1, ritm: "Fibrilație atrială", text: "Fără supradenivelare de ST." }
+      ],
       ecografie: [
         { stadii: [0], sansa: 0.6, concludent: false, text: "Anse ușor destinse, puțin lichid între ele. Vasele mezenterice nu se văd." },
         { stadii: [0], sansa: 0.4, concludent: false, text: "Examinare limitată de gaze. Fără lichid liber vizibil." },
@@ -789,9 +932,10 @@ const CAZURI = [
         { stadii: [0], sansa: 0.90, concludent: true, text: "Artera mezenterică superioară se oprește la 5 cm de origine. Anse cu perete subțire, fără captare." },
         { stadii: [0], sansa: 0.10, concludent: false, text: "Anse ușor destinse, puțin lichid între ele. Vasele mezenterice sunt greu de evaluat." },
         // review, aprobat de autor
-        { stadii: [1, 2], sansa: 0.25, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung, gaz în peretele intestinal." },
-        { stadii: [1, 2], sansa: 0.10, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung, gaz în vena portă." },
-        { stadii: [1, 2], sansa: 0.65, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung. Fără gaz în perete." }
+        { stadii: [1], sansa: 0.25, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung, gaz în peretele intestinal." },
+        { stadii: [1], sansa: 0.10, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung, gaz în vena portă." },
+        { stadii: [1], sansa: 0.65, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung. Fără gaz în perete." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
       ]
     },
     radiografii: {
@@ -823,6 +967,11 @@ const CAZURI = [
 
   {
     id: "anevrism",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Durerea a apărut de puține ore, pacientul este palid, iar deasupra ombilicului se simte, în profunzime, o zonă tare. Pe acolo trece aorta, cea mai mare arteră a corpului. Chiar dacă pacientul știe că are pietre la rinichi sau la vezica biliară, nu te opri la această explicație.",
+      tratament: "O aortă ruptă trebuie reparată de urgență de chirurgul vascular. Fiecare minut contează."
+    },
     varsta: [64, 84],
     gravitate: 3,
     tratament: "consult",                // decizia autorului
@@ -848,6 +997,17 @@ const CAZURI = [
         semne: { TA: "55/30", AV: 146, temp: 35.2, SpO2: 86 },
         examen: "Șoc: obnubilare, puls femural abia perceptibil, abdomen în tensiune.",
         sansaAgravare: 0.40
+      }
+    ],
+    prezentari: [
+      {
+        id: "fara-masa",
+        motiv: "Durere lombară stângă de 3 ore, care coboară spre zona inghinală. A mai avut pietre la rinichi.",
+        stadii: [
+          { examen: "Durere la palpare în flancul stâng. Abdomen greu de palpat din cauza obezității, fără apărare." },
+          { examen: "Abdomen destins, greu de palpat din cauza obezității. Paloare, transpirații reci." }
+        ],
+        nota: "La pacientul obez, masa pulsatilă nu se simte. După 60 de ani, o durere de colică renală cere o imagine a aortei."
       }
     ],
     investigatie: {
@@ -904,6 +1064,11 @@ const CAZURI = [
 
   {
     id: "pneumotorax",
+    indiciu: {
+      intai: ["rx"], rx: ["torace"],
+      context: "După lovitură, respirația abia se mai aude în partea dreaptă, iar toracele sună a gol când este ciocănit ușor cu degetele. Cel mai probabil, plămânul este apăsat de aerul scăpat în jurul lui.",
+      tratament: "Aerul trebuie evacuat printr-un tub introdus între coaste, pentru ca plămânul să se poată destinde din nou."
+    },
     varsta: [18, 60],
     gravitate: 2,
     tratament: "pleurostoma",
@@ -1017,6 +1182,14 @@ const CAZURI = [
 
   {
     id: "hemotorax",
+    indiciu: {
+      intai: ["rx"], rx: ["torace"],
+      context: "În partea stângă, jos, respirația se aude slab, iar toracele sună înfundat când este ciocănit ușor cu degetele. Sunt semne de lichid în jurul plămânului, iar după un traumatism acesta este, de cele mai multe ori, sânge.",
+      tratament: {
+        supraveghere: "Sângele trebuie evacuat printr-un tub introdus între coaste, pentru ca plămânul să se poată destinde din nou.",
+        instabil: "Starea pacientului s-a agravat, iar sângerarea continuă, deși tubul este montat. Este nevoie de operație."
+      }
+    },
     varsta: [18, 65],
     gravitate: 2,
     tratament: "pleurostoma",
@@ -1140,6 +1313,14 @@ const CAZURI = [
 
   {
     id: "fracturi-costale",
+    indiciu: {
+      intai: ["rx"], rx: ["torace"],
+      context: "Coastele din stânga dor și trosnesc la apăsare, deci cel mai probabil sunt rupte. Rămâne de văzut dacă au rănit și plămânul.",
+      tratament: {
+        supraveghere: "Coastele rupte se vindecă de la sine. Pacientul are nevoie de medicamente împotriva durerii, ca să poată respira adânc, și de supraveghere, fiindcă plămânul lovit se poate agrava.",
+        agravat: "Plămânul lovit s-a agravat, iar pacientul nu mai respiră suficient. Are nevoie de oxigen și de supraveghere la ATI."
+      }
+    },
     varsta: [40, 82],
     gravitate: 1,
     tratament: "conservator",
@@ -1209,6 +1390,14 @@ const CAZURI = [
 
   {
     id: "contuzie-hepatica",
+    indiciu: {
+      intai: ["eco", "ct"], loc: "ati",
+      context: "Lovitura a fost în partea dreaptă, sub coaste, acolo unde se află ficatul. Un ficat rănit poate sângera fără ca acest lucru să se vadă din afară.",
+      tratament: {
+        supraveghere: "Cât timp pacientul este stabil, sângerarea dintr-un ficat rănit se oprește de obicei de la sine. Are nevoie de supraveghere atentă și se operează doar dacă pacientul devine instabil.",
+        instabil: "Pacientul a devenit instabil, semn că ficatul sângerează în continuare. Hemoragia trebuie oprită prin operație."
+      }
+    },
     varsta: [18, 60],
     gravitate: 2,
     tratament: "conservator",
@@ -1279,6 +1468,12 @@ const CAZURI = [
 
   {
     id: "toraco-abdominal",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Lovitura a afectat și toracele, și abdomenul. În stânga, jos, respirația nu se aude deloc, iar abdomenul este dureros în dreptul splinei. Pot exista două leziuni în același timp.",
+      dren: "În jurul plămânului s-au strâns aer și sânge. Un tub introdus între coaste îi permite să se destindă și face operația mai sigură.",
+      tratament: "Splina ruptă sângerează în abdomen și trebuie operată, după ce plămânul a fost eliberat cu ajutorul tubului din torace."
+    },
     varsta: [18, 58],
     gravitate: 3,
     motiv: [
@@ -1369,6 +1564,12 @@ const CAZURI = [
 
   {
     id: "plaga-toraco-abdominala",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Plaga este la granița dintre torace și abdomen, așa că lama poate să fi atins atât plămânul, cât și un organ din abdomen.",
+      dren: "În jurul plămânului s-a strâns sânge sau aer. Un tub introdus între coaste îi permite să se destindă și face operația mai sigură.",
+      tratament: "Lama a pătruns și în abdomen, deci organele trebuie verificate și, la nevoie, reparate prin operație."
+    },
     varsta: [18, 55],
     gravitate: 3,
     motiv: [
@@ -1480,6 +1681,11 @@ const CAZURI = [
 
   {
     id: "infarct",
+    indiciu: {
+      intai: ["ecg", "analize"], ajung: "Enzime cardiace",
+      context: "Durerea este în partea de sus a abdomenului, dar abdomenul este moale, iar pacientul este palid și transpirat. O durere care vine de la inimă se poate simți și aici, nu numai în piept.",
+      tratament: "Problema este la inimă, nu în abdomen, iar pacientul trebuie preluat imediat de cardiolog."
+    },
     varsta: [52, 82],
     gravitate: 3,
     tratament: "consult",
@@ -1505,6 +1711,14 @@ const CAZURI = [
         sansaAgravare: 0.134
       }
     ],
+    prezentari: [
+      {
+        id: "durere-dreapta",
+        motiv: "Durere în hipocondrul drept și greață, de 4 ore, după masă. Are litiază veziculară cunoscută.",
+        stadii: [{ semne: { AV: 76 }, examen: "Hipocondru drept discret sensibil, fără apărare." }],
+        nota: "Infarctul inferior poate durea în dreapta sus, iar litiaza cunoscută abate atenția. ECG-ul îl arată în câteva minute."
+      }
+    ],
     investigatie: {
       analize: [
         { nume: "Troponină", valori: [[60, 900], [400, 4000], [1500, 12000]] },
@@ -1516,13 +1730,20 @@ const CAZURI = [
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
         { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
       ],
+      ecg: [   // aprobat de autor
+        { stadii: [0], sansa: 0.9, concludent: true, text: "Supradenivelare de ST în DII, DIII și aVF, cu subdenivelare în DI și aVL." },
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Modificări nespecifice ale undei T în DIII și aVF." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Supradenivelare de ST în DII, DIII și aVF, cu subdenivelare în DI și aVL." },
+        { stadii: [2], sansa: 1, concludent: true, ritm: "Bloc atrioventricular complet", text: "Supradenivelare de ST în DII, DIII și aVF." }
+      ],
       ecografie: [
         { stadii: [0], sansa: 0.7, concludent: false, text: "Fără lichid în abdomen. Ficat și pancreas fără modificări. Colecistul se vede parțial." },
         { stadii: [0], sansa: 0.3, concludent: false, text: "Câțiva calculi veziculari mici, perete subțire. Fără lichid în abdomen." },
         { stadii: [1, 2], sansa: 1, concludent: false, text: "Fără lichid în abdomen. Vena cavă inferioară dilatată." }
       ],
       ct: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Fără gaz liber, fără lichid. Organe abdominale fără leziuni acute." }
+        { stadii: [0, 1], sansa: 1, concludent: true, text: "Fără gaz liber, fără lichid. Organe abdominale fără leziuni acute." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
       ]
     },
     radiografii: {
@@ -1553,6 +1774,11 @@ const CAZURI = [
   },
   {
     id: "insuficienta-cardiaca",
+    indiciu: {
+      intai: ["eco", "rx"], rx: ["torace"], doar: true,
+      context: "Pe lângă durerea din dreapta, pacientul are ficatul mărit și gleznele umflate. Toate acestea pot apărea atunci când inima pompează slab, iar sângele stagnează în ficat și în picioare.",
+      tratament: "Ficatul doare din cauza sângelui care stagnează în el. De fapt, inima este cea care trebuie tratată, la cardiologie sau la medicina internă."
+    },
     varsta: [62, 85],
     gravitate: 2,
     tratament: "consult",
@@ -1589,6 +1815,9 @@ const CAZURI = [
         { nume: "Creatinină", valori: [[1, 1.8], [1.4, 2.6], [2, 4]] },
         { nume: "Leucocite", valori: [[5500, 10500], [6500, 12000], [8000, 15000]] },
         { nume: "CRP", valori: [[3, 25], [8, 45], [15, 80]] }
+      ],
+      ecg: [   // aprobat de autor
+        { stadii: [0, 1, 2], sansa: 1, text: "Hipertrofie ventriculară stângă, modificări nespecifice de ST-T." }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.6, concludent: true, text: "Colecist cu perete de 6 mm, fără calculi. Vene hepatice dilatate, puțin lichid în jurul ficatului." },
@@ -1629,6 +1858,11 @@ const CAZURI = [
   },
   {
     id: "cetoacidoza",
+    indiciu: {
+      intai: ["analize"], ajung: "Gazometrie",
+      context: "Gura este uscată, respirația este adâncă, iar în ultimele zile au apărut setea intensă sau urinările dese. Toate acestea pot fi semnele unei glicemii foarte mari, nu ale unei boli din abdomen.",
+      tratament: "Când lipsește insulina, în sânge se acumulează acizi, iar aceștia provoacă durerea. Pacientul are nevoie de lichide și de insulină, la medicina internă, nu de operație."
+    },
     varsta: [18, 45],
     gravitate: 2,
     tratament: "consult",
@@ -1654,6 +1888,14 @@ const CAZURI = [
         sansaAgravare: 0.124
       }
     ],
+    prezentari: [
+      {
+        id: "abdomen-chirurgical",
+        motiv: "Dureri abdominale tot mai puternice și vărsături de o zi. A avut o infecție urinară săptămâna trecută.",
+        stadii: [{ examen: "Abdomen dureros difuz, cu apărare netă. Limbă uscată, respirație rapidă." }],
+        nota: "Cetoacidoza poate imita un abdomen chirurgical, cu apărare, înainte ca diabetul să fie cunoscut. Glicemia, cetonele și pH-ul vin cu gazometria, în 5 minute."
+      }
+    ],
     investigatie: {
       analize: [
         { nume: "pH", valori: [[7.15, 7.27], [7.02, 7.15], [6.85, 7.02]] },
@@ -1674,7 +1916,8 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.3, concludent: false, text: "Examinare limitată de gaze. Fără lichid liber vizibil." }
       ],
       ct: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Stomac destins. Apendice de calibru normal. Fără gaz liber, fără lichid." }
+        { stadii: [0, 1], sansa: 1, concludent: true, text: "Stomac destins. Apendice de calibru normal. Fără gaz liber, fără lichid." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
       ]
     },
     diagnostic: "Cetoacidoză diabetică",
@@ -1699,6 +1942,11 @@ const CAZURI = [
   },
   {
     id: "pneumonie",
+    indiciu: {
+      intai: ["rx"], rx: ["torace"],
+      context: "Pacientul are febră și respiră superficial din cauza durerii, dar abdomenul nu se încordează la apăsare. Chiar deasupra locului dureros se află baza plămânului, de unde poate veni, de fapt, durerea.",
+      tratament: "Infecția este în plămân, nu în abdomen, și se tratează cu antibiotice, la medicina internă sau la boli infecțioase."
+    },
     varsta: [35, 78],
     gravitate: 1,
     tratament: "consult",
@@ -1722,6 +1970,14 @@ const CAZURI = [
         semne: { TA: "80/45", AV: 138, temp: 39.4, SpO2: 80 },
         examen: "Dispnee severă, buze cianotice, confuzie. Abdomen suplu.",
         sansaAgravare: 0.051
+      }
+    ],
+    prezentari: [
+      {
+        id: "ca-o-colecistita",
+        motiv: "Durere sub coastele drepte de o zi, cu greață și febră. A început noaptea, după o cină grasă.",
+        stadii: [{ examen: "Durere și apărare discretă în hipocondrul drept, accentuate în inspir profund. Restul abdomenului este suplu." }],
+        nota: "Pneumonia bazală irită pleura, iar durerea la inspir seamănă cu semnul Murphy. Saturația scăzută și vezica biliară normală la ecografie sunt indiciul."
       }
     ],
     investigatie: {
@@ -1768,6 +2024,11 @@ const CAZURI = [
   },
   {
     id: "enterocolita",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Scaunele moi, febra și abdomenul care nu se încordează la apăsare sugerează o infecție a intestinului. Totuși, pentru că durerea este mai mare în dreapta, jos, trebuie verificat și apendicele.",
+      tratament: "Este o infecție a intestinului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase."
+    },
     varsta: [18, 70],
     gravitate: 1,
     tratament: "consult",
@@ -1793,6 +2054,14 @@ const CAZURI = [
         sansaAgravare: 0.031
       }
     ],
+    prezentari: [
+      {
+        id: "ca-o-apendicita",
+        motiv: "Durere pornită din jurul ombilicului ieri, coborâtă în dreapta jos. Greață și febră.",
+        stadii: [{ examen: "Durere și apărare discretă în fosa iliacă dreaptă. Restul abdomenului este suplu." }],
+        nota: "Ileita infecțioasă poate imita apendicita, înainte să apară diareea. Apendicele normal la ecografie sau la CT schimbă decizia."
+      }
+    ],
     investigatie: {
       analize: [
         { nume: "CRP", valori: [[30, 140], [80, 240], [150, 340]] },
@@ -1808,7 +2077,8 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 0.6, concludent: false, text: "Perete colonic îngroșat pe un segment lung, anse pline cu lichid. Fără lichid liber. Apendicele nu se vizualizează." }
       ],
       ct: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Perete îngroșat la ileonul terminal și colonul drept. Apendice de calibru normal. Fără gaz liber, fără colecții." }
+        { stadii: [0, 1], sansa: 1, concludent: true, text: "Perete îngroșat la ileonul terminal și colonul drept. Apendice de calibru normal. Fără gaz liber, fără colecții." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
       ]
     },
     radiografii: {
@@ -1839,6 +2109,11 @@ const CAZURI = [
   },
   {
     id: "hepatita",
+    indiciu: {
+      intai: ["analize", "eco"], ajung: "Biochimie",
+      context: "Albul ochilor este galben, iar ficatul este mărit. Culoarea este dată de bilirubină, care se acumulează fie pentru că ficatul este bolnav, fie pentru că bila nu se poate scurge.",
+      tratament: "Este o infecție a ficatului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase."
+    },
     varsta: [20, 55],
     gravitate: 1,
     tratament: "consult",
@@ -1914,6 +2189,14 @@ const CAZURI = [
 
   {
     id: "colica-biliara",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Durerea a venit ca o criză și a trecut, iar abdomenul este moale. Este posibil ca o piatră să fi blocat pentru scurt timp ieșirea din vezica biliară.",
+      tratament: {
+        supraveghere: "Vezica biliară are pietre, dar nu este inflamată, așa că pacientul poate pleca acasă, urmând să fie programat pentru operație. Trebuie să revină imediat dacă durerea nu mai cedează, dacă face febră sau dacă i se îngălbenește pielea.",
+        instabil: "Între timp, vezica biliară s-a inflamat. Pacientul nu mai poate pleca acasă și trebuie operat."
+      }
+    },
     varsta: [25, 65],
     gravitate: 1,
     tratament: "externare",
@@ -1983,6 +2266,14 @@ const CAZURI = [
 
   {
     id: "hernie-reductibila",
+    indiciu: {
+      intai: [],
+      context: "Umflătura este moale și intră la loc la apăsare, iar după aceea durerea dispare. Înseamnă că intestinul nu este prins.",
+      tratament: {
+        supraveghere: "O hernie care intră la loc nu este o urgență. Pacientul poate pleca acasă, urmând să fie programat pentru operație. Trebuie să revină imediat dacă umflătura se întărește, devine dureroasă și nu mai intră la loc.",
+        instabil: "Umflătura nu mai intră la loc, iar în ea poate fi prins intestinul. Pacientul nu mai poate pleca acasă și trebuie operat."
+      }
+    },
     varsta: [30, 80],
     gravitate: 1,
     tratament: "externare",
@@ -2061,6 +2352,15 @@ const CAZURI = [
 
   {
     id: "contuzie-perete",
+    indiciu: {
+      intai: ["eco", "ct"],
+      context: "Durerea crește când pacientul își încordează abdomenul, deci vine, probabil, de la mușchi. După o lovitură trebuie totuși exclusă o hemoragie internă.",
+      tratament: {
+        supraveghere: "La CT, organele sunt întregi: a fost lovit doar peretele abdomenului. Pacientul este stabil și poate pleca acasă. Trebuie să revină imediat dacă umflătura crește, dacă durerea se extinde sau dacă are amețeli.",
+        agravat: "În peretele abdomenului se adună tot mai mult sânge. Pacientul nu mai poate pleca acasă și are nevoie de supraveghere.",
+        instabil: "Pacientul sângerează în peretele abdomenului și a devenit instabil. Hemoragia trebuie oprită prin operație."
+      }
+    },
     varsta: [18, 60],
     gravitate: 1,
     tratament: "externare",
