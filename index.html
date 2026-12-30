@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12322e">
+  <meta name="robots" content="noindex">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Garda">
+  <link rel="icon" href="pictograme/garda-192.png">
+  <link rel="apple-touch-icon" href="pictograme/garda-180.png">
+  <title>Garda</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+  <main id="ecran-start" class="start">
+    <h1>Garda</h1>
+    <p class="start-intro">Ești chirurgul de gardă 24 de ore, de la 08:00 la 08:00. Hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
+    <section class="start-card" id="partida-salvata" hidden></section>
+    <form id="formular-start">
+      <label for="seed">Seed</label>
+      <div class="start-rand">
+        <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
+        <button class="principal" type="submit">Începe garda</button>
+      </div>
+      <p class="nota">Același seed aduce aceiași pacienți, la aceleași ore și cu același noroc.</p>
+    </form>
+    <p class="nota" id="instalare" hidden></p>
+    <section id="garzi-jucate" hidden></section>
+    <h2>Cum se joacă</h2>
+    <ul class="start-reguli" id="start-reguli"></ul>
+    <p class="nota">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>
+  </main>
+
+  <main id="ecran-eroare" class="start" hidden>
+    <h1>Cazurile nu pot fi încărcate</h1>
+    <p class="start-intro">Verifică ultima modificare din <code>js/cazuri.js</code>, apoi reîncarcă pagina.</p>
+    <ul id="lista-erori"></ul>
+  </main>
+
+  <div id="ecran-joc" hidden>
+    <header class="bara">
+      <h1>Garda</h1>
+      <div class="ceas" id="ceas">08:00</div>
+      <button id="pauza" class="pauza" type="button">Pauză</button>
+      <div class="viteze" id="viteze" role="group" aria-label="Viteza timpului"></div>
+      <p class="bara-nota" id="bara-nota"></p>
+      <button class="ultimul" id="ultimul" type="button" hidden></button>
+      <p class="seed">Seed <strong id="seed-curent"></strong></p>
+    </header>
+
+    <section class="cronologie" id="cronologie" aria-label="Programul sălilor"></section>
+
+    <div class="coloane">
+      <section class="panou lista" aria-labelledby="t-pacienti">
+        <h2 id="t-pacienti">Pacienți</h2>
+        <div id="lista-pacienti"></div>
+      </section>
+      <main class="panou fisa" id="fisa" aria-label="Fișa pacientului"></main>
+      <div class="lateral">
+        <section class="panou resurse" aria-labelledby="t-resurse">
+          <h2 id="t-resurse">Resurse</h2>
+          <div id="resurse"></div>
+          <button class="secundar iesire" id="iesire" type="button">Salvează și ieși</button>
+        </section>
+        <section class="panou jurnal" aria-labelledby="t-jurnal">
+          <h2 id="t-jurnal">Jurnal</h2>
+          <ol id="jurnal" role="log"></ol>
+        </section>
+      </div>
+    </div>
+
+    <!-- Doar pe telefon: un singur panou odată. -->
+    <nav class="vederi" id="vederi" aria-label="Panouri"></nav>
+  </div>
+
+  <main id="ecran-final" class="final" hidden></main>
+
+  <!-- Scripturi clasice, în ordine: jocul se deschide cu dublu-click, fără server. -->
+  <script src="js/cazuri.js"></script>
+  <script src="js/reguli.js"></script>
+  <script src="js/motor.js"></script>
+  <script src="js/interfata.js"></script>
+</body>
+</html>
