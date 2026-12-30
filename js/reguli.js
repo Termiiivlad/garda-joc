@@ -113,6 +113,8 @@ const REGULI = {
       { id: "anevrism", nume: "Anevrism de aortă rupt", echipa: "completa", sangerare: true },
       { id: "apendicita", nume: "Apendicită acută", echipa: "partiala" },
       { id: "colecistita", nume: "Colecistită acută", echipa: "completa" },
+      { id: "colica-biliara", nume: "Colică biliară", echipa: "completa" },
+      { id: "hernie-reductibila", nume: "Hernie care se reduce", echipa: "partiala" },
       { id: "hernie", nume: "Hernie strangulată", echipa: "partiala" },
       { id: "ischemie", nume: "Ischemie mezenterică", echipa: "completa" },
       { id: "ocluzie", nume: "Ocluzie intestinală", echipa: "partiala" },
@@ -121,6 +123,7 @@ const REGULI = {
     ] },
     { grup: "Traumă", lista: [
       { id: "contuzie-hepatica", nume: "Contuzie hepatică", echipa: "completa", sangerare: true },
+      { id: "contuzie-perete", nume: "Contuzie de perete abdominal", echipa: "completa" },
       { id: "fracturi-costale", nume: "Fracturi costale", echipa: "completa" },
       { id: "hemotorax", nume: "Hemotorax", echipa: "completa", sangerare: true },
       { id: "plaga-toraco-abdominala", nume: "Plagă toraco-abdominală", echipa: "completa", sangerare: true },
@@ -210,6 +213,9 @@ const REGULI = {
     decedat: 0,                                  // înainte de tratament
     consultInutil: [0, 0.1, 0.2, 0.3],           // cât scade primul consult nenecesar, al doilea, al treilea și fiecare dintre următoarele (aprobat de autor)
     pleurostomaInutila: 0.2,                     // se scade din valoarea cazului
+    externatCorect: 1,                           // externat când chiar putea pleca acasă (aprobat de autor)
+    // cât se scade la o externare corectă, dacă imagistica lipsea sau nu lămurea cazul (hernia care se reduce nu are nevoie); aprobat de autor
+    externatNeclar: { faraInvestigatii: 0.5, neconcludent: 0.25 },
     externat: -1                                 // decizia autorului; externat fără tratament și fără consultul potrivit: pierde cazul și încă o dată punctele lui
   },
 
@@ -222,7 +228,8 @@ const REGULI = {
     { nume: "Matei O.", sex: "M" }, { nume: "Corina F.", sex: "F" }, { nume: "Traian L.", sex: "M" },
     { nume: "Anca H.", sex: "F" }, { nume: "Silviu G.", sex: "M" }, { nume: "Oana R.", sex: "F" },
     { nume: "Mihnea S.", sex: "M" }, { nume: "Teodora C.", sex: "F" }, { nume: "Horia B.", sex: "M" },
-    { nume: "Raluca D.", sex: "F" }, { nume: "Emil F.", sex: "M" }, { nume: "Sanda I.", sex: "F" }
+    { nume: "Raluca D.", sex: "F" }, { nume: "Emil F.", sex: "M" }, { nume: "Sanda I.", sex: "F" },
+    { nume: "Luca E.", sex: "M" }, { nume: "Simona V.", sex: "F" }
   ],
 
   // Debriefing

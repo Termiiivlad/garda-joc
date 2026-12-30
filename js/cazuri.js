@@ -1,7 +1,7 @@
 /*
   CAZURILE JOCULUI „GARDA”. Pacienți fictivi.
 
-  Conținutul medical al celor 22 de cazuri este validat de autor. O valoare nouă,
+  Conținutul medical este validat de autor, în afară de ultimele 3 cazuri, care se externează. O valoare nouă,
   propusă de Claude, primește un comentariu DE_VALIDAT, pe care îl șterge doar autorul.
 
   Cum editezi un caz:
@@ -39,8 +39,9 @@
   - consultUtil: consulturi justificate. Nu preiau pacientul și nu se numără printre cele nenecesare. Nu țin loc de
     imagistică: operația doar după ele are riscul unei imagini neconcludente;
   - tratament: "conservator" (tratamentul corect este internarea), "pleurostoma"
-    (pleurostomă, apoi internare) sau "consult" (nu ține de chirurgia generală:
-    îl preia altă specialitate). Dacă lipsește, cazul se operează;
+    (pleurostomă, apoi internare), "consult" (nu ține de chirurgia generală:
+    îl preia altă specialitate) sau "externare" (cât e stabil, pleacă acasă din UPU; după agravare,
+    se internează sau se operează, după scor.operat). Dacă lipsește, cazul se operează;
   - consult: la tratament "consult", specialitățile care preiau pacientul: "interne",
     "cardiologie", "infectioase", "vasculara" (lista e în reguli.js);
   - pleurostomie: pentru cazurile care au nevoie de dren. „rezultat” este ce se
@@ -1906,6 +1907,221 @@ const CAZURI = [
     },
     riscDecesStadiu: [0, 0.03, 0.52],    // review 2, aprobat de autor: cu riscul de bază, 60% la critic
     lectie: "Transaminazele de peste zece ori normalul arată spre o boală a ficatului, nu a colecistului. Și un calcul în coledoc poate ridica trecător atât de mult transaminazele. Căile biliare nedilatate fac obstrucția puțin probabilă, dar nu o exclud. Somnolența sau confuzia la un pacient icteric înseamnă insuficiență hepatică acută până la proba contrarie: INR, glicemie repetată, ATI și legătura cu un centru de transplant."
+  },
+
+  // ---------------------------------------------------------------- Cazuri care pot pleca acasă
+  // Cele 3 cazuri de mai jos: propuse de Claude, aprobate de autor
+
+  {
+    id: "colica-biliara",
+    varsta: [25, 65],
+    gravitate: 1,
+    tratament: "externare",
+    motiv: [
+      "Durere în hipocondrul drept după o masă grasă, acum 5 ore. A durat două ore, apoi a cedat.",
+      "Durere epigastrică în crampă, cu greață, începută azi-noapte. S-a oprit după un antispastic."
+    ],
+    stadii: [
+      {
+        semne: { TA: "130/80", AV: 80, temp: 36.7, SpO2: 98 },
+        examen: "Abdomen suplu, sensibilitate discretă în hipocondrul drept. Fără apărare, inspirul profund nu este oprit de durere.",
+        sansaAgravare: 0.0005            // 0,4% în 4 ore; agravat înseamnă colecistită acută
+      },
+      {
+        semne: { TA: "115/70", AV: 104, temp: 38.4, SpO2: 97 },
+        examen: "Durerea a revenit și nu mai cedează. Apărare în hipocondrul drept, inspirul profund este oprit de durere.",
+        sansaAgravare: 0.013             // ca la colecistita stabilă
+      },
+      {
+        semne: { TA: "85/50", AV: 130, temp: 39.5, SpO2: 92 },
+        examen: "Contractură în jumătatea dreaptă a abdomenului, extremități reci, confuzie.",
+        sansaAgravare: 0.033
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[5000, 9500], [11000, 17000], [17000, 26000]] },
+        { nume: "CRP", valori: [[1, 8], [40, 150], [200, 380]] },
+        { nume: "Bilirubină totală", valori: [[0.4, 1.1], [0.6, 2], [1.5, 4.5]] },
+        { nume: "AST", valori: [[15, 38], [20, 100], [40, 240]] },
+        { nume: "ALT", valori: [[12, 40], [20, 120], [40, 260]] },
+        { nume: "GGT", valori: [[12, 55], [30, 200], [80, 380]] },
+        { nume: "Fosfatază alcalină", valori: [[45, 110], [60, 180], [100, 300]] }
+      ],
+      ecografie: [
+        { stadii: [0], sansa: 0.85, concludent: true, text: "Colecist cu calculi mobili, perete de 2 mm, fără lichid în jur, nedureros la apăsarea cu sonda. Cale biliară principală de 4 mm." },
+        { stadii: [0], sansa: 0.15, concludent: false, text: "Calculi veziculari. Peretele colecistului și calea biliară se văd parțial, din cauza gazelor." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Colecist destins, cu perete de 5 mm și calcul inclavat infundibular, dureros la apăsarea cu sonda." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 0.7, concludent: true, text: "Colecist cu perete subțire, fără lichid sau grăsime infiltrată în jur. Căi biliare nedilatate. Restul abdomenului, fără modificări." },
+        { stadii: [0], sansa: 0.3, concludent: false, text: "Colecist greu de apreciat, contractat. Căi biliare nedilatate." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Colecist destins, cu perete îngroșat și grăsime infiltrată în jur." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
+      ]
+    },
+    diagnostic: "Colică biliară necomplicată",
+    prezumtiv: { corect: "colica-biliara", acceptabil: ["abdomen-acut", "nechirurgical"] },
+    stabilizare: { sange: 0 },
+    internare: { pat: 0.35, ati: 0.3 },  // ca la colecistită
+    scor: {
+      internatPeSectie: [0.6, 0.6, 0.1], internatNeoperat: [0.3, 0.6, 0.1],
+      operat: [0.4, 1, 1], operatCuComplicatii: [0.2, 0.6, 0.6]
+    },
+    operatie: {
+      nume: "Colecistectomie",
+      tip: "mare",
+      durata: 80,
+      sange: 0,
+      riscComplicatii: 0.05,
+      riscDeces: 0.002,
+      postoperator: "pat"
+    },
+    lectie: "Durere care a cedat complet, fără febră, cu analize normale și perete vezicular subțire: colică, nu colecistită. Pleacă acasă cu regim, antialgic, semnele care cer revenirea și programare rapidă la colecistectomie, pentru că durerea revine des."
+  },
+
+  {
+    id: "hernie-reductibila",
+    varsta: [30, 80],
+    gravitate: 1,
+    tratament: "externare",
+    motiv: [
+      "Umflătură dureroasă în zona inghinală, apărută la efort acum 5 ore. Fără vărsături.",
+      "Durere inghinală de o zi, după ce a ridicat greutăți. A avut scaun azi."
+    ],
+    stadii: [
+      {
+        semne: { TA: "135/80", AV: 82, temp: 36.7, SpO2: 98 },
+        examen: "Abdomen suplu. Formațiune inghinală dreaptă moale, cu impuls la tuse, care se reduce complet la presiune blândă. După reducere nu mai doare.",
+        sansaAgravare: 0.0005            // 0,4% în 4 ore; agravat înseamnă că hernia iese din nou și nu se mai reduce
+      },
+      {
+        semne: { TA: "120/75", AV: 102, temp: 37.4, SpO2: 97 },
+        examen: "Formațiunea inghinală a reapărut: fermă, dureroasă, nu se mai reduce. Abdomen ușor destins.",
+        sansaAgravare: 0.05              // ca la hernia strangulată stabilă
+      },
+      {
+        semne: { TA: "85/50", AV: 132, temp: 39.0, SpO2: 92 },
+        examen: "Contractură abdominală, tegument violaceu inghinal, extremități reci.",
+        sansaAgravare: 0.14
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[5000, 9500], [9000, 14500], [16000, 25000]] },
+        { nume: "Lactat", valori: [[0.6, 1.6], [1, 2.4], [4, 8]] }
+      ],
+      ecografie: [
+        { stadii: [0], sansa: 0.85, concludent: true, text: "Defect de perete inghinal, prin care iese grăsime la tuse și se reduce. Fără ansă în sac. Anse de calibru normal." },
+        { stadii: [0], sansa: 0.15, concludent: false, text: "Regiune inghinală fără modificări în repaus. Anse de calibru normal." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu puțin lichid în sac. Flux Doppler prezent." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 1, concludent: true, text: "Defect de perete inghinal, cu puțină grăsime în canal. Fără ansă herniată, anse de calibru normal." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu perete care captează contrastul. Anse ușor destinse deasupra." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
+      ]
+    },
+    radiografii: {
+      abdomen: [
+        { stadii: [1], sansa: 1, concludent: false, text: "Câteva niveluri hidroaerice, gaz prezent în colon." },
+        { stadii: [2], sansa: 1, concludent: false, text: "Anse subțiri mult destinse, cu niveluri hidroaerice multiple. Fără gaz liber." }
+      ]
+    },
+    diagnostic: "Hernie inghinală reductibilă",
+    prezumtiv: { corect: "hernie-reductibila", acceptabil: ["nechirurgical"] },
+    evidentClinic: true,                 // se poate externa fără imagistică
+    stabilizare: { sange: 0, factor: 0.7 },
+    internare: { pat: 0.9, ati: 0.8 },
+    scor: {
+      internatPeSectie: [0.6, 0.2, 0.05], internatNeoperat: [0.3, 0.2, 0.05],
+      operat: [0.4, 1, 1], operatCuComplicatii: [0.2, 0.6, 0.6]
+    },
+    operatie: {
+      nume: "Cură de hernie inghinală",
+      tip: "mica",
+      durata: 60,
+      sange: 0,
+      riscComplicatii: 0.05,
+      riscDeces: 0.002,
+      postoperator: "pat",
+      critic: {                          // ca la hernia strangulată critică
+        nume: "Laparotomie, rezecție intestinală și cura herniei",
+        tip: "mare",
+        durata: 110,
+        postoperator: "ati"
+      }
+    },
+    riscComplicatiiStadiu: [0, 0.05, 0.55],  // cu riscul de bază, 10% agravat, 60% critic
+    riscDecesStadiu: [0, 0.01, 0.248],   // cu riscul de bază, 1% agravat, 25% critic
+    lectie: "O hernie care se reduce ușor, fără durere după reducere și fără semne de ocluzie, nu este o urgență. Pleacă acasă cu programare la operație și cu semnele care cer revenirea: durere continuă, umflătură care nu mai intră, vărsături."
+  },
+
+  {
+    id: "contuzie-perete",
+    varsta: [18, 60],
+    gravitate: 1,
+    tratament: "externare",
+    motiv: [
+      "Lovitură în abdomen la fotbal, acum 2 ore. Durere în flancul drept.",
+      "Accident rutier la viteză mică, acum 3 ore, cu centura pusă. Durere în partea stângă a abdomenului."
+    ],
+    stadii: [
+      {
+        semne: { TA: "125/75", AV: 84, temp: 36.7, SpO2: 98 },
+        examen: "Durere superficială la palpare, mai mare când își încordează abdomenul. Fără apărare. Fără durere la compresia toracelui sau a bazinului. Murmur prezent bilateral.",
+        sansaAgravare: 0.0001            // 0,1% în 4 ore; agravat înseamnă hematom de perete care crește
+      },
+      {
+        semne: { TA: "110/70", AV: 108, temp: 36.7, SpO2: 97 },
+        examen: "Tumefacție dureroasă în peretele abdominal, care crește, cu echimoză. Restul abdomenului este suplu. Paloare discretă.",
+        sansaAgravare: 0.0064            // 5% în 4 ore
+      },
+      {
+        semne: { TA: "80/45", AV: 132, temp: 36.0, SpO2: 94 },
+        examen: "Tumefacție mare, în tensiune, în peretele abdominal. Extremități reci, paloare marcată.",
+        sansaAgravare: 0.05
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Hemoglobină", valori: [[12.5, 16], [10, 13], [7.5, 10]] },
+        { nume: "Lactat", valori: [[0.7, 1.8], [1.6, 3], [4, 8]] },
+        { nume: "AST", valori: [[15, 38], [15, 40], [20, 70]] },
+        { nume: "ALT", valori: [[12, 40], [12, 42], [15, 60]] },
+        { nume: "CRP", valori: [[1, 8], [2, 15], [3, 25]] }
+      ],
+      ecografie: [                       // ecografia fără lichid nu exclude o leziune de organ; CT-ul lămurește cazul
+        { stadii: [0], sansa: 0.7, concludent: false, text: "eFAST: fără lichid liber. Fără pneumotorax. Fără lichid în pericard." },
+        { stadii: [0], sansa: 0.3, concludent: false, text: "eFAST: fără lichid liber, examinare limitată. Fără pneumotorax. Fără lichid în pericard." },
+        { stadii: [1, 2], sansa: 1, concludent: true, text: "eFAST: colecție în grosimea peretelui abdominal. Fără lichid liber. Fără pneumotorax. Fără lichid în pericard." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 1, concludent: true, text: "Țesut subcutanat infiltrat, la locul loviturii. Ficat, splină, rinichi și anse fără leziuni. Fără lichid sau gaz liber." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Hematom de 7 cm în peretele abdominal, fără extravazare. Organe fără leziuni. Fără lichid liber." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Hematom de 14 cm în peretele abdominal, cu extravazare de contrast. Organe fără leziuni." }
+      ]
+    },
+    diagnostic: "Contuzie de perete abdominal",
+    prezumtiv: { corect: "contuzie-perete", acceptabil: ["traumatism-abdominal", "nechirurgical"] },
+    stabilizare: { sange: 1 },
+    internare: { pat: 0.6, ati: 0.4 },
+    scor: {
+      internatPeSectie: [0.6, 1, 0.2], internatNeoperat: [0.3, 1, 0.4],
+      operat: [0.1, 0.4, 1], operatCuComplicatii: [0.05, 0.2, 0.6]
+    },
+    operatie: {
+      nume: "Explorarea peretelui abdominal, evacuarea hematomului și hemostază",
+      tip: "mare",
+      durata: 60,
+      sange: 1,
+      riscComplicatii: 0.08,
+      riscDeces: 0.005,
+      postoperator: "pat"
+    },
+    lectie: "Ecografia fără lichid nu exclude o leziune de organ. Dacă și CT-ul este normal, iar pacientul e stabil, poate pleca acasă cu antialgic și cu semnele care cer revenirea."
   }
 ];
 

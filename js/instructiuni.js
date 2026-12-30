@@ -8,6 +8,7 @@ const INSTRUCTIUNI = (r, cazuri) => {
   const lista = (texte) => "<ul>" + texte.map((t) => "<li>" + t + "</li>").join("") + "</ul>";
   const risc = (nume, x) => "<tr><th scope=\"row\">" + nume + "</th><td>+" + la100(x.complicatii) + "</td><td>+" + la100(x.deces) + "</td></tr>";
   const s = r.scor, o = r.operatie;
+  const acasa = cazuri.find((c) => c.tratament === "externare");
   const greutati = cazuri.map((c) => c.gravitate);
   const stadiu = (i) => ({ complicatii: o.stadiu.complicatii[i], deces: o.stadiu.deces[i] });
 
@@ -39,6 +40,8 @@ const INSTRUCTIUNI = (r, cazuri) => {
     <tr><th scope="row">Operație, când era indicată</th><td colspan="3">până la 100%, după riscul asumat</td></tr>
     <tr><th scope="row">Preluat de specialitatea potrivită</th>${celule(s.preluat)}</tr>
     <tr><th scope="row">Internare sau pleurostomă, când era tratamentul potrivit</th><td>100%</td><td colspan="2">mai puțin, după caz</td></tr>
+    <tr><th scope="row">Externare, când pacientul putea pleca acasă</th><td>${la100(s.externatCorect)}</td><td colspan="2">nu mai poate pleca</td></tr>
+    <tr><th scope="row">Internat, deși putea pleca acasă</th><td colspan="3">${la100(acasa.scor.internatPeSectie[0])} pe secție, ${la100(acasa.scor.internatNeoperat[0])} la ATI</td></tr>
     <tr><th scope="row">Internat, deși trebuia operat</th>${celule(s.internatNeoperat)}</tr>
     <tr><th scope="row">Rămas în UPU la 08:00</th>${celule(s.ramasInUPU)}</tr>
     <tr><th scope="row">Deces înainte de tratament</th>${celule(s.decedat)}</tr>
@@ -52,6 +55,7 @@ ${lista([
     "Diagnostic prezumtiv greșit sau lipsă: −" + la100(s.diagnosticGresit) + ".",
     "Diagnostic generic, de exemplu „abdomen acut”, la un pacient stabil: −" + la100(s.diagnosticIncomplet) + ". La unul instabil nu scade nimic.",
     "Consulturi nenecesare: primul nu costă, al doilea −" + la100(s.consultInutil[1]) + ", al treilea −" + la100(s.consultInutil[2]) + ", apoi câte −" + la100(s.consultInutil[3]) + ".",
+    "Externare bună, dar la un caz neclar: −" + la100(s.externatNeclar.faraInvestigatii) + " fără ecografie sau CT, −" + la100(s.externatNeclar.neconcludent) + " după un rezultat neconcludent.",
     "Pleurostomă fără indicație: −" + la100(s.pleurostomaInutila) + "."
   ])}
 
@@ -81,7 +85,7 @@ ${lista([
     "La un pacient stabil, CT-ul se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
     "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
     "Pleurostoma se face în UPU, fără sală și fără echipă.",
-    "Externarea se face doar din UPU și e definitivă.",
+    "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
     "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas."
   ])}

@@ -150,7 +150,7 @@ const Motor = (function () {
 
       const motive = [].concat(c.motiv || []);
       cere(motive.length && motive.every((m) => typeof m === "string" && m), "motiv trebuie să fie un text sau o listă de texte");
-      cere([undefined, "conservator", "pleurostoma", "consult"].includes(c.tratament), "tratament poate fi doar \"conservator\", \"pleurostoma\" sau \"consult\"");
+      cere([undefined, "conservator", "pleurostoma", "consult", "externare"].includes(c.tratament), "tratament poate fi doar \"conservator\", \"pleurostoma\", \"consult\" sau \"externare\"");
       cere(c.tratament !== "consult" || (Array.isArray(c.consult) && c.consult.length && (!reguli || c.consult.every((x) => x in reguli.consulturi))), "consult: trebuie să conțină specialități din reguli.js");
       const dren = c.pleurostomie;
       cere(dren || c.tratament !== "pleurostoma", "tratament \"pleurostoma\" cere și pleurostomie");
@@ -597,6 +597,12 @@ const Motor = (function () {
     return doarRadiografii(p) && !consultJustificat(p) ? stare.reguli.operatie.faraInvestigatii : stare.reguli.operatie.neconcludent;
   }
 
+  // La externare contează la fel: fără investigații, cu un rezultat neconcludent sau lămurit (null).
+  function neclaritateExternare(stare, p) {
+    const x = neclaritate(stare, p);
+    return x && (x === stare.reguli.operatie.faraInvestigatii ? "faraInvestigatii" : "neconcludent");
+  }
+
   /*
     Partea adusă de echipa împărțită se adaugă separat, în actualizeazaRiscul.
     „evitabile” sunt factorii care țin de o alegere, nu de boală.
@@ -757,6 +763,7 @@ const Motor = (function () {
         break;
 
       case "externeaza":   // definitiv
+        p.externareNeclara = neclaritateExternare(stare, p);
         iese(stare, p, "externat");
         noteaza(stare, p, "ordin", nume + ": externare din UPU.");
         break;
@@ -1020,7 +1027,11 @@ const Motor = (function () {
       if (stare.reguli.aparate.ct.faraCreatininaLa.includes(p.caz.prezumtiv.corect)) { p.interval.creatinina++; p.asteptare.minuteCreatinina++; }
       return;
     }
-    if (["conservator", "pleurostoma"].includes(p.caz.tratament) && !cereOperatie(stare.reguli, p, p.stadiu)) {
+    if (poatePleca(p, p.stadiu)) {
+      if (p.loc === "upu") evitabil();
+      return;
+    }
+    if (["conservator", "pleurostoma", "externare"].includes(p.caz.tratament) && !cereOperatie(stare.reguli, p, p.stadiu)) {
       const res = resurse(stare);
       if (p.loc === "upu" && res.paturiLibere + res.atiLibere > 0) evitabil();
       return;
@@ -1144,6 +1155,12 @@ const Motor = (function () {
   // Este operația tratamentul potrivit în acest stadiu?
   const cereOperatie = (reguli, p, stadiu) => valoare(reguli, p, "operat", Math.min(stadiu, 2)) >= reguli.pragInternareAcceptabila;
 
+  // Externarea e decizia potrivită doar cât pacientul e stabil. După agravare, cazul se internează sau se operează.
+  const poatePleca = (p, stadiu) => p.caz.tratament === "externare" && stadiu === 0;
+  const externatGresit = (p) => p.final.fel === "externat" && !poatePleca(p, p.final.stadiu);
+  // Internarea este tratamentul potrivit în acest stadiu?
+  const cereInternare = (reguli, p, stadiu) => (p.caz.tratament === "conservator" || (p.caz.tratament === "externare" && stadiu > 0)) && !cereOperatie(reguli, p, stadiu);
+
   // Stadiul în care s-a hotărât tratamentul.
   const stadiulDeciziei = (p) => (p.operatie || p.final).stadiu;
 
@@ -1192,13 +1209,14 @@ const Motor = (function () {
   function valoareHotarare(reguli, p, real) {
     if (!real && p.decesDren) return valoareDecesDren(reguli, p);
     if (!real && p.operatie) return valoareOperatie(reguli, p);
+    if (p.final.fel === "externat") return reguli.scor.externatCorect - (p.externareNeclara ? reguli.scor.externatNeclar[p.externareNeclara] : 0);
     const v = valoare(reguli, p, p.final.fel, p.final.stadiu);
     return real && p.complicatiiDren && !p.operatie ? v * reguli.scor.operatCuComplicatii : v;
   }
 
   // „real”: punctele după ce s-a întâmplat de fapt, nu după riscul asumat la operație sau la pleurostomă.
   function valoareFinal(reguli, p, real) {
-    if (p.final.fel === "externat") return reguli.scor.externat;   // sub zero: costă mai mult decât un caz pierdut
+    if (externatGresit(p)) return reguli.scor.externat;   // sub zero: costă mai mult decât un caz pierdut
     const v = valoareHotarare(reguli, p, real);
     const inutila = p.dren !== null && !p.caz.pleurostomie ? reguli.scor.pleurostomaInutila : 0;
     return Math.max(0, v - inutila - penalizareDiagnostic(reguli, p) - penalizareConsulturi(reguli, p));
@@ -1224,7 +1242,7 @@ const Motor = (function () {
       case "preluat": return "Preluat de " + initialaMica(stare.reguli.consulturi[p.consulturi[p.consulturi.length - 1].specialitate]) + " (" + s + ")";
       case "internatNeoperat":
         if (p.caz.tratament === "pleurostoma" && p.dren !== null) return "Pleurostomă și internare (" + s + ")";
-        return (p.caz.tratament === "conservator" ? "Tratament conservator (" : "Internare fără operație (") + s + ")";
+        return (p.caz.tratament === "conservator" || (p.caz.tratament === "externare" && p.final.stadiu > 0) ? "Tratament conservator (" : "Internare fără operație (") + s + ")";
       case "externat": return "Externat din UPU (" + s + ")";
       case "ramasInUPU": return "Încă în UPU la final (" + s + ")";
       case "decedat":
@@ -1258,7 +1276,8 @@ const Motor = (function () {
         "A așteptat " + p.asteptare.minuteEvitabile + " min " + ({
           conservator: aCerutOperatie ? "fără tratamentul potrivit, deși era posibil" : "în UPU, deși era un loc liber",
           pleurostoma: aCerutOperatie ? "fără tratamentul potrivit, deși era posibil" : "în UPU după dren, deși era un loc liber",
-          consult: "fără consult, deși se putea cere oricând"
+          consult: "fără consult, deși se putea cere oricând",
+          externare: sAAgravat ? "fără o decizie, deși era posibilă" : "în UPU, deși putea pleca acasă"
         }[p.caz.tratament] || "deși putea intra în sală"),
         "Riscul de agravare asumat în acest timp: " + procent(riscEvitabil) + ".",
         sAAgravat ? "S-a agravat pe parcursul gărzii."
@@ -1337,7 +1356,7 @@ const Motor = (function () {
       }
     });
 
-    const externat = p.final.fel === "externat";
+    const externat = externatGresit(p);
     if (penalizareConsulturi(r, p) > 0 && !decedatNetratat(p) && !externat) {
       adauga("neutra", penalizareConsulturi(r, p), consulturiInutile(p) + " consulturi care nu erau necesare",
         "Unul singur, ca să excluzi altă patologie, nu costă puncte. Celelalte scad punctajul cazului.");
@@ -1406,14 +1425,30 @@ const Motor = (function () {
           : cereaOperatie ? "Trebuia operat." : p.caz.tratament === "pleurostoma" ? "Trebuia pleurostomă și internare." : "Trebuia internat."));
     }
 
+    if (p.final.fel === "externat" && !externat) {
+      const neclar = p.externareNeclara, pierdut = neclar ? r.scor.externatNeclar[neclar] : 0;
+      const dupa = (p.final.minut - p.sosire) + " min de la sosire";
+      if (neclar === "faraInvestigatii") {
+        adauga("riscanta", pierdut, "Externat fără ecografie sau CT, la " + dupa, era + "Putea pleca acasă, dar fără imagistică nu se putea exclude o boală gravă.", "Ai avut noroc: nu ascundea nimic grav.");
+      } else if (neclar) {
+        adauga("neutra", pierdut, "Externat după un rezultat neconcludent, la " + dupa, era + "Putea pleca acasă, dar cazul nu era încă lămurit.", "Nu ascundea nimic grav.");
+      } else {
+        adauga("buna", 0.1, "Externare corectă, la " + dupa, era + "Nu avea nevoie de internare, iar locul a rămas liber.");
+      }
+    }
+
     // 4. Netratat până dimineața
-    if (p.final.fel === "internatNeoperat" || p.final.fel === "ramasInUPU") {
+    if (poatePleca(p, p.final.stadiu) && ["internatNeoperat", "ramasInUPU"].includes(p.final.fel)) {
+      const inUPU = p.final.fel === "ramasInUPU";
+      adauga("neutra", 1 - valoare(r, p, p.final.fel, 0), inUPU ? "Rămas în UPU până la 08:00, deși putea pleca acasă" : "Internare care nu era necesară",
+        era + (inUPU ? "Trebuia externat." : "Putea pleca acasă; a ocupat un loc " + (p.loc === "ati" ? "la ATI." : "pe secție.")));
+    } else if (p.final.fel === "internatNeoperat" || p.final.fel === "ramasInUPU") {
       const inUPU = p.final.fel === "ramasInUPU";
       const faraLocuri = resurse(stare).paturiLibere + resurse(stare).atiLibere < 1;
       const v = valoare(r, p, p.final.fel, p.final.stadiu);
       if (altaSpecialitate) {
         adauga("riscanta", 1 - v, "Fără consult potrivit până dimineața", "Trebuia consult de " + specialitati + ". Internarea pe chirurgie nu tratează boala.");
-      } else if (!inUPU && p.caz.tratament === "conservator" && !cereOperatie(r, p, p.final.stadiu)) {
+      } else if (!inUPU && cereInternare(r, p, p.final.stadiu)) {
         const laATI = valoare(r, Object.assign({}, p, { loc: "ati" }), p.final.fel, p.final.stadiu);
         if (laATI > v) adauga("neutra", laATI - v, "Tratament conservator pe secție, după agravare", "Tratamentul era potrivit, dar locul era la ATI, unde era loc.", "S-a agravat pe parcursul gărzii.");
         else adauga("buna", 0.05, "Tratament conservator, fără operație", "Era tratamentul potrivit la internare.",
