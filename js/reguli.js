@@ -209,7 +209,8 @@ const REGULI = {
     diagnosticGresit: 0.1,                       // greșit sau lipsă, chiar dacă indicația a fost bună
     decedat: 0,                                  // înainte de tratament
     consultInutil: [0, 0.1, 0.2, 0.3],           // cât scade primul consult nenecesar, al doilea, al treilea și fiecare dintre următoarele (aprobat de autor)
-    pleurostomaInutila: 0.2                      // se scade din valoarea cazului
+    pleurostomaInutila: 0.2,                     // se scade din valoarea cazului
+    externat: -0.5                               // DE_VALIDAT; externat fără tratament și fără consultul potrivit: pierde cazul și încă jumătate din punctele lui
   },
 
   // Nume fictive, trase la sorți la fiecare gardă

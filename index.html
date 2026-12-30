@@ -17,20 +17,26 @@
   <main id="ecran-start" class="start">
     <h1>Garda</h1>
     <p class="start-intro">Ești chirurgul de gardă 24 de ore, de la 08:00 la 08:00. Hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
+    <p><a class="secundar" id="la-instructiuni" href="#instructiuni">Instrucțiuni și reguli</a></p>
     <section class="start-card" id="partida-salvata" hidden></section>
+    <section class="start-card zilei" id="garda-zilei"></section>
     <form id="formular-start">
-      <label for="seed">Seed</label>
+      <label for="seed">Altă gardă, după seed</label>
       <div class="start-rand">
         <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
-        <button class="principal" type="submit">Începe garda</button>
+        <button class="secundar" type="submit">Începe garda</button>
       </div>
       <p class="nota">Același seed aduce aceiași pacienți, la aceleași ore și cu același noroc.</p>
     </form>
     <p class="nota" id="instalare" hidden></p>
     <section id="garzi-jucate" hidden></section>
-    <h2>Cum se joacă</h2>
-    <ul class="start-reguli" id="start-reguli"></ul>
-    <p class="nota">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>
+    <p class="nota subsol">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>
+  </main>
+
+  <main id="ecran-instructiuni" class="start instructiuni" hidden>
+    <p><a class="secundar" href="#">Înapoi</a></p>
+    <div id="text-instructiuni"></div>
+    <p><a class="principal" href="#">Înapoi la joc</a></p>
   </main>
 
   <main id="ecran-eroare" class="start" hidden>
@@ -81,6 +87,7 @@
   <script src="js/cazuri.js"></script>
   <script src="js/reguli.js"></script>
   <script src="js/motor.js"></script>
+  <script src="js/instructiuni.js"></script>
   <script src="js/interfata.js"></script>
 </body>
 </html>

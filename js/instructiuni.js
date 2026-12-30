@@ -1,0 +1,91 @@
+/*
+  Pagina „Instrucțiuni și reguli”. Textele se pot schimba aici; cifrele vin din reguli.js, ca să fie mereu cele din joc.
+  Primește regulile și cazurile, dă HTML.
+*/
+const INSTRUCTIUNI = (r, cazuri) => {
+  const la100 = (x) => String(Math.round(x * 1000) / 10).replace(".", ",").replace("-", "−") + "%";
+  const celule = (v) => [0, 1, 2].map((i) => "<td>" + la100(Array.isArray(v) ? v[i] : v) + "</td>").join("");
+  const lista = (texte) => "<ul>" + texte.map((t) => "<li>" + t + "</li>").join("") + "</ul>";
+  const risc = (nume, x) => "<tr><th scope=\"row\">" + nume + "</th><td>+" + la100(x.complicatii) + "</td><td>+" + la100(x.deces) + "</td></tr>";
+  const s = r.scor, o = r.operatie;
+  const greutati = cazuri.map((c) => c.gravitate);
+  const stadiu = (i) => ({ complicatii: o.stadiu.complicatii[i], deces: o.stadiu.deces[i] });
+
+  return `
+<h1>Instrucțiuni și reguli</h1>
+<p class="start-intro">Conduci o gardă de chirurgie de ${r.durataGarda / 60} de ore. Fiecare pacient trebuie să ajungă la tratamentul potrivit înainte să se agraveze.</p>
+
+<h2>Prima gardă, pas cu pas</h2>
+<ol class="pasi">
+  <li><b>Citește fișa.</b> Pacientul nou apare în listă cu un punct galben. Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
+  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii sau analize de sânge. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
+  <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat.</li>
+  <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
+  <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare.</li>
+  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul revine la 1×.</li>
+  <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat și ce avea fiecare pacient.</li>
+</ol>
+<div class="start-card">
+  <p><strong>Un exemplu.</strong> Un pacient stabil are durere în fosa iliacă dreaptă. Ceri analize și ecografie. Ecografia arată un apendice inflamat, așa că pui diagnosticul de apendicită și operezi cu echipa parțială. Fiind o operație mică, cealaltă jumătate a echipei rămâne liberă pentru o altă urgență.</p>
+</div>
+
+<h2>Cum se punctează</h2>
+<p>Fiecare caz are o greutate de la ${Math.min(...greutati)} la ${Math.max(...greutati)}, după gravitate. Scorul gărzii, de la 0 la 100, arată cât ai obținut din punctele tuturor cazurilor.</p>
+
+<h3>Cât primești din punctele unui caz</h3>
+<div class="tabel"><table>
+  <thead><tr><th scope="col">Ce s-a întâmplat</th><th scope="col">Stabil</th><th scope="col">Agravat</th><th scope="col">Critic</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Operație, când era indicată</th><td colspan="3">până la 100%, după riscul asumat</td></tr>
+    <tr><th scope="row">Preluat de specialitatea potrivită</th>${celule(s.preluat)}</tr>
+    <tr><th scope="row">Internare sau pleurostomă, când era tratamentul potrivit</th><td>100%</td><td colspan="2">mai puțin, după caz</td></tr>
+    <tr><th scope="row">Internat, deși trebuia operat</th>${celule(s.internatNeoperat)}</tr>
+    <tr><th scope="row">Rămas în UPU la 08:00</th>${celule(s.ramasInUPU)}</tr>
+    <tr><th scope="row">Deces înainte de tratament</th>${celule(s.decedat)}</tr>
+    <tr class="rau"><th scope="row">Externat, deși avea nevoie de tratament sau de consult</th>${celule(s.externat)}</tr>
+  </tbody>
+</table></div>
+<p class="nota">La operație și la consult contează stadiul de atunci. La cei internați sau rămași în UPU, contează cel de la 08:00.</p>
+
+<h3>Ce mai scade din punctele cazului</h3>
+${lista([
+    "Diagnostic prezumtiv greșit sau lipsă: −" + la100(s.diagnosticGresit) + ".",
+    "Diagnostic generic, de exemplu „abdomen acut”, la un pacient stabil: −" + la100(s.diagnosticIncomplet) + ". La unul instabil nu scade nimic.",
+    "Consulturi nenecesare: primul nu costă, al doilea −" + la100(s.consultInutil[1]) + ", al treilea −" + la100(s.consultInutil[2]) + ", apoi câte −" + la100(s.consultInutil[3]) + ".",
+    "Pleurostomă fără indicație: −" + la100(s.pleurostomaInutila) + "."
+  ])}
+
+<h3>Ce crește riscul la operație</h3>
+<div class="tabel"><table>
+  <thead><tr><th scope="col">Situația</th><th scope="col">Complicații</th><th scope="col">Deces</th></tr></thead>
+  <tbody>
+    ${risc("Pacient agravat, de obicei", stadiu(1))}
+    ${risc("Pacient critic, de obicei", stadiu(2))}
+    ${risc("Caz neclar, fără ecografie sau CT", o.faraInvestigatii)}
+    ${risc("Caz neclar, cu investigații neconcludente", o.neconcludent)}
+    ${risc("Operație mare făcută toată cu echipa parțială", o.echipaNepotrivita)}
+    ${risc("Fără pleurostomă înainte, când era nevoie de ea", o.faraPleurostoma)}
+    ${risc("Fără loc la ATI după operație, când era nevoie", o.faraLocATI)}
+    ${risc("Fiecare unitate de sânge care lipsește", o.unitateSangeLipsa)}
+  </tbody>
+</table></div>
+<p>Scorul judecă riscul pe care l-ai acceptat, nu norocul. O decizie bună își păstrează punctele și dacă apare o complicație. Investigațiile în plus nu scad puncte, dar costă timp.</p>
+
+<h2>Regulile spitalului</h2>
+${lista([
+    r.paturi + " paturi pe secție, " + r.ati + " locuri la ATI, " + r.sange + " unități de sânge, " + r.sali + " săli de operație.",
+    "Vin între " + r.pacientiPeGarda[0] + " și " + r.pacientiPeGarda[1] + " pacienți, și noaptea. Un pacient netratat se poate agrava în orice minut.",
+    "Ai o singură echipă chirurgicală. Întreagă, face orice operație. Echipa parțială începe singură doar operații mici.",
+    "Dacă echipa e deja în sală, o poți împărți pentru încă o operație. O operație mare făcută cu jumătate din echipă durează mai mult și are riscuri mai mari.",
+    "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize, îi scoate de la coadă.",
+    "La un pacient stabil, CT-ul se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
+    "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
+    "Pleurostoma se face în UPU, fără sală și fără echipă.",
+    "Externarea se face doar din UPU și e definitivă.",
+    "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
+    "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas."
+  ])}
+<p class="nota">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>`;
+};
+
+if (typeof module !== "undefined") module.exports = INSTRUCTIUNI;

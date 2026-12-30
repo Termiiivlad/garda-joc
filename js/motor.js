@@ -556,6 +556,10 @@ const Motor = (function () {
         if ((ordin.loc === "pat" ? res.paturiLibere : res.atiLibere) < 1) return "Niciun loc liber.";
         return null;
 
+      case "externeaza":
+        if (p.loc !== "upu") return "Se externează doar din UPU.";
+        return p.dren !== null ? "Are dren pleural montat." : null;
+
       case "amana":
         return r.amanari.includes(ordin.minute) ? null : "Durată de amânare nepermisă.";
     }
@@ -752,6 +756,11 @@ const Motor = (function () {
         noteaza(stare, p, "ordin", nume + ": internare " + (ordin.loc === "ati" ? "la ATI" : "pe secție") + ".");
         break;
 
+      case "externeaza":   // definitiv
+        iese(stare, p, "externat");
+        noteaza(stare, p, "ordin", nume + ": externare din UPU.");
+        break;
+
       case "amana":
         p.reevaluare = stare.minut + ordin.minute;
         noteaza(stare, p, "ordin", nume + ": amânare, reevaluare la " + ora(stare, p.reevaluare) + ".");
@@ -772,7 +781,7 @@ const Motor = (function () {
       p.loc = "decedat";
       p.stadiu = DECEDAT;
       p.rezervat = null;
-    } else if (fel === "preluat") {
+    } else if (fel === "preluat" || fel === "externat") {
       p.loc = fel;
       p.rezervat = null;
     }
@@ -1189,6 +1198,7 @@ const Motor = (function () {
 
   // „real”: punctele după ce s-a întâmplat de fapt, nu după riscul asumat la operație sau la pleurostomă.
   function valoareFinal(reguli, p, real) {
+    if (p.final.fel === "externat") return reguli.scor.externat;   // sub zero: costă mai mult decât un caz pierdut
     const v = valoareHotarare(reguli, p, real);
     const inutila = p.dren !== null && !p.caz.pleurostomie ? reguli.scor.pleurostomaInutila : 0;
     return Math.max(0, v - inutila - penalizareDiagnostic(reguli, p) - penalizareConsulturi(reguli, p));
@@ -1201,7 +1211,7 @@ const Motor = (function () {
       maxim += p.caz.gravitate;
       if (p.final) obtinut += p.caz.gravitate * valoareFinal(stare.reguli, p, real);
     });
-    return maxim ? Math.round(100 * obtinut / maxim) : 0;
+    return maxim ? Math.max(0, Math.round(100 * obtinut / maxim)) : 0;
   }
 
   const procent = (x) => (x > 0 && x < 0.01 ? "sub 1%" : Math.round(x * 100) + "%");
@@ -1215,6 +1225,7 @@ const Motor = (function () {
       case "internatNeoperat":
         if (p.caz.tratament === "pleurostoma" && p.dren !== null) return "Pleurostomă și internare (" + s + ")";
         return (p.caz.tratament === "conservator" ? "Tratament conservator (" : "Internare fără operație (") + s + ")";
+      case "externat": return "Externat din UPU (" + s + ")";
       case "ramasInUPU": return "Încă în UPU la final (" + s + ")";
       case "decedat":
         if (p.operatie && p.operatie.deces) return "Deces în timpul operației";
@@ -1326,13 +1337,14 @@ const Motor = (function () {
       }
     });
 
-    if (penalizareConsulturi(r, p) > 0 && !decedatNetratat(p)) {
+    const externat = p.final.fel === "externat";
+    if (penalizareConsulturi(r, p) > 0 && !decedatNetratat(p) && !externat) {
       adauga("neutra", penalizareConsulturi(r, p), consulturiInutile(p) + " consulturi care nu erau necesare",
         "Unul singur, ca să excluzi altă patologie, nu costă puncte. Celelalte scad punctajul cazului.");
     }
 
     // Diagnosticul prezumtiv
-    const nivel = p.final.fel === "preluat" ? "corect" : nivelDiagnostic(p);
+    const nivel = p.final.fel === "preluat" || externat ? "corect" : nivelDiagnostic(p);
     const cereaOperatie = cereOperatie(r, p, stadiulDeciziei(p));
     const era = "Era: " + initialaMica(p.caz.diagnostic) + ". ";
     if (nivel === "lipsa") {
@@ -1386,6 +1398,12 @@ const Motor = (function () {
         adauga("buna", 0.05, "Operație la " + (o.start - p.sosire) + " min de la sosire, în stadiu stabil, cu " + (o.faraBilant ? "diagnostic clinic evident" : "rezultate concludente"), riscuri,
           rezultat + (ghinion ? " Decizia a fost bună; rezultatul a ținut de hazard." : ""));
       }
+    }
+
+    if (externat) {
+      adauga("riscanta", 1 - r.scor.externat, "Externat fără tratament", era +
+        (altaSpecialitate ? "Nu ținea de chirurgia generală, dar trebuia consult de " + specialitati + " înainte să plece."
+          : cereaOperatie ? "Trebuia operat." : p.caz.tratament === "pleurostoma" ? "Trebuia pleurostomă și internare." : "Trebuia internat."));
     }
 
     // 4. Netratat până dimineața
