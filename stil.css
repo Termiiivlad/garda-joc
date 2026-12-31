@@ -402,3 +402,29 @@ td.cifra { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ghid button { grid-column: 1; grid-row: auto; padding: 9px 12px; }
   .in-tutorial .ultimul { display: none; }
 }
+
+/* ---------------------------------------------------------------- Clasamentul zilei */
+.zilei label { margin-top: 12px; }
+.zilei input, .intra input {
+  width: 100%; max-width: 320px; padding: 10px 12px; border: 1px solid var(--pe-camp-slab); border-radius: 6px;
+  background: var(--camp); color: var(--pe-camp);
+}
+.zilei .nota { margin-top: 6px; }
+.refuz { margin-top: 6px; font-weight: 600; color: var(--lampa); }
+.clasament h3 { margin: 20px 0 6px; font-size: 1.1rem; }
+.clasament ol { max-width: 420px; }
+.clasament li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 10px; padding: 7px 8px; border-bottom: 1px solid var(--camp-linie); font-variant-numeric: tabular-nums; }
+.clasament li b { font-weight: 400; overflow-wrap: anywhere; }
+.clasament li span:last-child { font-weight: 600; }
+.clasament li.eu { background: var(--camp); border-left: 4px solid var(--lampa); }
+.clasament li.eu b { font-weight: 600; }
+.clasament li.puncte { display: block; border: 0; padding: 2px 8px; }
+.start-card .alta-zi { margin-top: 10px; padding: 4px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+/* Pe ecranul final, fondul e deschis. */
+.final .clasament { margin-bottom: 10px; }
+.final .clasament li { border-color: var(--linie); }
+.final .clasament li.eu { background: var(--foaie-2); border-left-color: var(--verde); }
+.final .clasament .nota { color: var(--cerneala-slaba); }
+.final .clasament .refuz { color: var(--rosu); }
+.intra { display: grid; gap: 6px; justify-items: start; }
+.intra input { background: #fff; color: var(--cerneala); }

@@ -31,11 +31,8 @@
   const cuMare = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const seedNou = () => String(10000 + Math.floor(Math.random() * 90000));
 
-  // Garda zilei: seed-ul este data, deci toți cei care joacă în aceeași zi au aceiași pacienți.
-  function seedulZilei() {
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
+  // Garda zilei: seed-ul este data din România, deci toți cei care joacă în aceeași zi au aceiași pacienți.
+  const seedulZilei = () => CLASAMENT.ziua();
   function numeGarda(seed) {
     const z = /^(\d{4})-(\d\d)-(\d\d)$/.exec(seed);
     return z ? "garda zilei, " + new Date(z[1], z[2] - 1, z[3]).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }) : "seed " + seed;
@@ -49,15 +46,18 @@
   function deseneazaGardaZilei() {
     const azi = seedulZilei();
     const jucate = (citeste(GARZI) || []).filter((g) => g.salvare.seed === azi && Motor.nivelul(REGULI, g.salvare.nivel).id === nivel);
+    const activ = !!CLASAMENT.adresa;
     $("garda-zilei").innerHTML = "<p><strong>" + curat(cuMare(numeGarda(azi))) + ".</strong> " +
       (jucate.length ? "Scorul tău la prima încercare, la acest nivel: " + jucate[jucate.length - 1].scor + " din 100."
-        : "Toți cei care o joacă azi la același nivel primesc aceiași pacienți, la aceleași ore. Puteți compara scorurile.") + "</p>" +
-      '<button type="button" class="' + (jucate.length ? "secundar" : "principal") + '">' + (jucate.length ? "Joac-o din nou" : "Joacă garda zilei") + "</button>";
-    $("garda-zilei").querySelector("button").onclick = () => porneste(seedulZilei());
+        : "Toți cei care o joacă azi la același nivel primesc aceiași pacienți, la aceleași ore. " + (activ ? "Contează prima încercare, terminată până la 23:59." : "Puteți compara scorurile.")) + "</p>" +
+      (activ && !jucate.length ? campulNumelui("nume-zilei") : "") +
+      '<button type="button" id="joaca-zilei" class="' + (jucate.length ? "secundar" : "principal") + '">' + (jucate.length ? "Joac-o din nou" : "Joacă garda zilei") + "</button>" + (activ ? '<div class="clasament" id="clasament-zilei" aria-live="polite"></div>' : "");
+    $("joaca-zilei").onclick = jucate.length || !activ ? () => porneste(seedulZilei()) : pornesteCuNume;
+    if (activ) aducClasamentul("clasament-zilei", nivel, "azi");
   }
 
   function pregatesteStart() {
-    $("text-instructiuni").innerHTML = INSTRUCTIUNI(REGULI, CAZURI);
+    $("text-instructiuni").innerHTML = INSTRUCTIUNI(REGULI, CAZURI, !!CLASAMENT.adresa);
     const pastrat = citeste(NIVEL);
     if (REGULI.niveluri.some((x) => x.id === pastrat)) nivel = pastrat;
     deseneazaNivelurile();
@@ -97,6 +97,7 @@
   }
 
   function deseneazaStartul() {
+    retrimite();
     $("seed").value = seedNou();
     const salvata = citeste(PARTIDA);
     $("partida-salvata").hidden = !salvata;
@@ -190,8 +191,10 @@
     if (stare.incheiata) {
       clearInterval(ceas);
       lasaEcranulTreaz(false);
+      const intra = poateIntra();
       pastreazaGarda(Motor.debriefing(stare));
       deseneazaFinal();
+      if (intra) laClasament(intra);
       return;
     }
     // În fișa deschisă, rezultatele de dinainte nu mai sunt noi când vine altul.
@@ -219,6 +222,113 @@
       : "Taste: P pauză, " + REGULI.viteze.map((v, i) => (i + 1) + " pentru " + numeViteza(v)).join(", ") + ", " + (REGULI.viteze.length + 1) + " până la următorul eveniment. La un eveniment, timpul revine la 1×, iar la un pacient sau un rezultat nou, la " + numeViteza(REGULI.vitezaLaNoutati) + ".";
     deseneaza();
   }
+
+  // ---------------------------------------------------------------- Clasamentul gărzii zilei (js/clasament.js)
+
+  const JUCATOR = "garda.jucator", DE_TRIMIS = "garda.detrimis";   // { cod, nume }; { partida }, cât nu a ajuns la server
+
+  function jucatorul() {
+    const j = citeste(JUCATOR) || { cod: CLASAMENT.codNou(), nume: "" };
+    pastreaza(JUCATOR, j);
+    return j;
+  }
+  const campulNumelui = (id) => '<label for="' + id + '">Numele tău în clasament</label><input id="' + id + '" autocomplete="off" spellcheck="false" maxlength="20" value="' + curat(jucatorul().nume) + '" aria-describedby="' + id + '-nota">' +
+    '<p class="nota" id="' + id + '-nota">Alege un pseudonim. Ceilalți văd numele și scorul; pe server se păstrează și deciziile din gardă, 30 de zile.' + (id === "nume-zilei" ? " Dacă îl lași gol, poți alege un nume și la sfârșitul gărzii." : "") + '</p><p class="refuz" id="' + id + '-refuz" role="alert" hidden></p>';
+  const aratRefuzul = (id, text) => { $(id + "-refuz").textContent = text; $(id + "-refuz").hidden = !text; };
+
+  // Numele se verifică înainte de gardă, ca să nu afli la sfârșit că e luat. Fără internet, garda începe oricum.
+  async function pornesteCuNume() {
+    const nume = $("nume-zilei").value.trim(), j = jucatorul();
+    if (nume && nume !== j.nume) {
+      $("joaca-zilei").disabled = true;
+      const r = await CLASAMENT.cere({ cere: "nume", nume: nume, jucator: j.cod }, 6);
+      if (!$("joaca-zilei")) return;
+      $("joaca-zilei").disabled = false;
+      if (r.eroare && r.eroare !== "retea") { aratRefuzul("nume-zilei", r.text); $("nume-zilei").focus(); return; }
+      j.nume = r.nume || nume;
+    } else if (!nume) j.nume = "";
+    pastreaza(JUCATOR, j);
+    if (!$("ecran-start").hidden) porneste(seedulZilei());
+  }
+
+  // Garda abia încheiată intră în clasament doar dacă e garda zilei și prima încercare la nivelul ei.
+  function poateIntra() {
+    if (!CLASAMENT.adresa || tutorial || !/^\d{4}-\d\d-\d\d$/.test(stare.seed) || stare.seed > seedulZilei()) return null;
+    const jucata = (citeste(GARZI) || []).some((g) => g.salvare.seed === stare.seed && Motor.nivelul(REGULI, g.salvare.nivel).id === stare.nivel);
+    return jucata ? null : Motor.salveaza(stare);
+  }
+
+  function randuri(x) {
+    return x.lista.length ? "<ol>" + x.lista.map((r, i) => (i && r.loc > x.lista[i - 1].loc && i === x.lista.length - 1 && x.total > x.lista.length ? '<li class="puncte" aria-hidden="true">…</li>' : "") +
+      '<li' + (r.eu ? ' class="eu"' : "") + "><span>" + r.loc + "</span><b>" + curat(r.nume) + (r.eu ? " <small>tu</small>" : "") + "</b><span>" + r.scor + "</span></li>").join("") + "</ol>" +
+      (x.total > x.lista.length ? '<p class="nota">' + x.total + " jucători în total.</p>" : "") : "";
+  }
+  async function aducClasamentul(unde, laNivelul, zi) {
+    const loc = $(unde), semn = {};
+    loc._cerere = semn;   // un răspuns întârziat nu înlocuiește nivelul ales între timp
+    const x = await CLASAMENT.cere({ cere: "lista", nivel: laNivelul, zi: zi, jucator: jucatorul().cod });
+    if ($(unde) !== loc || loc._cerere !== semn) return;
+    const alta = zi === "azi" ? "ieri" : "azi";
+    loc.innerHTML = "<h3>Clasamentul de " + zi + ", nivel " + curat(peMic(Motor.nivelul(REGULI, laNivelul).nume)) + "</h3>" +
+      (x.eroare ? '<p class="nota">Clasamentul nu se poate încărca acum. Poți juca și fără el.</p>'
+        : randuri(x) || '<p class="nota">' + (zi === "azi" ? "Nu a terminat nimeni încă garda de azi. Poți fi primul nume din listă." : "Ieri nu a terminat nimeni la acest nivel.") + "</p>") +
+      '<button type="button" class="alta-zi">Vezi clasamentul de ' + alta + "</button>";
+    loc.querySelector("button").onclick = () => aducClasamentul(unde, laNivelul, alta);
+  }
+
+  // Pe ecranul final: trimite garda, apoi arată locul.
+  function laClasament(partida) {
+    const loc = document.createElement("section");
+    loc.className = "clasament";
+    loc.setAttribute("aria-live", "polite");
+    document.querySelector("#ecran-final .final-cap").after(loc);
+    const titlu = "<h2>Clasamentul zilei, nivel " + curat(peMic(Motor.nivelul(REGULI, partida.nivel).nume)) + "</h2>";
+    const cereNumele = (refuz) => {
+      loc.innerHTML = titlu + '<form class="intra">' + campulNumelui("nume-final") + '<button type="submit" class="principal">Intră în clasament</button></form>';
+      if (refuz) aratRefuzul("nume-final", refuz);
+      loc.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        const nume = $("nume-final").value.trim();
+        if (!nume) { aratRefuzul("nume-final", "Scrie un nume."); return; }
+        pastreaza(JUCATOR, Object.assign(jucatorul(), { nume: nume }));
+        trimite();
+      };
+    };
+    const trimite = async () => {
+      loc.innerHTML = titlu + "<p>Se trimite garda…</p>";
+      const r = await trimiteGarda(partida);
+      if (!loc.isConnected) return;
+      if (r.eroare === "nume" || r.eroare === "nume-luat") cereNumele(r.text);
+      else if (r.eroare === "retea") {
+        loc.innerHTML = titlu + '<p>Garda nu a putut fi trimisă. Se încearcă din nou când deschizi jocul, până azi la 23:59.</p><button type="button" class="secundar">Trimite acum</button>';
+        loc.querySelector("button").onclick = trimite;
+      } else if (r.eroare) loc.innerHTML = titlu + "<p>" + curat(r.text) + "</p>";
+      else {
+        const eu = r.lista.find((x) => x.eu);
+        loc.innerHTML = titlu + "<p>" + (r.deja ? "Ai deja un scor în clasamentul de azi: " + r.scor + ". " : "") + "Ești pe locul " + eu.loc + " din " + r.total + ". Lista se schimbă până la 23:59.</p>" + randuri(r);
+      }
+    };
+    if (jucatorul().nume) trimite(); else cereNumele();
+  }
+  // Până răspunde serverul, garda rămâne păstrată, ca să poată fi trimisă mai târziu.
+  async function trimiteGarda(partida) {
+    const j = jucatorul();
+    pastreaza(DE_TRIMIS, partida);
+    const r = await CLASAMENT.cere({ cere: "trimite", nume: j.nume, jucator: j.cod, partida: partida });
+    if (r.eroare !== "retea" && r.eroare !== "nume" && r.eroare !== "nume-luat") pastreaza(DE_TRIMIS, null);
+    return r;
+  }
+  let seRetrimite = false;
+  async function retrimite() {
+    const partida = CLASAMENT.adresa && !seRetrimite && citeste(DE_TRIMIS);
+    if (!partida || !jucatorul().nume) return;
+    if (partida.seed !== seedulZilei()) { pastreaza(DE_TRIMIS, null); return; }
+    seRetrimite = true;
+    const r = await trimiteGarda(partida);
+    seRetrimite = false;
+    if (!r.eroare && $("clasament-zilei") && !$("ecran-start").hidden) aducClasamentul("clasament-zilei", nivel, "azi");
+  }
+  window.addEventListener("online", retrimite);
 
   // ---------------------------------------------------------------- Desenare
 

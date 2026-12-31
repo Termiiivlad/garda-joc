@@ -2,7 +2,7 @@
   Pagina „Instrucțiuni și reguli”. Textele se pot schimba aici; cifrele vin din reguli.js, ca să fie mereu cele din joc.
   Primește regulile și cazurile, dă HTML.
 */
-const INSTRUCTIUNI = (r, cazuri) => {
+const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
   const la100 = (x) => String(Math.round(x * 1000) / 10).replace(".", ",").replace("-", "−") + "%";
   const celule = (v) => [0, 1, 2].map((i) => "<td>" + la100(Array.isArray(v) ? v[i] : v) + "</td>").join("");
   const lista = (texte) => "<ul>" + texte.map((t) => "<li>" + t + "</li>").join("") + "</ul>";
@@ -35,7 +35,16 @@ const INSTRUCTIUNI = (r, cazuri) => {
 ${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
 <p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil și la Foarte dificil, jocul nu îți spune care pacient e o capcană; afli în debriefing. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
 
-<h2>Cum se punctează</h2>
+${cuClasament ? `<h2>Clasamentul zilei</h2>
+<p>În fiecare zi, toți cei care joacă garda zilei la același nivel primesc aceiași pacienți. Fiecare nivel are clasamentul lui.</p>
+${lista([
+    "Ca să intri în clasament, alege un nume înainte de gardă. Poate fi un pseudonim.",
+    "Garda trebuie terminată până la 23:59, ora României. La viteza 1×, durează cam " + Math.round(r.durataGarda * r.secundePerMinut / 60) + " de minute.",
+    "Contează doar prima încercare.",
+    "Scorul se calculează din nou pe server, din deciziile tale. Numele, scorul și deciziile se șterg după 30 de zile."
+  ])}
+
+` : ""}<h2>Cum se punctează</h2>
 <p>Fiecare caz are o greutate de la ${Math.min(...greutati)} la ${Math.max(...greutati)}, după gravitate. Scorul gărzii, de la 0 la 100, arată cât ai obținut din punctele tuturor cazurilor.</p>
 
 <h3>Cât primești din punctele unui caz</h3>
