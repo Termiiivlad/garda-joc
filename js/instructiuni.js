@@ -21,10 +21,10 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacientul nou apare în listă cu un punct galben. Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
   <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
-  <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat.</li>
+  <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat. Cât vine consultantul, poți începe echilibrarea.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
   <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare.</li>
-  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat în fișă.</li>
+  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat în fișă și rămâne anunțat până îl citești.</li>
   <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat, ce avea fiecare pacient și sursele medicale ale fiecărei lecții, cu linkuri.</li>
 </ol>
 <div class="start-card">
@@ -38,9 +38,9 @@ ${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
 ${cuClasament ? `<h2>Clasamentul zilei</h2>
 <p>În fiecare zi, toți cei care joacă garda zilei la același nivel primesc aceiași pacienți. Fiecare nivel are clasamentul lui.</p>
 ${lista([
-    "Ca să intri în clasament, alege un nume înainte de gardă. Poate fi un pseudonim.",
+    "Ca să intri în clasament, alege un nume, înainte de gardă sau la sfârșitul ei. Poate fi un pseudonim.",
     "Garda trebuie terminată până la 23:59, ora României. La viteza 1×, durează cam " + Math.round(r.durataGarda * r.secundePerMinut / 60) + " de minute.",
-    "Contează doar prima încercare.",
+    "Contează doar prima gardă începută. Dacă o întrerupi, o poți continua mai târziu, dar dacă o iei de la capăt, nu mai intră în clasament.",
     "Scorul se calculează din nou pe server, din deciziile tale. Numele, scorul și deciziile se șterg după 30 de zile."
   ])}
 
@@ -87,6 +87,7 @@ ${lista([
     ${risc("Fiecare unitate de sânge care lipsește", o.unitateSangeLipsa)}
   </tbody>
 </table></div>
+<p>Riscul de complicații este pentru pacienții care supraviețuiesc operației. Procentele sunt reguli ale jocului, nu cifre pentru un pacient real.</p>
 <p>Scorul judecă riscul pe care l-ai acceptat, nu norocul. O decizie bună își păstrează punctele și dacă apare o complicație. Investigațiile în plus nu scad puncte, dar costă timp.</p>
 
 <h2>Regulile spitalului</h2>
@@ -97,6 +98,7 @@ ${lista([
     "Dacă echipa e deja în sală, o poți împărți pentru încă o operație. O operație mare făcută cu jumătate din echipă durează mai mult și are riscuri mai mari.",
     "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize și ECG, îi scoate de la coadă.",
     "La un pacient stabil, CT-ul se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
+    "Un CT neclar, repetat curând, arată același lucru. După " + r.aparate.ct.repetaNeclar / 60 + " ore, un CT nou poate lămuri cazul.",
     "La un pacient foarte instabil, CT-ul poate să nu se poată face. Ocupă totuși aparatul " + r.aparate.ct.durata + " minute și nu primești niciun rezultat.",
     "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
     "ECG-ul se face la pat, oricând în afară de sală, și vine în " + r.ecg.durata + " minute. Nu ține loc de imagistică.",
@@ -105,7 +107,7 @@ ${lista([
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
     "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas."
   ])}
-<p class="nota">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>`;
+<p class="nota">Cazuri fictive. Valorile medicale sunt orientative, iar jocul nu este un ghid clinic.</p>`;
 };
 
 if (typeof module !== "undefined") module.exports = INSTRUCTIUNI;

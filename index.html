@@ -25,16 +25,16 @@
     <fieldset class="niveluri" id="niveluri"></fieldset>
     <section class="start-card zilei" id="garda-zilei"></section>
     <form id="formular-start">
-      <label for="seed">Altă gardă, după seed</label>
+      <label for="seed">Altă gardă, după codul ei</label>
       <div class="start-rand">
         <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
         <button class="secundar" type="submit">Începe garda</button>
       </div>
-      <p class="nota">La același nivel, același seed aduce aceiași pacienți, la aceleași ore și cu același noroc.</p>
+      <p class="nota">Fiecare cod aduce altă gardă. La același nivel, același cod aduce aceiași pacienți, la aceleași ore și cu același noroc, deci poți repeta o gardă sau o poți trimite unui coleg.</p>
     </form>
     <p class="nota" id="instalare" hidden></p>
     <section id="garzi-jucate" hidden></section>
-    <p class="nota subsol">Cazuri fictive. Valorile medicale sunt orientative și în curs de validare; jocul nu este un ghid clinic.</p>
+    <p class="nota subsol">Cazuri fictive. Valorile medicale sunt orientative, iar jocul nu este un ghid clinic.</p>
   </main>
 
   <main id="ecran-instructiuni" class="start instructiuni" hidden>
@@ -56,8 +56,10 @@
       <button id="pauza" class="pauza" type="button">Pauză</button>
       <div class="viteze" id="viteze" role="group" aria-label="Viteza timpului"></div>
       <p class="bara-nota" id="bara-nota"></p>
+      <button class="critici" id="critici" type="button" hidden></button>
       <button class="ultimul" id="ultimul" type="button" hidden></button>
-      <p class="seed">Nivel <strong id="nivel-curent"></strong>, seed <strong id="seed-curent"></strong></p>
+      <p class="nesalvat" id="nesalvat" role="alert" hidden>Garda nu se mai poate salva pe acest dispozitiv. Dacă închizi jocul, pierzi ce ai făcut de la ultima salvare.</p>
+      <p class="seed">Nivel <strong id="nivel-curent"></strong>, codul <strong id="seed-curent"></strong></p>
       <section class="ghid" id="ghid" aria-label="Tutorial" aria-live="polite" hidden></section>
     </header>
 
@@ -77,17 +79,20 @@
         </section>
         <section class="panou jurnal" aria-labelledby="t-jurnal">
           <h2 id="t-jurnal">Jurnal</h2>
-          <ol id="jurnal" role="log"></ol>
+          <ol id="jurnal"></ol>
         </section>
       </div>
     </div>
 
-    <!-- Doar pe telefon: un singur panou odată. -->
+    <!-- Pentru cititoarele de ecran: ce s-a întâmplat acum, oricare ar fi panoul deschis. -->
+    <p class="doar-auzit" id="anunt" role="status"></p>
+
+    <!-- Doar pe telefon și tabletă: un singur panou odată. -->
     <nav class="vederi" id="vederi" aria-label="Panouri"></nav>
   </div>
 
   <!-- Doar la nivelul Ușor: ce înseamnă cuvântul atins. -->
-  <aside id="lamurire" class="lamurire" aria-live="polite" aria-label="Explicație" hidden></aside>
+  <aside id="lamurire" class="lamurire" role="dialog" aria-label="Explicație" tabindex="-1" hidden></aside>
 
   <main id="ecran-final" class="final" hidden></main>
 

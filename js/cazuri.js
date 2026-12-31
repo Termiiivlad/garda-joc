@@ -46,17 +46,21 @@
     se internează sau se operează, după scor.operat). Dacă lipsește, cazul se operează;
   - consult: la tratament "consult", specialitățile care preiau pacientul: "interne",
     "cardiologie", "infectioase", "vasculara" (lista e în reguli.js);
+  - preluatCritic: ce adaugă debriefingul când pacientul este preluat în stadiul critic (opțional);
   - pleurostomie: pentru cazurile care au nevoie de dren. „rezultat” este ce se
     evacuează, un text sau trei, după stadiul în care se montează drenul; „factorRisc” înmulțește șansa de agravare după montare;
     „riscComplicatii” (opțional, trei valori, pe stadii): riscul pleurostomei făcute în UPU;
+    „decompresie”: după câte minute de la începutul pleurostomei scade riscul, unde boala vine doar din aerul sub presiune;
     „amelioreaza: true” înseamnă că drenul readuce pacientul cu un stadiu. Amândouă pot avea trei valori, pe stadii. Fiecare
     stadiu are atunci și „dupaDren” (semne și examen), iar ecografia și CT-ul au variante
     cu dupaDren: true;
   - evidentClinic: true dacă examenul clinic ajunge pentru indicația de operație;
   - scor: valori proprii acestui caz, în locul celor din reguli.js. O valoare sau trei, pe stadii.
     „internatPeSectie”: punctele pentru internarea pe secție, dacă diferă de cele de la ATI;
-    „internatDupaCTNeclar”: punctele pentru internarea la ATI când CT-ul s-a făcut, dar nu a arătat forma bolii;
+    „internatDupaCTNeclar”: punctele pentru supraveghere când CT-ul s-a făcut, dar nu a arătat forma bolii. Se dau în aceleași
+    condiții ca indiciul: la ATI, dacă indiciu.loc este „ati”, și cu lactatul cel mult cât pragul din indiciu.ctNeclar, dacă există;
   - sectieDacaLipsesteATI: true dacă internarea pe secție primește punctele de la ATI când la ATI nu era niciun loc;
+    „internatFaraCT”: punctele pentru supravegherea pacientului stabil când CT-ul nu s-a făcut deloc;
   - ctHotaraste: true dacă tratamentul depinde de CT, chiar după o ecografie sau o radiografie clară.
     Așteptarea creatininei pentru CT nu este atunci socotită timp pierdut;
   - forme: două sau mai multe forme ale aceleiași boli. La sosire se trage una la sorți, după „sansa”, și
@@ -86,10 +90,12 @@
       rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; loc: „ati” dacă supravegherea se face de la început la ATI
       context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
       doar: true dacă după „intai” nu se mai cer alte imagini, pentru că nu ajută la această boală
+      urgent: true dacă, atunci când ecograful este ocupat, specialistul se cheamă fără imagine
+      inainteDeExternare: panoul de analize care trebuie să vină înainte ca pacientul să plece acasă
       neclar (opțional): de ce se trece la tratament, deși imaginile nu au lămurit cazul
       dren (opțional), tratament: de ce urmează pasul respectiv, adevărat în orice stadiu. Dacă tratamentul se schimbă pe parcurs,
         are mai multe texte: supraveghere, operatie (la pacientul stabil), agravat (instabil, dar fără operație) și instabil (operat)
-      ctNeclar (opțional, la bolile cu mai multe forme): ce se face cât CT-ul nu arată forma: supraveghere sau, la lactat peste „lactat”, operatie
+      ctNeclar (opțional, unde CT-ul hotărăște tratamentul): ce se face cât CT-ul nu arată forma: supraveghere sau, la lactat peste „lactat”, operatie
   - radiografii (opțional): torace, abdomen, membre, cu variante ca la ecografie și CT.
     Ce lipsește de aici iese normal;
   - ecg (opțional): variante de traseu, când diferă de cele generale din reguli.js. „ritm” înlocuiește ritmul sinusal;
@@ -152,14 +158,14 @@ const CAZURI = [
         { stadii: [0], sansa: 0.5, concludent: true, text: "Apendice de 11 mm, necompresibil, cu grăsime hiperecogenă în jur." },
         { stadii: [0], sansa: 0.2, concludent: true, text: "Apendice vizibil parțial, necompresibil, cu o lamă fină de lichid alături." },
         { stadii: [0], sansa: 0.3, concludent: false, text: "Apendicele nu se vizualizează din cauza gazelor. Fără lichid liber." },
-        { stadii: [1], sansa: 0.5, concludent: true, text: "Colecție de 3 cm în fosa iliacă dreaptă." },
+        { stadii: [1], sansa: 0.5, concludent: true, text: "Apendice îngroșat, cu perete întrerupt. Lichid neclar în fosa iliacă dreaptă și în pelvis, fără colecție delimitată." },  // aprobat de autor
         { stadii: [1], sansa: 0.5, concludent: false, text: "Anse destinse și puțin lichid în pelvis. Apendicele nu se vizualizează." },
         { stadii: [2], sansa: 1, concludent: true, text: "Lichid ecogen în toate cadranele, anse fără peristaltică." }
       ],
       ct: [
         { stadii: [0], sansa: 0.9, concludent: true, text: "Apendice de 11 mm, cu perete care captează contrastul și grăsime infiltrată în jur. Fără colecție." },
         { stadii: [0], sansa: 0.1, concludent: false, text: "Apendicele nu se poate separa de ansele din jur. Grăsime ușor infiltrată în fosa iliacă dreaptă." },
-        { stadii: [1], sansa: 1, concludent: true, text: "Colecție de 3 cm în fosa iliacă dreaptă, cu apendicolit." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Apendice perforat, cu apendicolit. Bule de gaz și lichid în fosa iliacă dreaptă și în pelvis, fără colecție delimitată." },  // aprobat de autor
         { stadii: [2], sansa: 1, concludent: true, text: "Lichid liber în tot abdomenul, apendicolit și bule de gaz în fosa iliacă dreaptă." }
       ]
     },
@@ -183,7 +189,7 @@ const CAZURI = [
       riscDeces: 0.001,
       postoperator: "pat"
     },
-    lectie: "Suportă o așteptare supravegheată, dar nu una nelimitată. O poate opera echipa parțială. O ecografie neconcludentă nu o exclude. La femeia de vârstă fertilă, gândește-te și la torsiune, chist rupt, infecție pelvină sau sarcină ectopică."
+    lectie: "Suportă o așteptare supravegheată, dar nu una nelimitată. O poate opera echipa parțială. O ecografie neconcludentă nu o exclude. La femeia de vârstă fertilă, gândește-te și la torsiune, chist rupt, infecție pelvină sau sarcină ectopică. La unii adulți cu apendicită necomplicată, ghidurile acceptă și tratamentul cu antibiotice, sub supraveghere; în joc, tratamentul este operația." // ultima frază: aprobat de autor
   },
 
   {
@@ -410,7 +416,7 @@ const CAZURI = [
         scor: { internatNeoperat: [0.5, 0.1, 0.05], internatDupaCTNeclar: [1, 0.1, 0.05] },  // ca la extravazare
         operatie: { nume: "Splenectomie și sutură intestinală", durata: 110, riscComplicatii: 0.25 },
         motivOperatie: "La CT, splina nu sângerează activ, dar lângă o ansă de intestin se văd gaz și lichid, semn că și intestinul este rănit. O astfel de leziune nu se închide singură, așa că pacientul trebuie operat, chiar dacă este stabil.",
-        lectie: "Lipsa extravazării nu înseamnă tratament conservator: leziunea de intestin cere operație și la pacientul stabil. La început abdomenul poate fi moale, pentru că iritația peritoneală apare abia după câteva ore. Întârzierea operației poate crește riscul de deces."
+        lectie: "Lipsa extravazării nu înseamnă tratament conservator: leziunea de intestin cere operație și la pacientul stabil. La început abdomenul poate fi moale, pentru că iritația peritoneală apare abia după câteva ore. Un CT neclar se repetă după 6 ore, dacă pacientul rămâne stabil. Întârzierea operației poate crește riscul de deces." // CT-ul repetat: aprobat de autor
       }
     ]
   },
@@ -666,7 +672,7 @@ const CAZURI = [
     },
     riscDecesStadiu: [0, 0.03, 0.25],    // critic: review, aprobat de autor
     // review, aprobat de autor
-    lectie: "Operație scurtă, potrivită pentru echipa parțială. Nu aștepta imagistica. Fără diabet, imunosupresie sau semne de sepsis, poate aștepta câteva ore. Cu oricare dintre ele, drenajul este urgent. Crepitațiile sau zonele violacee înseamnă gangrenă Fournier și cer debridare largă imediată, cu echipa completă. Debridarea se reia până nu mai rămâne țesut necrozat."
+    lectie: "Operație scurtă, potrivită pentru echipa parțială. Nu aștepta imagistica. Fără diabet, imunosupresie sau semne de sepsis, poate aștepta câteva ore. Cu oricare dintre ele, drenajul este urgent. Crepitațiile sau zonele violacee înseamnă gangrenă Fournier și cer debridare largă imediată, cu echipa completă, și antibiotice cu spectru larg, începute odată cu pregătirea operației. Debridarea se reia până nu mai rămâne țesut necrozat." // antibioticele: aprobat de autor
   },
 
   {
@@ -776,7 +782,7 @@ const CAZURI = [
           { stadii: [0], sansa: 0.25, concludent: false, text: "Puțin lichid în epigastru, în jurul duodenului. Nu se vede gaz liber." },
           { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
         ],
-        lectie: "Seamănă cu ulcerul perforat, dar nu se operează: lipaza mult crescută și lipsa gazului liber fac diferența. Cele mai multe pancreatite sunt edematoase, fără suferința altor organe, și se tratează pe secție, cu lichide, calmante și supraveghere. Valoarea lipazei nu arată cât de gravă este boala."  // aprobat de autor
+        lectie: "Seamănă cu ulcerul perforat, dar nu se operează. Lipaza mult crescută susține pancreatita, însă poate crește și în ulcerul perforat, iar lipsa gazului liber nu îl exclude. Durerea bruscă, cu un abdomen foarte tare, cere CT înainte să te oprești la acest diagnostic. Cele mai multe pancreatite sunt edematoase, fără suferința altor organe, și se tratează pe secție, cu lichide, calmante și supraveghere. Valoarea lipazei nu arată cât de gravă este boala."  // fraza despre lipază și cea despre CT: aprobat de autor
       },
       {
         id: "severa",
@@ -787,13 +793,13 @@ const CAZURI = [
           tratament: {
             supraveghere: "Respirația rapidă, oxigenul scăzut și lactatul crescut arată că inflamația a început să afecteze și alte organe. Pacientul nu se operează, dar are nevoie de terapie intensivă de la început.",
             agravat: "Starea s-a agravat, dar nimic nu arată o complicație care să se poată repara prin operație. Pacientul are nevoie de terapie intensivă, unde i se susțin inima, plămânii și rinichii.",
-            instabil: "Abdomenul s-a umflat atât de tare încât apasă pe vasele de sânge, pe plămâni și pe rinichi. Presiunea trebuie scăzută repede, iar pentru asta abdomenul se deschide prin operație."
+            instabil: "Abdomenul s-a umflat atât de tare încât apasă pe vasele de sânge, pe plămâni și pe rinichi. Presiunea măsurată este foarte mare, iar în acest stadiu tratamentul fără operație nu mai ajunge. Abdomenul trebuie deschis, ca presiunea să scadă."  // aprobat de autor
           }
         },
         stadii: [
           { semne: { TA: "115/70", AV: 113, temp: 38.1, SpO2: 93 }, examen: "Durere și apărare în tot etajul abdominal superior. Abdomen destins, fără zgomote intestinale. Respirație rapidă." },  // aprobat de autor
           null,
-          { examen: "Abdomen în tensiune, foarte destins. Dispnee severă, oligurie." }  // aprobat de autor
+          { examen: "Abdomen în tensiune, foarte destins. Presiunea din abdomen, măsurată prin sonda urinară, rămâne la 26 mmHg. Dispnee severă, oligurie." }  // presiunea: aprobată de autor (peste 20, cu suferință de organ, înseamnă sindrom de compartiment)
         ],
         sansaAgravare: [0.056, 0.075, 0.049],  // aprobat de autor: la ATI, critică la 13% dintre cei internați până la 18:00 (ținta autorului), la 3% dintre cei sosiți la 02:00
         analize: [                       // aprobat de autor
@@ -815,7 +821,7 @@ const CAZURI = [
           operatCuComplicatii: [0.25, 0.25, 0.6]
         },
         operatie: { critic: { nume: "Laparotomie de decompresie, cu abdomenul lăsat deschis" } },  // aprobat de autor
-        lectie: "Pancreatita severă se recunoaște după efectul asupra altor organe: puls și respirație rapide, saturație scăzută, lactat și uree crescute. Locul ei este la ATI de la început, fără operație. Rar, pacientul devine critic prin presiune prea mare în abdomen, sângerare sau intestin fără sânge, iar atunci operația nu este o greșeală."  // aprobat de autor
+        lectie: "Pancreatita care se anunță severă se recunoaște după efectul asupra altor organe: puls și respirație rapide, saturație scăzută, lactat și uree crescute. Severă cu adevărat este dacă suferința organelor durează peste 48 de ore. Locul ei este la ATI de la început, fără operație. Rar, pacientul devine critic prin presiune prea mare în abdomen, sângerare sau intestin fără sânge. O presiune de peste 20 mmHg, cu suferința altor organe, se tratează întâi cu sondă, sedare și drenaj; dacă nu ajung, abdomenul se deschide."  // 48 de ore și ultima frază: aprobat de autor
       },
       {
         id: "boli-decompensate",
@@ -970,7 +976,7 @@ const CAZURI = [
           operat: [0.6, 1, 1],
           operatCuComplicatii: [0.35, 0.6, 0.6]
         },
-        lectie: "Ocluzia prin bride fără semne de suferință a ansei se tratează întâi conservator: sondă, perfuzii, reevaluare. Durerea continuă, apărarea sau lactatul în creștere cer operație."
+        lectie: "Ocluzia prin bride fără semne de suferință a ansei se tratează întâi conservator: sondă, perfuzii, reevaluare. Durerea continuă și apărarea cer operație. Lactatul în creștere este un semn de alarmă: cere reevaluare imediată și un CT nou, dacă primul nu a fost clar." // ultima frază: aprobat de autor
       },
       {
         id: "ansa-inchisa",
@@ -982,6 +988,7 @@ const CAZURI = [
           { nume: "Leucocite", valori: [[10000, 16500], [13000, 20000], [16000, 26000]] },
           { nume: "Lactat", valori: [[1.4, 3.2], [2.4, 4.6], [4.5, 9]] }
         ],
+        scor: { internatDupaCTNeclar: [1, 0.1, 0.05] },   // aprobat de autor, ca la splină
         ct: [
           { stadii: [0], sansa: 0.6, concludent: true, text: "Ansă închisă în pelvis, cu mezenter edemațiat. Anse subțiri destinse deasupra." },  // review, aprobat de autor
           { stadii: [0], sansa: 0.4, concludent: false, text: "Anse subțiri destinse, fără o zonă de tranziție clară." }
@@ -1081,7 +1088,7 @@ const CAZURI = [
     stabilizare: { sange: 0, factor: 0.7 },  // review, aprobat de autor
     internare: { pat: 1, ati: 0.85 },
     operatie: {
-      nume: "Embolectomie mezenterică și rezecție intestinală",
+      nume: "Embolectomie mezenterică și, la nevoie, rezecție intestinală",  // aprobat de autor
       tip: "mare",
       durata: 130,
       sange: 1,
@@ -1090,13 +1097,13 @@ const CAZURI = [
       postoperator: "ati"
     },
     riscDecesStadiu: [0, 0.15, 0.30],    // cu riscul de bază: 55% agravat, 70% critic; media rămâne cam 50%
-    lectie: "Durerea disproporționată față de examenul clinic este semnul de alarmă. La suspiciune, CT cu contrast imediat, fără creatinină, și chirurgul vascular. Lactatul normal la început nu exclude ischemia. Tratamentul înseamnă și heparină, revascularizare și reevaluarea ansei la 24–48 de ore."
+    lectie: "Durerea disproporționată față de examenul clinic este semnul de alarmă. La suspiciune, CT cu contrast, în faza arterială și în cea venoasă, imediat, fără creatinină, și chirurgul vascular. Lactatul normal la început nu exclude ischemia. Tratamentul înseamnă și heparină, revascularizare și reevaluarea ansei la 24–48 de ore. Unde există experiență, artera se poate desface și pe cale endovasculară; peritonita cere oricum operație." // faza și ultima frază: aprobat de autor
   },
 
   {
     id: "anevrism",
     indiciu: {
-      intai: ["eco"], doar: true,          // după o ecografie neclară, direct consultul, fără CT (NICE NG156, aprobat de autor)
+      intai: ["eco"], doar: true, urgent: true,          // după o ecografie neclară sau dacă ecograful e ocupat, direct consultul, fără CT (NICE NG156, aprobat de autor)
       neclar: "Ecografia nu a reușit să arate aorta, dar bănuiala rămâne, iar chirurgul vascular trebuie anunțat înaintea oricărei alte investigații.",
       context: "Durerea a apărut de puține ore, pacientul este palid, iar deasupra ombilicului se simte, în profunzime, o zonă tare. Pe acolo trece aorta, cea mai mare arteră a corpului. Chiar dacă pacientul știe că are pietre la rinichi sau la vezica biliară, nu te opri la această explicație.",
       tratament: "O aortă ruptă trebuie reparată de urgență de chirurgul vascular. Fiecare minut contează."
@@ -1136,7 +1143,7 @@ const CAZURI = [
           { examen: "Durere la palpare în flancul stâng. Abdomen greu de palpat din cauza obezității, fără apărare." },
           { examen: "Abdomen destins, greu de palpat din cauza obezității. Paloare, transpirații reci." }
         ],
-        nota: "La pacientul obez, masa pulsatilă nu se simte. După 60 de ani, o durere de colică renală cere o imagine a aortei."
+        nota: "La pacientul obez, masa pulsatilă se simte greu, iar lipsa ei nu exclude anevrismul. După 60 de ani, o durere de colică renală cere o imagine a aortei."  // aprobat de autor
       }
     ],
     investigatie: {
@@ -1188,7 +1195,7 @@ const CAZURI = [
       riscDeces: 0.35,
       postoperator: "ati"
     },
-    lectie: "Se confundă cel mai des cu colica renală și cu infarctul. Masa pulsatilă lipsește la jumătate dintre pacienți. Aorta lărgită la imagistică sau masa pulsatilă cer consult de chirurgie vasculară imediat, cât pacientul este încă stabil. Ecografia arată anevrismul, nu ruptura: un pacient cu durere sau hipotensiune se consideră rupt. Nu umple agresiv cu lichide."
+    lectie: "Se confundă cel mai des cu colica renală și cu infarctul. Masa pulsatilă lipsește la jumătate dintre pacienți. Aorta lărgită la imagistică sau masa pulsatilă cer consult de chirurgie vasculară imediat, cât pacientul este încă stabil. Dacă ecografia nu se poate face pe loc, nu o aștepta. Ecografia arată anevrismul, nu ruptura: un pacient cu durere sau hipotensiune se consideră rupt. Nu umple agresiv cu lichide."  // aprobat de autor
   },
 
   {
@@ -1277,7 +1284,8 @@ const CAZURI = [
       ],
       riscComplicatii: [0.15, 0.25, 0.25],  // decizia autorului; critic: review 2, aprobat de autor
       amelioreaza: true,
-      factorRisc: 0.09                   // aprobat de autor: cam 6% agravări până dimineața
+      factorRisc: 0.09,                  // aprobat de autor: cam 6% agravări până dimineața
+      decompresie: 5                     // aprobat de autor: aerul iese după primele minute, deci pacientul critic moare la 2,5% dintre pleurostome, nu la 8%
     },
     scor: { internatNeoperat: [1, 0.8, 0.4], operat: 0.5, operatCuComplicatii: 0.25 },
     operatie: {
@@ -1436,7 +1444,7 @@ const CAZURI = [
     // cu riscul de bază: 15%, 25% la pleurostoma în sală; la critic, toracotomia de hemostază: complicații 60%, deces 25% (review 2, aprobat de autor)
     riscComplicatiiStadiu: [0, 0.10, 0.45],
     riscDecesStadiu: [0, 0, 0.24],
-    lectie: "Cele mai multe hemotoraxuri se rezolvă cu pleurostomă. Se face toracotomie de hemostază la instabilitate prin sângerare toracică, la peste 1.500 ml la montare sau la peste 200 ml pe oră, timp de 2–4 ore. Debitul singur poate înșela." // review, aprobat de autor
+    lectie: "Cele mai multe hemotoraxuri se rezolvă cu pleurostomă. Se face toracotomie de hemostază la instabilitate prin sângerare toracică, la peste 1.500 ml la montare sau la peste 200 ml pe oră, timp de 3 ore, fără altă sursă de sângerare. Debitul singur poate înșela." // review, aprobat de autor; cele 3 ore și altă sursă: aprobat de autor
   },
 
   {
@@ -1525,7 +1533,8 @@ const CAZURI = [
       tratament: {
         supraveghere: "Cât timp pacientul este stabil, sângerarea dintr-un ficat rănit se oprește de obicei de la sine. Are nevoie de supraveghere atentă și se operează doar dacă pacientul devine instabil.",
         instabil: "Pacientul a devenit instabil, semn că ficatul sângerează în continuare. Hemoragia trebuie oprită prin operație."
-      }
+      },
+      ctNeclar: { supraveghere: "CT-ul nu arată clar cât de gravă este rana ficatului. Cât timp pacientul rămâne stabil, locul lui este la ATI, sub supraveghere atentă." }  // aprobat de autor
     },
     varsta: [18, 60],
     gravitate: 2,
@@ -1580,7 +1589,8 @@ const CAZURI = [
     prezumtiv: { corect: "contuzie-hepatica", acceptabil: ["traumatism-abdominal", "hemoperitoneu"] },
     stabilizare: { sange: [0, 1, 1], factor: [0.4, 0.7, 0.7] },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 0.85, ati: 0.65 }, // ati: aprobat de autor, cam 11% agravări până dimineața
-    scor: { internatNeoperat: [1, 0.4, 0.2], internatPeSectie: [1, 0.3, 0.2], operat: [0.5, 1, 1], operatCuComplicatii: [0.25, 0.6, 0.6] },
+    ctHotaraste: true,                   // decizia autorului, după WSES 2020: supravegherea se hotărăște după CT, nu după ecografie
+    scor: { internatFaraCT: 0.75, internatNeoperat: [1, 0.4, 0.2], internatPeSectie: [1, 0.3, 0.2], operat: [0.5, 1, 1], operatCuComplicatii: [0.25, 0.6, 0.6] },  // internatFaraCT: aprobat de autor
     riscComplicatiiStadiu: [0, 0.15, 0.35],  // decizia autorului: cu riscul de bază, 15%, 30%, 50%
     riscDecesStadiu: [0, 0.17, 0.57],    // decizia autorului: cu riscul de bază, 3%, 20%, 60%
     operatie: {
@@ -1592,7 +1602,7 @@ const CAZURI = [
       riscDeces: 0.03,                   // decizia autorului
       postoperator: "ati"
     },
-    lectie: "La pacientul stabil, contuzia hepatică se supraveghează, de preferat la ATI. Dacă devine instabil, se operează: spitalul nu are embolizare."
+    lectie: "La pacientul stabil, contuzia hepatică se supraveghează, de preferat la ATI, dar numai după un CT cu contrast: ecografia nu arată cât de gravă este leziunea, dacă sângerează activ și dacă mai este rănit și alt organ. Dacă devine instabil, se operează: spitalul nu are embolizare."  // aprobat de autor
   },
 
   {
@@ -1988,7 +1998,7 @@ const CAZURI = [
     indiciu: {
       intai: ["analize"], ajung: "Gazometrie",
       context: "Gura este uscată, respirația este adâncă, iar în ultimele zile au apărut setea intensă sau urinările dese. Toate acestea pot fi semnele unei glicemii foarte mari, nu ale unei boli din abdomen.",
-      tratament: "Când lipsește insulina, în sânge se acumulează acizi, iar aceștia provoacă durerea. Pacientul are nevoie de lichide și de insulină, la medicina internă, nu de operație."
+      tratament: "Când lipsește insulina, în sânge se acumulează acizi, iar aceștia provoacă durerea. Pacientul are nevoie de lichide și de insulină, nu de operație. Îl preia medicina internă, iar dacă acidoza este severă sau pacientul este somnolent, tratamentul se face la terapie intensivă."  // ultima frază: aprobat de autor
     },
     varsta: [18, 45],
     gravitate: 2,
@@ -2065,7 +2075,7 @@ const CAZURI = [
       riscDeces: 0.15,
       postoperator: "ati"
     },
-    lectie: "Cetoacidoza poate da dureri abdominale, apărare și leucocitoză. Glicemia, cetonele și pH-ul din gazometrie pun diagnosticul în câteva minute. Dacă acidoza e ușoară sau durerea persistă după corectarea ei, caută o cauză abdominală."
+    lectie: "Cetoacidoza poate da dureri abdominale, apărare și leucocitoză. Glicemia, cetonele și pH-ul din gazometrie pun diagnosticul în câteva minute. Bicarbonatul sub 10, pH-ul sub 7 sau alterarea stării de conștiență înseamnă formă severă, tratată la ATI. Potasiul se verifică înainte de insulină. Dacă acidoza e ușoară sau durerea persistă după corectarea ei, caută o cauză abdominală." // forma severă și potasiul: aprobat de autor
   },
   {
     id: "pneumonie",
@@ -2232,19 +2242,23 @@ const CAZURI = [
       riscDeces: 0.01,
       postoperator: "pat"
     },
-    lectie: "Poate semăna cu o apendicită. Durerea difuză, zgomotele intestinale vii și scaunele modificate cer imagistică înainte de sală. Hipotensiunea sau confuzia cer întâi lichide, în paralel cu consultul. Potasiul se corectează după ionogramă, când reia diureza."
+    lectie: "Poate semăna cu o apendicită. Durerea difuză, zgomotele intestinale vii și scaunele modificate cer imagistică înainte de sală. Hipotensiunea sau confuzia cer lichide imediat, în paralel cu consultul. Potasiul se corectează după ionogramă, când reia diureza."  // aprobat de autor
   },
   {
     id: "hepatita",
     indiciu: {
       intai: ["analize", "eco"], ajung: "Biochimie",
       context: "Albul ochilor este galben, iar ficatul este mărit. Culoarea este dată de bilirubină, care se acumulează fie pentru că ficatul este bolnav, fie pentru că bila nu se poate scurge.",
-      tratament: "Este o infecție a ficatului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase."
+      tratament: {
+        supraveghere: "Este o infecție a ficatului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase.",
+        critic: "Ficatul nu mai face față, de aceea pacientul este confuz și are echimoze. Cheamă medicul de boli infecțioase: pacientul are nevoie de terapie intensivă și de legătura cu un centru de transplant."   // aprobat de autor
+      }
     },
     varsta: [20, 55],
     gravitate: 1,
     tratament: "consult",
     consult: ["infectioase"],            // oricare dintre ele preia pacientul
+    preluatCritic: "În acest stadiu, preluarea înseamnă terapie intensivă și legătura cu un centru de transplant, nu doar un pat la boli infecțioase.",   // aprobat de autor
     motiv: [
       "Durere surdă în hipocondrul drept de 4 zile, greață, urină închisă la culoare.",
       "Durere în hipocondrul drept și lipsa poftei de mâncare. De ieri, ochi îngălbeniți."
@@ -2269,6 +2283,7 @@ const CAZURI = [
     investigatie: {
       analize: [
         { nume: "Glicemie", valori: [[80, 150], [60, 110], [40, 80]] },   // scade în insuficiența hepatică
+        { nume: "INR", valori: [[1, 1.4], [1.5, 2.3], [2.5, 5]] },         // aprobat de autor: peste 1,5, cu somnolență, înseamnă insuficiență hepatică acută
         { nume: "AST", valori: [[600, 2200], [1200, 4000], [2000, 7000]] },
         { nume: "ALT", valori: [[800, 3000], [1500, 5000], [2200, 8000]] },
         { nume: "Bilirubină totală", valori: [[3, 8], [7, 15], [12, 28]] },
@@ -2317,7 +2332,7 @@ const CAZURI = [
   {
     id: "colica-biliara",
     indiciu: {
-      intai: ["eco", "ct"],
+      intai: ["eco", "ct"], inainteDeExternare: "Biochimie",
       context: "Durerea a venit ca o criză și a trecut, iar abdomenul este moale. Este posibil ca o piatră să fi blocat pentru scurt timp ieșirea din vezica biliară.",
       tratament: {
         supraveghere: "Vezica biliară are pietre, dar nu este inflamată, așa că pacientul poate pleca acasă, urmând să fie programat pentru operație. Trebuie să revină imediat dacă durerea nu mai cedează, dacă face febră sau dacă i se îngălbenește pielea.",

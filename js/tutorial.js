@@ -5,7 +5,7 @@
 
   Pașii, în ordine. „text” se poate edita direct; unde apar cifre, ele vin din reguli.js. Fiecare pas are o singură cerință:
     (nimic)      se citește, apoi „Mai departe”; „tinta” este ce se conturează
-    apasa        o apăsare pe elementul conturat (selector CSS)
+    apasa        o apăsare pe elementul conturat (selector CSS); „lipsa” este textul care apare dacă elementul nu mai există
     ordin        un buton din fișa pacientului
     diagnostic   alegerea diagnosticului prezumtiv
     viteza       timpul merge, la viteza cerută („salt” = următorul eveniment), până când „pana” este adevărat
@@ -51,8 +51,9 @@ const TUTORIAL = (() => {
       { pacient: colica, ordin: { tip: "investigheaza", aparat: "eco" }, text: "Cere și ecografia. Spitalul are un singur ecograf, un singur CT și o singură sală de radiologie, așa că uneori pacienții stau la coadă." },
       { pacient: colica, viteza: "salt", pana: panou(colica, "Gazometrie"), text: "Nu mai ai nimic de făcut până vin rezultatele. Butonul acesta duce timpul până la următorul eveniment." },
       { pacient: colica, viteza: 10, pana: imagine(colica, "eco"), text: "A venit prima dintre analize. Timpul poate merge și mai încet sau mai repede. Alege 10× și așteaptă ecografia." },
-      { pacient: colica, apasa: "#fisa .noutati", text: "Un rezultat nou este anunțat aici, sub examenul clinic. Apasă ca să ajungi la el." },
-      { pacient: colica, tinta: "#fisa .proaspat", text: "Vezica biliară are pietre, dar peretele ei este subțire, deci nu este inflamată. Jocul îți dă rezultatul, nu diagnosticul. Concluzia o tragi tu." },
+      { pacient: colica, apasa: "#fisa .noutati", text: "Un rezultat nou este anunțat aici, sub examenul clinic. Apasă ca să ajungi la el.",
+        lipsa: "Un rezultat nou este anunțat sub examenul clinic, până îl citești. Ecografia ai văzut-o deja." },
+      { pacient: colica, tinta: '#fisa [data-fel="eco"]', text: "Vezica biliară are pietre, dar peretele ei este subțire, deci nu este inflamată. Jocul îți dă rezultatul, nu diagnosticul. Concluzia o tragi tu." },
       { pacient: colica, viteza: "salt", pana: sosit(infarct), text: "Ultimele analize întârzie. Până vin, treci la următorul eveniment." },
 
       // ---------------------------------------------------------------- 2. Pauza, ECG-ul, consultul
@@ -60,9 +61,9 @@ const TUTORIAL = (() => {
       { pacient: infarct, apasa: fisa(infarct), text: "Deschide fișa pacientului nou." },
       { pacient: infarct, ordin: { tip: "ecg" }, text: (r) => "Durerea din capul pieptului, paloarea și transpirațiile pot veni și de la inimă. Cere un ECG. Se face la pat și durează " + r.ecg.durata + " minute." },
       { pacient: infarct, viteza: "salt", pana: (s) => p(s, infarct).ecg.some((x) => x.sosit), text: "Așteaptă rezultatul." },
-      { pacient: infarct, tinta: "#fisa .proaspat", text: "Supradenivelarea de ST arată un infarct. Nu este un caz pentru chirurg, ci pentru cardiolog." },
+      { pacient: infarct, tinta: '#fisa [data-fel="ecg"]', text: "Supradenivelarea de ST arată un infarct. Nu este un caz pentru chirurg, ci pentru cardiolog." },
       { pacient: infarct, apasa: '#fisa [data-rubrica="consulturi"]', text: "Fișa are patru rubrici: investigații, consulturi, diagnostic și decizie. Din bara de jos sari direct la ele. Mergi la consulturi." },
-      { pacient: infarct, ordin: { tip: "consult", specialitate: "cardiologie" }, text: "Cheamă cardiologul. Specialitatea potrivită preia pacientul, iar cazul este rezolvat. Una nepotrivită doar îți consumă timpul." },
+      { pacient: infarct, ordin: { tip: "consult", specialitate: "cardiologie" }, text: "Cheamă cardiologul. Specialitatea potrivită preia pacientul, iar cazul este rezolvat. Una nepotrivită îți consumă timpul, iar de la al doilea consult nenecesar pierzi și puncte." },
       { pacient: infarct, viteza: "salt", pana: panou(colica, "Biochimie"), text: "Până vine cardiologul, te poți ocupa de altcineva. Treci la următorul eveniment." },
 
       // ---------------------------------------------------------------- 1, din nou. Diagnosticul și externarea

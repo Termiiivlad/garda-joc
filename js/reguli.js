@@ -48,6 +48,7 @@ const REGULI = {
     ct: { nume: "CT", investigatie: "CT", bucati: 1, durata: 10,   // la fel și când pacientul e prea instabil și CT-ul nu iese (aprobat de autor)
       // La pacientul stabil: uree și creatinină înainte de contrast, iar la creatinină peste 3 nu se face (regulile autorului)
       cerePanou: "Biochimie", creatininaMaxima: 3,
+      repetaNeclar: 360,                 // după câte minute un CT neconcludent, repetat, poate da alt rezultat; aprobat de autor (6 ore: WSES 2022, la leziunile intestinale; extins la toate bolile)
       // La aceste diagnostice prezumtive, CT-ul se face imediat, oricare ar fi creatinina
       // (decizia autorului; trauma abdominală: review 2, aprobat de autor)
       faraCreatininaLa: ["ischemie", "anevrism", "hemoperitoneu", "traumatism-abdominal", "traumatism-toraco-abdominal",
@@ -95,7 +96,8 @@ const REGULI = {
       { nume: "Bilirubină directă", unitate: "mg/dL", pas: 0.01, parteDin: "Bilirubină totală", valori: [[0.15, 0.35], [0.2, 0.45], [0.25, 0.55]] },
       { nume: "Amilază", unitate: "U/L", pas: 1, valori: [[30, 100], [35, 140], [45, 220]] },
       { nume: "Lipază", unitate: "U/L", pas: 1, valori: [[15, 70], [20, 120], [30, 200]] },
-      { nume: "CRP", unitate: "mg/L", pas: 1, valori: [[2, 40], [30, 140], [80, 260]] }
+      { nume: "CRP", unitate: "mg/L", pas: 1, valori: [[2, 40], [30, 140], [80, 260]] },
+      { nume: "INR", unitate: "", pas: 0.1, valori: [[0.9, 1.2], [1, 1.3], [1.1, 1.6]] }                             // aprobat de autor
     ] }
   ],
 
@@ -106,6 +108,7 @@ const REGULI = {
   */
   ecg: {
     durata: 5,                             // minute până la rezultat; aprobat de autor
+    termen: 10,                            // minute de la sosire până la primul ECG, la durerea din capul pieptului (ghidul ESC 2023, ca în lecție)
     bradicardie: 60, tahicardie: 100,      // sub, respectiv peste: ritmul sinusal își schimbă numele
     potasiu: {                             // mmol/L; praguri și texte aprobate de autor
       peste: 6, textPeste: "Unde T înalte, ascuțite.",
@@ -147,7 +150,7 @@ const REGULI = {
       { id: "colecistita", nume: "Colecistită acută", echipa: "completa" },
       { id: "colica-biliara", nume: "Colică biliară", echipa: "completa" },
       { id: "hernie-reductibila", nume: "Hernie care se reduce", echipa: "partiala" },
-      { id: "hernie", nume: "Hernie strangulată", echipa: "partiala" },
+      { id: "hernie", nume: "Hernie ireductibilă sau strangulată", echipa: "partiala" },
       { id: "ischemie", nume: "Ischemie mezenterică", echipa: "completa" },
       { id: "ocluzie", nume: "Ocluzie intestinală", echipa: "partiala" },
       { id: "pancreatita", nume: "Pancreatită acută", echipa: "completa" },

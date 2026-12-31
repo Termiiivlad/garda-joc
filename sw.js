@@ -3,7 +3,7 @@
   VERSIUNE se schimbă cu „npm run versiune”, după orice modificare a fișierelor de mai jos; altfel,
   cei care au jocul instalat rămân cu varianta veche. Un test verifică asta.
 */
-const VERSIUNE = "f1b110f96415";
+const VERSIUNE = "75994f51a07e";
 const FISIERE = [
   "./", "index.html", "stil.css", "manifest.webmanifest",
   "js/cazuri.js", "js/reguli.js", "js/motor.js", "js/explicatii.js", "js/surse.js", "js/instructiuni.js", "js/tutorial.js", "js/clasament.js", "js/interfata.js",
