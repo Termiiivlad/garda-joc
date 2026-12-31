@@ -209,6 +209,11 @@ const REGULI = {
   durataPleurostoma: 15,                 // decizia autorului; în UPU, fără sală și fără echipă
   durataInternare: 10,
   amanari: [30, 60, 120],
+  // Renunțarea la un ordin în curs (cerută de autor; regula și valorile, aprobate de autor). Timpul trecut rămâne pierdut.
+  anulare: {
+    gratuit: 2,                          // minute de la început: până atunci nu scade puncte, iar sângele se întoarce în stoc
+    pleurostoma: 5                       // de la acest minut drenul e montat și nu se mai poate renunța
+  },
 
   // Riscul operator: se adaugă la riscul de bază al cazului
   operatie: {
@@ -248,6 +253,7 @@ const REGULI = {
     decedat: 0,                                  // înainte de tratament
     consultInutil: [0, 0.1, 0.2, 0.3],           // cât scade primul consult nenecesar, al doilea, al treilea și fiecare dintre următoarele (aprobat de autor)
     pleurostomaInutila: 0.2,                     // se scade din valoarea cazului
+    anulare: 0.02,                               // fiecare ordin la care se renunță după minutele gratuite; aprobat de autor
     externatCorect: 1,                           // externat când chiar putea pleca acasă (aprobat de autor)
     // cât se scade la o externare corectă, dacă imagistica lipsea sau nu lămurea cazul (hernia care se reduce nu are nevoie); aprobat de autor
     externatNeclar: { faraInvestigatii: 0.5, neconcludent: 0.25 },

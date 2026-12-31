@@ -3,47 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#12322e">
+  <meta name="theme-color" content="#0f332d">
   <meta name="robots" content="noindex">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Garda">
   <link rel="icon" href="pictograme/garda-192.png">
   <link rel="apple-touch-icon" href="pictograme/garda-180.png">
   <title>Garda</title>
+  <!-- Tema se alege înainte de prima desenare, ca pagina să nu clipească. Restul este în interfata.js. -->
+  <script>
+    try {
+      var tema = JSON.parse(localStorage.getItem("garda.tema"));
+      if (tema === "noapte" || tema !== "zi" && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.tema = "noapte";
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="stil.css">
 </head>
 <body>
 
   <main id="ecran-start" class="start">
-    <h1>Garda</h1>
-    <p class="start-intro">Ești chirurgul de gardă 24 de ore, de la 08:00 la 08:00. Hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
-    <section class="start-card" id="invita-tutorial" hidden>
-      <p><strong>Joci prima dată?</strong> Tutorialul te trece în câteva minute prin toate instrumentele jocului, cu cinci pacienți simpli.</p>
-    </section>
-    <p class="start-invata"><button class="secundar" type="button" id="la-tutorial">Tutorial</button> <a class="secundar" id="la-instructiuni" href="#instructiuni">Instrucțiuni și reguli</a></p>
-    <section class="start-card" id="partida-salvata" hidden></section>
-    <fieldset class="niveluri" id="niveluri"></fieldset>
-    <section class="start-card zilei" id="garda-zilei"></section>
-    <form id="formular-start">
-      <label for="seed">Altă gardă, după codul ei</label>
-      <div class="start-rand">
-        <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
-        <button class="secundar" type="submit">Începe garda</button>
-      </div>
-      <p class="nota">Fiecare cod aduce altă gardă. La același nivel, același cod aduce aceiași pacienți, la aceleași ore și cu același noroc, deci poți repeta o gardă sau o poți trimite unui coleg.</p>
-    </form>
-    <p class="nota" id="instalare" hidden></p>
-    <section id="garzi-jucate" hidden></section>
-    <p class="nota subsol">Cazuri fictive. Valorile medicale sunt orientative, iar jocul nu este un ghid clinic.</p>
+    <header class="erou">
+      <svg class="lampa" aria-hidden="true" viewBox="0 0 390 330" width="390" height="330">
+        <defs><linearGradient id="raza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>
+        <path d="M214 92L20 330H390V110z" fill="url(#raza)"/><path d="M390 -6L318 34" stroke="#2f675c" stroke-width="15" stroke-linecap="round"/>
+        <g transform="rotate(14 296 70)">
+          <ellipse cx="296" cy="62" rx="104" ry="50" fill="#2f675c"/><ellipse cx="296" cy="72" rx="104" ry="50" fill="#1c4b43"/><ellipse cx="296" cy="76" rx="92" ry="42" fill="#ffe7b5"/>
+          <g fill="#fff" stroke="#ffc75c" stroke-width="2"><ellipse cx="296" cy="76" rx="20" ry="10"/><ellipse cx="296" cy="49" rx="14" ry="7"/><ellipse cx="340" cy="58" rx="14" ry="7"/><ellipse cx="360" cy="78" rx="14" ry="7"/><ellipse cx="338" cy="97" rx="14" ry="7"/><ellipse cx="296" cy="103" rx="14" ry="7"/><ellipse cx="254" cy="97" rx="14" ry="7"/><ellipse cx="232" cy="78" rx="14" ry="7"/><ellipse cx="252" cy="58" rx="14" ry="7"/></g>
+        </g>
+      </svg>
+      <button class="tema" type="button" id="tema"></button>
+      <h1>Garda</h1>
+      <p class="start-intro">24 de ore de chirurgie de urgență. Tu hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
+    </header>
+    <div class="start-corp">
+      <section id="partida-salvata" hidden></section>
+      <section class="card invitatie" id="invita-tutorial" hidden>
+        <p><strong>Joci prima dată?</strong> Tutorialul te trece în câteva minute prin toate instrumentele jocului, cu cinci pacienți simpli.</p>
+        <button class="principal" type="button" id="la-tutorial-intai">Începe tutorialul</button>
+      </section>
+      <section class="card zilei" aria-labelledby="t-zilei">
+        <div class="zilei-cap"><h2 id="t-zilei">Garda zilei</h2><span id="data-zilei"></span></div>
+        <fieldset class="niveluri" id="niveluri"></fieldset>
+        <p class="nota" id="nivel-descriere" aria-live="polite"></p>
+        <div id="garda-zilei"></div>
+      </section>
+      <nav class="scurtaturi" aria-label="Alte lucruri de făcut">
+        <button type="button" id="la-tutorial"></button>
+        <a id="la-instructiuni" href="#instructiuni"></a>
+        <button type="button" id="alta-garda" aria-controls="formular-start" aria-expanded="false"></button>
+        <button type="button" id="garzile-tale" aria-controls="garzi-jucate" aria-expanded="false"></button>
+      </nav>
+      <form class="card" id="formular-start" hidden>
+        <h2>Altă gardă</h2>
+        <label for="seed">Codul gărzii</label>
+        <div class="start-rand">
+          <input id="seed" name="seed" autocomplete="off" spellcheck="false" maxlength="20" required>
+          <button class="actiune" type="submit">Începe garda</button>
+        </div>
+        <p class="nota">Codul de aici este ales la întâmplare, iar nivelul este cel ales mai sus. La același nivel, același cod aduce aceiași pacienți, la aceleași ore și cu același noroc, deci poți repeta o gardă sau o poți trimite unui coleg.</p>
+      </form>
+      <section class="card" id="garzi-jucate" hidden></section>
+      <p class="nota" id="instalare" hidden></p>
+      <p class="nota subsol">Cazuri fictive. Valorile medicale sunt orientative, iar jocul nu este un ghid clinic.</p>
+    </div>
   </main>
 
-  <main id="ecran-instructiuni" class="start instructiuni" hidden>
+  <main id="ecran-instructiuni" class="instructiuni" hidden>
     <p><a class="secundar" href="#">Înapoi</a></p>
     <div id="text-instructiuni"></div>
     <p><a class="principal" href="#">Înapoi la joc</a></p>
   </main>
 
-  <main id="ecran-eroare" class="start" hidden>
+  <main id="ecran-eroare" class="instructiuni" hidden>
     <h1>Cazurile nu pot fi încărcate</h1>
     <p class="start-intro">Verifică ultima modificare din <code>js/cazuri.js</code>, apoi reîncarcă pagina.</p>
     <ul id="lista-erori"></ul>
@@ -51,39 +82,59 @@
 
   <div id="ecran-joc" hidden>
     <header class="bara">
-      <h1>Garda</h1>
-      <div class="ceas" id="ceas">08:00</div>
-      <button id="pauza" class="pauza" type="button">Pauză</button>
-      <div class="viteze" id="viteze" role="group" aria-label="Viteza timpului"></div>
+      <div class="bara-sus">
+        <h1>Garda</h1>
+        <button class="inapoi" id="inapoi" type="button"></button>
+        <div class="ora"><div class="ceas" id="ceas">08:00</div><p id="ramas"></p></div>
+        <div class="viteze" id="viteze" role="group" aria-label="Viteza timpului"></div>
+        <button id="pauza" class="pauza" type="button"></button>
+      </div>
+      <div class="ziua" id="ziua" role="img"></div>
       <p class="bara-nota" id="bara-nota"></p>
-      <button class="critici" id="critici" type="button" hidden></button>
-      <button class="ultimul" id="ultimul" type="button" hidden></button>
       <p class="nesalvat" id="nesalvat" role="alert" hidden>Garda nu se mai poate salva pe acest dispozitiv. Dacă închizi jocul, pierzi ce ai făcut de la ultima salvare.</p>
-      <p class="seed">Nivel <strong id="nivel-curent"></strong>, codul <strong id="seed-curent"></strong></p>
       <section class="ghid" id="ghid" aria-label="Tutorial" aria-live="polite" hidden></section>
     </header>
-
-    <section class="cronologie" id="cronologie" aria-label="Programul sălilor"></section>
+    <button class="critici" id="critici" type="button" hidden></button>
 
     <div class="coloane">
-      <section class="panou lista" aria-labelledby="t-pacienti">
-        <h2 id="t-pacienti">Pacienți</h2>
+      <section class="panou lista" aria-label="Pacienți">
         <div id="lista-pacienti"></div>
       </section>
-      <main class="panou fisa" id="fisa" aria-label="Fișa pacientului"></main>
+
+      <!-- Fișa: cine este și semnele vitale rămân sus, acțiunile jos. Foile urcă de jos și nu acoperă semnele vitale. -->
+      <main class="panou fisa" id="fisa" aria-label="Fișa pacientului">
+        <div id="f-cap"></div>
+        <button class="critici" id="f-critici" type="button" hidden></button>
+        <nav class="file" id="f-file" aria-label="Părțile fișei"></nav>
+        <div class="f-corp" id="f-corp">
+          <div id="f-fisa"></div>
+          <section id="f-rezultate" aria-label="Rezultate"></section>
+        </div>
+        <nav class="actiuni" id="f-actiuni" aria-label="Ce faci cu pacientul"></nav>
+        <div class="fundal" id="fundal" hidden></div>
+        <section class="foaie" id="r-investigatii" role="dialog" aria-labelledby="t-investigatii" tabindex="-1" hidden></section>
+        <section class="foaie" id="r-consulturi" role="dialog" aria-labelledby="t-consulturi" tabindex="-1" hidden></section>
+        <section class="foaie inalta" id="r-diagnostic" role="dialog" aria-labelledby="t-diagnostic" tabindex="-1" hidden></section>
+        <section class="foaie" id="r-decizie" role="dialog" aria-labelledby="t-decizie" tabindex="-1" hidden></section>
+      </main>
+
       <div class="lateral">
-        <section class="panou resurse" aria-labelledby="t-resurse">
-          <h2 id="t-resurse">Resurse</h2>
+        <section class="panou resurse" aria-label="Spitalul">
+          <div class="titlu"><h2>Sălile de operație</h2><span id="echipa"></span></div>
+          <div class="card cronologie" id="cronologie" role="group" aria-label="Programul sălilor"></div>
           <div id="resurse"></div>
+          <p class="seed">Nivel <strong id="nivel-curent"></strong>, codul <strong id="seed-curent"></strong></p>
           <button class="secundar iesire" id="iesire" type="button">Salvează și ieși</button>
         </section>
         <section class="panou jurnal" aria-labelledby="t-jurnal">
-          <h2 id="t-jurnal">Jurnal</h2>
-          <ol id="jurnal"></ol>
+          <div class="titlu"><h2 id="t-jurnal">Jurnal</h2></div>
+          <ol class="card" id="jurnal"></ol>
         </section>
       </div>
     </div>
 
+    <!-- Pe telefon, ce s-a întâmplat acum la alt pacient. Dispare singur după câteva secunde. -->
+    <button class="ultimul" id="ultimul" type="button" hidden></button>
     <!-- Pentru cititoarele de ecran: ce s-a întâmplat acum, oricare ar fi panoul deschis. -->
     <p class="doar-auzit" id="anunt" role="status"></p>
 
@@ -105,6 +156,7 @@
   <script src="js/instructiuni.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/clasament.js"></script>
+  <script src="js/pictograme.js"></script>
   <script src="js/interfata.js"></script>
 </body>
 </html>

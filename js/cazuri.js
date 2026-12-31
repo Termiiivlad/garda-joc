@@ -89,6 +89,9 @@
       intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”); listă goală dacă ajunge examenul clinic
       rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; loc: „ati” dacă supravegherea se face de la început la ATI
       context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
+      arata (opțional): la bolile altor specialități, ce analize din panoul „ajung” arată boala. Înlocuiește „Rezultatele se potrivesc cu …”
+      cuECG (opțional): analizele din „ajung” ridică bănuiala, iar diagnosticul se completează cu ECG-ul: ce se spune fără ECG,
+        la pacientul stabil și la cel instabil, și ce se spune după un ECG neclar
       doar: true dacă după „intai” nu se mai cer alte imagini, pentru că nu ajută la această boală
       urgent: true dacă, atunci când ecograful este ocupat, specialistul se cheamă fără imagine
       inainteDeExternare: panoul de analize care trebuie să vină înainte ca pacientul să plece acasă
@@ -1821,7 +1824,12 @@ const CAZURI = [
     indiciu: {
       intai: ["ecg", "analize"], ajung: "Enzime cardiace",
       context: "Durerea este în partea de sus a abdomenului, dar abdomenul este moale, iar pacientul este palid și transpirat. O durere care vine de la inimă se poate simți și aici, nu numai în piept.",
-      tratament: "Problema este la inimă, nu în abdomen, iar pacientul trebuie preluat imediat de cardiolog."
+      tratament: "Problema este la inimă, nu în abdomen, iar pacientul trebuie preluat imediat de cardiolog.",
+      cuECG: {                           // cerut de autor; textele sunt aprobate de autor
+        stabil: "Troponina este crescută. Cel mai probabil este o ischemie miocardică acută, adică mușchiul inimii nu primește suficient oxigen. Pentru a completa diagnosticul este nevoie de ECG.",
+        instabil: "Starea s-a agravat, iar troponina este crescută. Cel mai probabil este o ischemie miocardică acută, adică mușchiul inimii nu primește suficient oxigen.",
+        neclar: "ECG-ul nu este clar, dar asta nu exclude un infarct, iar troponina crescută arată că mușchiul inimii suferă. Pacientul trebuie preluat imediat de cardiolog."
+      }
     },
     varsta: [52, 82],
     gravitate: 3,
@@ -1997,6 +2005,7 @@ const CAZURI = [
     id: "cetoacidoza",
     indiciu: {
       intai: ["analize"], ajung: "Gazometrie",
+      arata: "Glicemia și cetonele sunt foarte mari, iar bicarbonatul este mult scăzut. Împreună, ele arată o cetoacidoză diabetică.",   // aprobat de autor
       context: "Gura este uscată, respirația este adâncă, iar în ultimele zile au apărut setea intensă sau urinările dese. Toate acestea pot fi semnele unei glicemii foarte mari, nu ale unei boli din abdomen.",
       tratament: "Când lipsește insulina, în sânge se acumulează acizi, iar aceștia provoacă durerea. Pacientul are nevoie de lichide și de insulină, nu de operație. Îl preia medicina internă, iar dacă acidoza este severă sau pacientul este somnolent, tratamentul se face la terapie intensivă."  // ultima frază: aprobat de autor
     },
@@ -2248,6 +2257,7 @@ const CAZURI = [
     id: "hepatita",
     indiciu: {
       intai: ["analize", "eco"], ajung: "Biochimie",
+      arata: "AST și ALT, enzimele ficatului, sunt mult peste normal, iar bilirubina este crescută. Împreună, ele arată o hepatită acută.",   // aprobat de autor
       context: "Albul ochilor este galben, iar ficatul este mărit. Culoarea este dată de bilirubină, care se acumulează fie pentru că ficatul este bolnav, fie pentru că bila nu se poate scurge.",
       tratament: {
         supraveghere: "Este o infecție a ficatului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase.",

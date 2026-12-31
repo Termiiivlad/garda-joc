@@ -3,10 +3,10 @@
   VERSIUNE se schimbă cu „npm run versiune”, după orice modificare a fișierelor de mai jos; altfel,
   cei care au jocul instalat rămân cu varianta veche. Un test verifică asta.
 */
-const VERSIUNE = "75994f51a07e";
+const VERSIUNE = "d7d561807593";
 const FISIERE = [
   "./", "index.html", "stil.css", "manifest.webmanifest",
-  "js/cazuri.js", "js/reguli.js", "js/motor.js", "js/explicatii.js", "js/surse.js", "js/instructiuni.js", "js/tutorial.js", "js/clasament.js", "js/interfata.js",
+  "js/cazuri.js", "js/reguli.js", "js/motor.js", "js/explicatii.js", "js/surse.js", "js/instructiuni.js", "js/tutorial.js", "js/clasament.js", "js/pictograme.js", "js/interfata.js",
   "pictograme/garda-180.png", "pictograme/garda-192.png", "pictograme/garda-512.png", "pictograme/garda-masca-512.png"
 ];
 const NUME = "garda-" + VERSIUNE;

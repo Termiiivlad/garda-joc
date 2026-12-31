@@ -19,12 +19,13 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 <h2>Prima gardă, pas cu pas</h2>
 <p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin toate instrumentele, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
 <ol class="pasi">
-  <li><b>Citește fișa.</b> Pacientul nou apare în listă cu un punct galben. Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
-  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
+  <li><b>Citește fișa.</b> Pacienții care au nevoie de tine stau primii în listă, iar cei critici au un card roșu. Fișa începe cu semnele vitale, motivul prezentării și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
+  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi. Tu decizi ce înseamnă.</li>
   <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat. Cât vine consultantul, poți începe echilibrarea.</li>
+  <li><b>Îndreaptă o apăsare greșită.</b> Un consult, o investigație, o echilibrare sau o internare în curs se poate opri din fișă, cu butonul „Renunță”.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
-  <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare.</li>
-  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat în fișă și rămâne anunțat până îl citești.</li>
+  <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare. Pe telefon, butonul care trimite pacientul în sală se ține apăsat până se umple.</li>
+  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul cu două săgeți, de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat cu albastru în fișă și rămâne anunțat până îl citești.</li>
   <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat, ce avea fiecare pacient și sursele medicale ale fiecărei lecții, cu linkuri.</li>
 </ol>
 <div class="start-card">
@@ -70,7 +71,8 @@ ${lista([
     "Diagnostic generic, de exemplu „abdomen acut”, la un pacient stabil: −" + la100(s.diagnosticIncomplet) + ". La unul instabil nu scade nimic.",
     "Consulturi nenecesare: primul nu costă, al doilea −" + la100(s.consultInutil[1]) + ", al treilea −" + la100(s.consultInutil[2]) + ", apoi câte −" + la100(s.consultInutil[3]) + ".",
     "Externare bună, dar la un caz neclar: −" + la100(s.externatNeclar.faraInvestigatii) + " fără ecografie sau CT, −" + la100(s.externatNeclar.neconcludent) + " după un rezultat neconcludent.",
-    "Pleurostomă fără indicație: −" + la100(s.pleurostomaInutila) + "."
+    "Pleurostomă fără indicație: −" + la100(s.pleurostomaInutila) + ".",
+    "Fiecare ordin la care renunți după primele " + r.anulare.gratuit + " minute: −" + la100(s.anulare) + ". Mai devreme sau la coadă, nu scade nimic."
   ])}
 
 <h3>Ce crește riscul la operație</h3>
@@ -103,6 +105,7 @@ ${lista([
     "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
     "ECG-ul se face la pat, oricând în afară de sală, și vine în " + r.ecg.durata + " minute. Nu ține loc de imagistică.",
     "Pleurostoma se face în UPU, fără sală și fără echipă.",
+    "Un ordin în curs se poate opri, dar timpul trecut rămâne pierdut. Sângele cerut la echilibrare se întoarce în stoc doar în primele " + r.anulare.gratuit + " minute. La pleurostomă poți renunța în primele " + r.anulare.pleurostoma + " minute, cât drenul nu e montat; la o operație începută, deloc.",
     "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
     "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas."

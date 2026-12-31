@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#12322e",
-  "theme_color": "#12322e",
+  "background_color": "#0f332d",
+  "theme_color": "#0f332d",
   "icons": [
     { "src": "pictograme/garda-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "pictograme/garda-512.png", "sizes": "512x512", "type": "image/png" },

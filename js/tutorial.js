@@ -43,16 +43,16 @@ const TUTORIAL = (() => {
       { text: "Ești chirurgul de gardă. Vei trata cinci pacienți și vei încerca pe rând toate instrumentele jocului. Fă de fiecare dată ce este conturat cu galben. Cât citești, timpul stă pe loc." },
 
       // ---------------------------------------------------------------- 1. Fișa, analizele, ecografia, viteza
-      { pacient: colica, apasa: fisa(colica), text: "A sosit primul pacient. Punctul galben din listă arată că așteaptă o decizie. Deschide-i fișa." },
-      { pacient: colica, tinta: "#fisa .semne", text: "Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Eticheta de lângă nume spune cât de grav este pacientul: stabil, agravat sau critic." },
+      { pacient: colica, apasa: fisa(colica), text: "A sosit primul pacient. Cei care au nevoie de tine stau mereu primii, la „Așteaptă decizia ta”. Deschide-i fișa." },
+      { pacient: colica, tinta: "#fisa .semne", text: "Numele și semnele vitale rămân sus orice ai face în fișă, iar sub ele stau motivul prezentării și examenul clinic. Eticheta de lângă nume spune cât de grav este pacientul: stabil, agravat sau critic." },
       { pacient: colica, apasa: "#fisa .fisa-text .termen", text: "Cuvintele subliniate cu puncte au o explicație. Atinge-l pe cel conturat." },
       { pacient: colica, apasa: "#lamurire .secundar", text: "Aici afli ce înseamnă un semn și la ce boli te poți gândi. Explicațiile există doar la nivelul Ușor. Închide fereastra." },
       { pacient: colica, ordin: { tip: "analize" }, text: (r) => "Durerea a trecut, dar trebuie să afli de la ce a fost. Cere analizele de sânge. Ele vin pe rând, primele după " + r.panouri[0].durata + " minute, ultimele după " + Math.max(...r.panouri.map((x) => x.durata)) + "." },
       { pacient: colica, ordin: { tip: "investigheaza", aparat: "eco" }, text: "Cere și ecografia. Spitalul are un singur ecograf, un singur CT și o singură sală de radiologie, așa că uneori pacienții stau la coadă." },
       { pacient: colica, viteza: "salt", pana: panou(colica, "Gazometrie"), text: "Nu mai ai nimic de făcut până vin rezultatele. Butonul acesta duce timpul până la următorul eveniment." },
-      { pacient: colica, viteza: 10, pana: imagine(colica, "eco"), text: "A venit prima dintre analize. Timpul poate merge și mai încet sau mai repede. Alege 10× și așteaptă ecografia." },
-      { pacient: colica, apasa: "#fisa .noutati", text: "Un rezultat nou este anunțat aici, sub examenul clinic. Apasă ca să ajungi la el.",
-        lipsa: "Un rezultat nou este anunțat sub examenul clinic, până îl citești. Ecografia ai văzut-o deja." },
+      { pacient: colica, viteza: 10, pana: imagine(colica, "eco"), text: "A venit prima dintre analize. La Rezultate, poți atinge numele oricărei analize ca să afli ce înseamnă. Timpul poate merge și mai încet sau mai repede. Alege 10× și așteaptă ecografia." },
+      { pacient: colica, apasa: "#fisa .noutati", text: "Un rezultat nou este anunțat aici, cu albastru, până îl citești. Apasă ca să ajungi la el.",
+        lipsa: "Un rezultat nou este anunțat în fișă, cu albastru, până îl citești. Ecografia ai văzut-o deja." },
       { pacient: colica, tinta: '#fisa [data-fel="eco"]', text: "Vezica biliară are pietre, dar peretele ei este subțire, deci nu este inflamată. Jocul îți dă rezultatul, nu diagnosticul. Concluzia o tragi tu." },
       { pacient: colica, viteza: "salt", pana: sosit(infarct), text: "Ultimele analize întârzie. Până vin, treci la următorul eveniment." },
 
@@ -62,13 +62,13 @@ const TUTORIAL = (() => {
       { pacient: infarct, ordin: { tip: "ecg" }, text: (r) => "Durerea din capul pieptului, paloarea și transpirațiile pot veni și de la inimă. Cere un ECG. Se face la pat și durează " + r.ecg.durata + " minute." },
       { pacient: infarct, viteza: "salt", pana: (s) => p(s, infarct).ecg.some((x) => x.sosit), text: "Așteaptă rezultatul." },
       { pacient: infarct, tinta: '#fisa [data-fel="ecg"]', text: "Supradenivelarea de ST arată un infarct. Nu este un caz pentru chirurg, ci pentru cardiolog." },
-      { pacient: infarct, apasa: '#fisa [data-rubrica="consulturi"]', text: "Fișa are patru rubrici: investigații, consulturi, diagnostic și decizie. Din bara de jos sari direct la ele. Mergi la consulturi." },
+      { pacient: infarct, apasa: '#fisa [data-rubrica="consulturi"]', text: "Tot ce poți face pentru pacient se deschide din cele patru butoane din josul fișei: investigații, consult, diagnostic și decizie. Deschide consulturile." },
       { pacient: infarct, ordin: { tip: "consult", specialitate: "cardiologie" }, text: "Cheamă cardiologul. Specialitatea potrivită preia pacientul, iar cazul este rezolvat. Una nepotrivită îți consumă timpul, iar de la al doilea consult nenecesar pierzi și puncte." },
       { pacient: infarct, viteza: "salt", pana: panou(colica, "Biochimie"), text: "Până vine cardiologul, te poți ocupa de altcineva. Treci la următorul eveniment." },
 
       // ---------------------------------------------------------------- 1, din nou. Diagnosticul și externarea
       { pacient: colica, apasa: fisa(colica), text: "Au venit și ultimele analize ale primului pacient. Întoarce-te la fișa lui." },
-      { pacient: colica, diagnostic: "colica-biliara", text: "Durerea a trecut, vezica biliară nu este inflamată, iar analizele sunt bune: a fost o colică biliară. Alege diagnosticul prezumtiv din listă. Îl poți schimba oricând până la operație." },
+      { pacient: colica, diagnostic: "colica-biliara", text: "Durerea a trecut, vezica biliară nu este inflamată, iar analizele sunt bune: a fost o colică biliară. Alege diagnosticul prezumtiv din listă; îl găsești mai repede dacă scrii câteva litere. Îl poți schimba oricând până la operație." },
       { pacient: colica, ordin: { tip: "externeaza" }, text: "Pacientul poate pleca acasă. Externarea este definitivă, așa că jocul îți cere să confirmi. Să externezi pe cine nu trebuie este cea mai scumpă greșeală." },
       { pacient: colica, viteza: "salt", pana: sosit(pneumotorax), text: "Cardiologul îl preia pe al doilea pacient, apoi vine al treilea. Treci mai departe." },
 
@@ -90,9 +90,9 @@ const TUTORIAL = (() => {
       { pacient: splina, diagnostic: "splina", text: "Lângă splină este lichid. După o lovitură, cel mai probabil este sânge. Alege ruptura de splină." },
       { pacient: splina, ordin: { tip: "investigheaza", aparat: "ct" }, text: "Cere un CT, ca să vezi dacă splina sângerează chiar acum. După un traumatism se face imediat. La alți pacienți stabili, abia după ce vin ureea și creatinina." },
       { pacient: splina, viteza: "salt", pana: imagine(splina, "ct"), text: "Așteaptă rezultatul." },
-      { pacient: splina, ordin: { tip: "opereaza", echipa: "completa" }, text: "Extravazarea de contrast înseamnă că splina sângerează, deci pacientul trebuie operat acum. Este o operație mare, pentru care ai nevoie de echipa completă." },
+      { pacient: splina, ordin: { tip: "opereaza", echipa: "completa" }, text: "Extravazarea de contrast înseamnă că splina sângerează, deci pacientul trebuie operat acum. Este o operație mare, pentru care ai nevoie de echipa completă. Pe telefon, ține butonul apăsat până se umple, ca o operație să nu pornească din greșeală." },
       { pacient: splina, tinta: "#cronologie", text: "Aici vezi până când este ocupată fiecare sală. După operație, pacientul ajunge singur la ATI sau pe secție." },
-      { pacient: splina, tinta: "#ecran-joc .resurse", text: "La resurse vezi ce mai ai: echipa, sălile, aparatele, paturile și sângele. Tot ce s-a întâmplat rămâne scris în jurnal." },
+      { pacient: splina, tinta: "#ecran-joc .resurse", text: "Tot aici vezi ce mai are spitalul: echipa, aparatele, paturile și sângele. Tot ce s-a întâmplat rămâne scris în jurnal." },
       { pacient: splina, viteza: "salt", pana: sosit(apendicita), text: "Treci la următorul eveniment." },
 
       // ---------------------------------------------------------------- 5. Echipa ocupată, amânarea, echilibrarea, operația mică
