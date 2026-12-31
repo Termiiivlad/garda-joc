@@ -185,6 +185,12 @@ form + .nota { margin-top: 26px; }
 .semne.s2 dd { color: var(--rosu); }
 .fisa .rezultat h4 { margin-bottom: 2px; }
 .fisa .rezultat { background: var(--foaie-2); border-radius: 6px; padding: 8px 14px; margin: 10px 0; max-width: 72ch; }
+/* Rezultatul sosit de la ultima privire în fișă. */
+.fisa .rezultat.proaspat { background: #fff3d1; box-shadow: inset 5px 0 0 var(--chihlimbar), 0 0 0 2px var(--lampa); }
+.noutati { display: block; width: 100%; max-width: 72ch; margin: 0 0 12px; padding: 8px 12px; text-align: left; font-weight: 600; background: #fff3d1; border: 2px solid var(--lampa); border-radius: 6px; }
+.noutati:hover { border-color: var(--chihlimbar); }
+.fisa .proaspat { scroll-margin-top: 112px; }
+.nou { display: inline-block; padding: 0 7px; border-radius: 4px; background: var(--chihlimbar); color: #fff; font: 600 .8rem/1.5 "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
 .fisa h4 { font: 600 1rem/1.2 var(--cifre); }
 .fisa .analize { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; max-width: 72ch; }
 .fisa .analize .rezultat { margin: 0; }
@@ -363,3 +369,36 @@ td.cifra { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Alegerea diagnosticului prezumtiv */
 .diagnostic { font: inherit; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid currentColor; border-radius: 6px; background: var(--foaie); color: inherit; }
+
+/* ---------------------------------------------------------------- Bibliografia din debriefing */
+.la-surse { padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.surse { margin-top: 8px; font-size: .9rem; }
+.surse summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
+.surse ul { margin: 0; padding-left: 18px; max-width: 66ch; }
+.surse li { margin: 0 0 10px; }
+.surse a { color: inherit; font-style: italic; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.surse span { color: var(--cerneala-slaba); }
+
+/* ---------------------------------------------------------------- Tutorialul */
+.start-invata { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+.start-invata #la-instructiuni { margin: 0; }
+#invita-tutorial { margin-bottom: 14px; }
+.ghid { flex: 1 0 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: center; padding: 10px 16px; background: #fff3d1; color: var(--cerneala); border: 2px solid var(--lampa); border-radius: 8px; }
+.ghid p { grid-column: 1; max-width: 90ch; }
+.ghid button { grid-column: 2; grid-row: 1 / span 3; }
+.ghid-sus { font-size: .85rem; color: var(--chihlimbar); font-weight: 600; }
+.ghid-gresit { font-weight: 600; color: var(--rosu); }
+.ghid-final { display: block; margin-bottom: 10px; }
+.ghid-final p + p { margin-top: 6px; }
+.in-tutorial :is(.seed, .bara-nota) { display: none; }
+.in-tutorial .tinta { outline: 4px solid var(--lampa); outline-offset: 2px; box-shadow: 0 0 0 2px var(--chihlimbar), 0 0 0 8px var(--chihlimbar); border-radius: 6px; position: relative; z-index: 1; }
+.in-tutorial .rubrica, .in-tutorial .fisa .proaspat { scroll-margin-top: calc(var(--bara, 58px) + 12px); }
+@media (min-width: 721px) {
+  .in-tutorial .lista { top: calc(var(--bara, 58px) + 8px); max-height: calc(100vh - var(--bara, 58px) - 18px); }
+}
+@media (max-width: 720px) {
+  .ghid { padding: 8px 12px; gap: 4px 12px; font-size: .95rem; line-height: 1.35; }
+  .ghid { grid-template-columns: 1fr; }
+  .ghid button { grid-column: 1; grid-row: auto; padding: 9px 12px; }
+  .in-tutorial .ultimul { display: none; }
+}

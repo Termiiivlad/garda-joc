@@ -17,14 +17,15 @@ const INSTRUCTIUNI = (r, cazuri) => {
 <p class="start-intro">Conduci o gardă de chirurgie de ${r.durataGarda / 60} de ore. Fiecare pacient trebuie să ajungă la tratamentul potrivit înainte să se agraveze.</p>
 
 <h2>Prima gardă, pas cu pas</h2>
+<p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin toate instrumentele, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacientul nou apare în listă cu un punct galben. Fișa începe cu motivul prezentării, semnele vitale și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
   <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Tu decizi ce înseamnă.</li>
   <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
   <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare.</li>
-  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul revine la 1×.</li>
-  <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat și ce avea fiecare pacient.</li>
+  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat în fișă.</li>
+  <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat, ce avea fiecare pacient și sursele medicale ale fiecărei lecții, cu linkuri.</li>
 </ol>
 <div class="start-card">
   <p><strong>Un exemplu.</strong> Un pacient stabil are durere în fosa iliacă dreaptă. Ceri analize și ecografie. Ecografia arată un apendice inflamat, așa că pui diagnosticul de apendicită și operezi cu echipa parțială. Fiind o operație mică, cealaltă jumătate a echipei rămâne liberă pentru o altă urgență.</p>
@@ -32,7 +33,7 @@ const INSTRUCTIUNI = (r, cazuri) => {
 
 <h2>Nivelurile</h2>
 ${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
-<p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil, jocul nu îți spune care pacient e o capcană; afli în debriefing. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
+<p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil și la Foarte dificil, jocul nu îți spune care pacient e o capcană; afli în debriefing. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
 
 <h2>Cum se punctează</h2>
 <p>Fiecare caz are o greutate de la ${Math.min(...greutati)} la ${Math.max(...greutati)}, după gravitate. Scorul gărzii, de la 0 la 100, arată cât ai obținut din punctele tuturor cazurilor.</p>
@@ -52,7 +53,7 @@ ${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
     <tr class="rau"><th scope="row">Externat, deși avea nevoie de tratament sau de consult</th>${celule(s.externat)}</tr>
   </tbody>
 </table></div>
-<p class="nota">La operație și la consult contează stadiul de atunci. La cei internați sau rămași în UPU, contează cel de la 08:00.</p>
+<p class="nota">La operație și la consult contează stadiul de atunci. La cei internați sau rămași în UPU, contează cel de la 08:00. Dacă pacientul moare cât venea specialitatea potrivită sau în timpul unei pleurostome de care avea nevoie, punctele rămân cele ale unui pacient tratat.</p>
 
 <h3>Ce mai scade din punctele cazului</h3>
 ${lista([

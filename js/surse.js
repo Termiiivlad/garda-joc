@@ -1,0 +1,274 @@
+/*
+  Bibliografia din debriefing: de unde vine fiecare lecție. Se poate edita direct.
+
+  lucrari: autorii, titlul, revista, anul și linkul. „liber: true” înseamnă că textul integral se citește fără abonament.
+           Datele vin din PubMed. Claude a citit rezumatele și, la ghidurile cu acces liber, pasajele folosite, nu toate lucrările integral.
+  cazuri:  ce surse are fiecare lecție și ce găsește cititorul în fiecare („pentru”).
+           Cheia este id-ul cazului. La cazurile cu forme: „caz/forma”. Pentru capcane: „caz/prezentare”, care se adaugă la celelalte.
+  Alegerea surselor și frazele „pentru” sunt propuse de Claude și aprobate de autor (31.12.2026). Ce se adaugă de acum primește DE_VALIDAT.
+*/
+const SURSE = {
+  lucrari: {
+    "wses-apendicita": { autori: "Di Saverio S și colab.", titlu: "Diagnosis and treatment of acute appendicitis: 2020 update of the WSES Jerusalem guidelines", unde: "World J Emerg Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7386163/", liber: true },
+    "perfect": { autori: "Jalava K și colab.", titlu: "Role of preoperative in-hospital delay on appendiceal perforation while awaiting appendicectomy (PERFECT): a Nordic, pragmatic, open-label, multicentre, non-inferiority, randomised controlled trial", unde: "Lancet", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37717589/" },
+    "durere-pelvina": { autori: "Frasca DJ și colab.", titlu: "Evaluation of Acute Pelvic Pain in Women", unde: "Am Fam Physician", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37590858/" },
+    "retrocecal-ct": { autori: "Kim S și colab.", titlu: "Ascending retrocecal appendicitis: clinical and computed tomographic findings", unde: "J Comput Assist Tomogr", an: 2006, link: "https://pubmed.ncbi.nlm.nih.gov/16954926/" },
+    "wses-ulcer": { autori: "Tarasconi A și colab.", titlu: "Perforated and bleeding peptic ulcer: WSES guidelines", unde: "World J Emerg Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6947898/", liber: true },
+    "intarziere-ulcer": { autori: "Buck DL și colab.", titlu: "Surgical delay is a critical determinant of survival in perforated peptic ulcer", unde: "Br J Surg", an: 2013, link: "https://pubmed.ncbi.nlm.nih.gov/23754645/" },
+    "wses-splina": { autori: "Coccolini F și colab.", titlu: "Splenic trauma: WSES classification and guidelines for adult and pediatric patients", unde: "World J Emerg Surg", an: 2017, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5562999/", liber: true },
+    "hematocrit": { autori: "Snyder HS", titlu: "Significance of the initial spun hematocrit in trauma patients", unde: "Am J Emerg Med", an: 1998, link: "https://pubmed.ncbi.nlm.nih.gov/9517690/" },
+    "intestin-intarziere": { autori: "Fakhry SM și colab.", titlu: "Relatively short diagnostic delays (<8 hours) produce morbidity and mortality in blunt small bowel injury: an analysis of time to operative intervention in 198 patients from a multicenter experience", unde: "J Trauma", an: 2000, link: "https://pubmed.ncbi.nlm.nih.gov/10744277/" },
+    "intestin-east": { autori: "Fakhry SM și colab.", titlu: "Blunt small bowel perforation (SBP): An Eastern Association for the Surgery of Trauma multicenter update 15 years later", unde: "J Trauma Acute Care Surg", an: 2019, link: "https://pubmed.ncbi.nlm.nih.gov/30633100/" },
+    "wses-colecistita": { autori: "Pisano M și colab.", titlu: "2020 World Society of Emergency Surgery updated guidelines for the diagnosis and treatment of acute calculus cholecystitis", unde: "World J Emerg Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7643471/", liber: true },
+    "jama-colecistita": { autori: "Gallaher JR, Charles A", titlu: "Acute Cholecystitis: A Review", unde: "JAMA", an: 2022, link: "https://pubmed.ncbi.nlm.nih.gov/35258527/" },
+    "colecistita-semne": { autori: "Singer AJ și colab.", titlu: "Correlation among clinical, laboratory, and hepatobiliary scanning findings in patients with suspected acute cholecystitis", unde: "Ann Emerg Med", an: 1996, link: "https://pubmed.ncbi.nlm.nih.gov/8780468/" },
+    "wses-hernie": { autori: "Birindelli A și colab.", titlu: "2017 update of the WSES guidelines for emergency repair of complicated abdominal wall hernias", unde: "World J Emerg Surg", an: 2017, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5545868/", liber: true },
+    "hernie-femurala": { autori: "Dahlstrand U și colab.", titlu: "Emergency femoral hernia repair: a study based on a national register", unde: "Ann Surg", an: 2009, link: "https://pubmed.ncbi.nlm.nih.gov/19300219/" },
+    "taxis": { autori: "Pawlak M și colab.", titlu: "Algorithm for management of an incarcerated inguinal hernia in the emergency settings with manual reduction. Taxis, the technique and its safety", unde: "Hernia", an: 2021, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8147903/", liber: true },
+    "herniasurge": { autori: "HerniaSurge Group", titlu: "International guidelines for groin hernia management", unde: "Hernia", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5809582/", liber: true },
+    "bologna": { autori: "Ten Broek RPG și colab.", titlu: "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the evidence-based guidelines from the world society of emergency surgery ASBO working group", unde: "World J Emerg Surg", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/", liber: true },
+    "wses-anorectal": { autori: "Tarasconi A și colab.", titlu: "Anorectal emergencies: WSES-AAST guidelines", unde: "World J Emerg Surg", an: 2021, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8447593/", liber: true },
+    "wses-tesuturi-moi": { autori: "Sartelli M și colab.", titlu: "WSES/GAIS/WSIS/SIS-E/AAST global clinical pathways for patients with skin and soft tissue infections", unde: "World J Emerg Surg", an: 2022, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8761341/", liber: true },
+    "wses-pancreatita": { autori: "Leppäniemi A și colab.", titlu: "2019 WSES guidelines for the management of severe acute pancreatitis", unde: "World J Emerg Surg", an: 2019, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6567462/", liber: true },
+    "atlanta": { autori: "Banks PA și colab.", titlu: "Classification of acute pancreatitis--2012: revision of the Atlanta classification and definitions by international consensus", unde: "Gut", an: 2013, link: "https://pubmed.ncbi.nlm.nih.gov/23100216/" },
+    "lipaza": { autori: "Lankisch PG și colab.", titlu: "Underestimation of acute pancreatitis: patients with only a small increase in amylase/lipase levels can also have or develop severe acute pancreatitis", unde: "Gut", an: 1999, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1727444/", liber: true },
+    "acg-pancreatita": { autori: "Tenner S și colab.", titlu: "American College of Gastroenterology Guidelines: Management of Acute Pancreatitis", unde: "Am J Gastroenterol", an: 2024, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13221274/", liber: true },
+    "compartiment": { autori: "van Brunschot S și colab.", titlu: "Abdominal compartment syndrome in acute pancreatitis: a systematic review", unde: "Pancreas", an: 2014, link: "https://pubmed.ncbi.nlm.nih.gov/24921201/" },
+    "ocluzie-bride": { autori: "Tong JWV și colab.", titlu: "Adhesive small bowel obstruction - an update", unde: "Acute Med Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7642618/", liber: true },
+    "wses-ischemie": { autori: "Bala M și colab.", titlu: "Acute mesenteric ischemia: updated guidelines of the World Society of Emergency Surgery", unde: "World J Emerg Surg", an: 2022, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9580452/", liber: true },
+    "lactat-ischemie": { autori: "Nuzzo A și colab.", titlu: "Normal Lactate and Unenhanced CT-Scan Result in Delayed Diagnosis of Acute Mesenteric Ischemia", unde: "Am J Gastroenterol", an: 2020, link: "https://pubmed.ncbi.nlm.nih.gov/33156109/" },
+    "esc-fa": { autori: "Van Gelder IC și colab.", titlu: "2024 ESC Guidelines for the management of atrial fibrillation developed in collaboration with the European Association for Cardio-Thoracic Surgery (EACTS)", unde: "Eur Heart J", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/39210723/" },
+    "anevrism-confundat": { autori: "Azhar B și colab.", titlu: "Misdiagnosis of ruptured abdominal aortic aneurysm: systematic review and meta-analysis", unde: "J Endovasc Ther", an: 2014, link: "https://pubmed.ncbi.nlm.nih.gov/25101588/" },
+    "anevrism-examen": { autori: "Fink HA și colab.", titlu: "The accuracy of physical examination to detect abdominal aortic aneurysm", unde: "Arch Intern Med", an: 2000, link: "https://pubmed.ncbi.nlm.nih.gov/10737283/" },
+    "anevrism-lichide": { autori: "Moreno DH și colab.", titlu: "Controlled hypotension versus normotensive resuscitation strategy for people with ruptured abdominal aortic aneurysm", unde: "Cochrane Database Syst Rev", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6513606/", liber: true },
+    "toracotomie-debit": { autori: "Karmy-Jones R și colab.", titlu: "Timing of urgent thoracotomy for hemorrhage after trauma: a multicenter study", unde: "Arch Surg", an: 2001, link: "https://pubmed.ncbi.nlm.nih.gov/11343541/" },
+    "east-hemotorax": { autori: "Patel NJ și colab.", titlu: "Management of simple and retained hemothorax: A practice management guideline from the Eastern Association for the Surgery of Trauma", unde: "Am J Surg", an: 2021, link: "https://pubmed.ncbi.nlm.nih.gov/33487403/" },
+    "wses-coaste": { autori: "Sermonesi G și colab.", titlu: "Surgical stabilization of rib fractures (SSRF): the WSES and CWIS position paper", unde: "World J Emerg Surg", an: 2024, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11487890/", liber: true },
+    "east-analgezie": { autori: "Galvagno SM Jr și colab.", titlu: "Pain management for blunt thoracic trauma: A joint practice management guideline from the Eastern Association for the Surgery of Trauma and Trauma Anesthesiology Society", unde: "J Trauma Acute Care Surg", an: 2016, link: "https://pubmed.ncbi.nlm.nih.gov/27533913/" },
+    "wses-ficat": { autori: "Coccolini F și colab.", titlu: "Liver trauma: WSES 2020 guidelines", unde: "World J Emerg Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7106618/", liber: true },
+    "dubla-cavitate": { autori: "Asensio JA și colab.", titlu: "Penetrating thoracoabdominal injuries: ongoing dilemma-which cavity and when?", unde: "World J Surg", an: 2002, link: "https://pubmed.ncbi.nlm.nih.gov/12098041/" },
+    "toraco-abdominal": { autori: "Hirshberg A și colab.", titlu: "Double jeopardy: thoracoabdominal injuries requiring surgical intervention in both chest and abdomen", unde: "J Trauma", an: 1995, link: "https://pubmed.ncbi.nlm.nih.gov/7674389/" },
+    "east-diafragm": { autori: "McDonald AA și colab.", titlu: "Evaluation and management of traumatic diaphragmatic injuries: A Practice Management Guideline from the Eastern Association for the Surgery of Trauma", unde: "J Trauma Acute Care Surg", an: 2018, link: "https://pubmed.ncbi.nlm.nih.gov/29613959/" },
+    "esc-sca": { autori: "Byrne RA și colab.", titlu: "2023 ESC Guidelines for the management of acute coronary syndromes", unde: "Eur Heart J", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37622654/" },
+    "acc-sca": { autori: "Rao SV și colab.", titlu: "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes: A Report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines", unde: "Circulation", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/40014670/" },
+    "infarct-fara-durere": { autori: "Pong JZ și colab.", titlu: "ST-segment elevation myocardial infarction with non-chest pain presentation at the Emergency Department: Insights from the Singapore Myocardial Infarction Registry", unde: "Intern Emerg Med", an: 2019, link: "https://pubmed.ncbi.nlm.nih.gov/31165979/" },
+    "nitrati-vd": { autori: "Wilkinson-Stokes M și colab.", titlu: "Adverse events from nitrate administration during right ventricular myocardial infarction: a systematic review and meta-analysis", unde: "Emerg Med J", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/36180168/" },
+    "colecist-perete": { autori: "Wegener M și colab.", titlu: "Gallbladder wall thickening: a frequent finding in various nonbiliary disorders--a prospective ultrasonographic study", unde: "J Clin Ultrasound", an: 1987, link: "https://pubmed.ncbi.nlm.nih.gov/3149957/" },
+    "colecist-ajr": { autori: "van Breda Vriesman AC și colab.", titlu: "Diffuse gallbladder wall thickening: differential diagnosis", unde: "AJR Am J Roentgenol", an: 2007, link: "https://pubmed.ncbi.nlm.nih.gov/17242260/" },
+    "lichide-ic": { autori: "Bikdeli B și colab.", titlu: "Intravenous fluids in acute decompensated heart failure", unde: "JACC Heart Fail", an: 2015, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4438991/", liber: true },
+    "cetoacidoza-durere": { autori: "Umpierrez G, Freire AX", titlu: "Abdominal pain in patients with hyperglycemic crises", unde: "J Crit Care", an: 2002, link: "https://pubmed.ncbi.nlm.nih.gov/12040551/" },
+    "consens-cetoacidoza": { autori: "Umpierrez GE și colab.", titlu: "Hyperglycemic Crises in Adults With Diabetes: A Consensus Report", unde: "Diabetes Care", an: 2024, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11272983/", liber: true },
+    "torace-abdomen": { autori: "van Breda Vriesman AC și colab.", titlu: "Thoracic causes of acute abdominal pain", unde: "Eur Radiol", an: 2010, link: "https://pubmed.ncbi.nlm.nih.gov/20016901/" },
+    "radiografie-pneumonie": { autori: "Self WH și colab.", titlu: "High discordance of chest x-ray and computed tomography for detection of pulmonary opacities in ED patients: implications for diagnosing pneumonia", unde: "Am J Emerg Med", an: 2013, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3556231/", liber: true },
+    "ileocecita": { autori: "Puylaert JB și colab.", titlu: "Infectious ileocecitis caused by Yersinia, Campylobacter, and Salmonella: clinical, radiological and US findings", unde: "Eur Radiol", an: 1997, link: "https://pubmed.ncbi.nlm.nih.gov/9000386/" },
+    "yersinia": { autori: "Fernandes S și colab.", titlu: "Yersinia Enterocolitis May Mimic Appendicitis: 12 Years of Experience in a Single Tertiary Center", unde: "GE Port J Gastroenterol", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7316665/", liber: true },
+    "idsa-diaree": { autori: "Shane AL și colab.", titlu: "2017 Infectious Diseases Society of America Clinical Practice Guidelines for the Diagnosis and Management of Infectious Diarrhea", unde: "Clin Infect Dis", an: 2017, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5850553/", liber: true },
+    "acg-ficat": { autori: "Kwo PY și colab.", titlu: "ACG Clinical Guideline: Evaluation of Abnormal Liver Chemistries", unde: "Am J Gastroenterol", an: 2017, link: "https://pubmed.ncbi.nlm.nih.gov/27995906/" },
+    "coledoc-transaminaze": { autori: "Mohamed MFH și colab.", titlu: "Choledocholithiasis Can Present with Marked Transaminases Elevation: Systematic Review and Meta-Analysis", unde: "Dig Dis Sci", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37269372/" },
+    "coledoc-ecografie": { autori: "Gurusamy KS și colab.", titlu: "Ultrasound versus liver function tests for diagnosis of common bile duct stones", unde: "Cochrane Database Syst Rev", an: 2015, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6464762/", liber: true },
+    "easl-ficat": { autori: "European Association for the Study of the Liver", titlu: "EASL Clinical Practical Guidelines on the management of acute (fulminant) liver failure", unde: "J Hepatol", an: 2017, link: "https://pubmed.ncbi.nlm.nih.gov/28417882/" },
+    "cochrane-colica": { autori: "Gurusamy KS și colab.", titlu: "Early versus delayed laparoscopic cholecystectomy for uncomplicated biliary colic", unde: "Cochrane Database Syst Rev", an: 2013, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11473020/", liber: true },
+    "colica-10-ani": { autori: "Altieri MS și colab.", titlu: "What happens to biliary colic patients in New York State? 10-year follow-up from emergency department visits", unde: "Surg Endosc", an: 2018, link: "https://pubmed.ncbi.nlm.nih.gov/29063306/" },
+    "asteptare-hernie": { autori: "Fitzgibbons RJ Jr și colab.", titlu: "Watchful waiting vs repair of inguinal hernia in minimally symptomatic men: a randomized clinical trial", unde: "JAMA", an: 2006, link: "https://pubmed.ncbi.nlm.nih.gov/16418463/" },
+    "asteptare-hernie-lung": { autori: "Fitzgibbons RJ Jr și colab.", titlu: "Long-term results of a randomized controlled trial of a nonoperative strategy (watchful waiting) for men with minimally symptomatic inguinal hernias", unde: "Ann Surg", an: 2013, link: "https://pubmed.ncbi.nlm.nih.gov/24022443/" },
+    "cochrane-ecografie": { autori: "Stengel D și colab.", titlu: "Point-of-care ultrasonography for diagnosing thoracoabdominal injuries in patients with blunt trauma", unde: "Cochrane Database Syst Rev", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6517180/", liber: true },
+    "ct-negativ": { autori: "Livingston DH și colab.", titlu: "Admission or observation is not necessary after a negative abdominal computed tomographic scan in patients with suspected blunt abdominal trauma: results of a prospective, multi-institutional trial", unde: "J Trauma", an: 1998, link: "https://pubmed.ncbi.nlm.nih.gov/9498497/" },
+    "acep-abdomen": { autori: "Diercks DB și colab.", titlu: "Clinical policy: critical issues in the evaluation of adult patients presenting to the emergency department with acute blunt abdominal trauma", unde: "Ann Emerg Med", an: 2011, link: "https://pubmed.ncbi.nlm.nih.gov/21453818/" },
+    "nice-aorta": { autori: "NICE", titlu: "Abdominal aortic aneurysm: diagnosis and management (NG156)", unde: "Ghid NICE", an: 2020, link: "https://www.nice.org.uk/guidance/ng156/chapter/Recommendations", liber: true },
+    "nice-trauma": { autori: "NICE", titlu: "Major trauma: assessment and initial management (NG39)", unde: "Ghid NICE", an: 2016, link: "https://www.nice.org.uk/guidance/ng39/chapter/Recommendations", liber: true },
+    "msd-hemotorax": { autori: "MSD Manual, ediția pentru medici", titlu: "Hemothorax", unde: "Merck & Co.", link: "https://www.merckmanuals.com/professional/injuries-poisoning/thoracic-trauma/hemothorax", liber: true },
+    "statpearls-splina": { autori: "Wang CF, Launico MV", titlu: "Splenic Rupture", unde: "StatPearls", an: 2025, link: "https://www.ncbi.nlm.nih.gov/books/NBK525951/", liber: true },
+    "statpearls-vd": { autori: "StatPearls", titlu: "Right Ventricular Myocardial Infarction", unde: "StatPearls", link: "https://www.ncbi.nlm.nih.gov/books/NBK431048/", liber: true },
+    "statpearls-litiaza": { autori: "StatPearls", titlu: "Gallstones (Cholelithiasis)", unde: "StatPearls", link: "https://www.ncbi.nlm.nih.gov/books/NBK459370/", liber: true }
+  },
+
+  cazuri: {
+    "apendicita": [
+      { lucrare: "wses-apendicita", pentru: "Apendicita necomplicată se poate opera în primele 24 de ore. Dacă primele investigații nu lămuresc cazul, ghidul recomandă o imagistică mai precisă înainte de operație." },
+      { lucrare: "perfect", pentru: "Operația în primele 24 de ore nu a adus mai multe perforații decât operația în primele 8 ore." },
+      { lucrare: "durere-pelvina", pentru: "Ce boli ginecologice intră în discuție la o femeie cu durere acută în abdomenul inferior și de ce se începe cu testul de sarcină." }
+    ],
+    "apendicita/prezentare": [
+      { lucrare: "retrocecal-ct", pentru: "Peste jumătate dintre pacienții cu apendice retrocecal ascendent au avut semne atipice; cum arată la CT." }
+    ],
+    "ulcer-perforat": [
+      { lucrare: "intarziere-ulcer", pentru: "Fiecare oră de întârziere până la operație a scăzut șansa de supraviețuire cu 2,4%." },
+      { lucrare: "wses-ulcer", pentru: "Până la 12% dintre perforații pot avea un CT normal. Operația se face cât mai repede." }
+    ],
+    "ulcer-perforat/prezentare": [
+      { lucrare: "wses-ulcer", pentru: "La o perforație acoperită, semnele de peritonită pot fi slabe sau pot lipsi." }
+    ],
+    "splina/fara-extravazare": [
+      { lucrare: "wses-splina", pentru: "Tratamentul conservator este contraindicat la pacientul instabil, cu peritonită sau cu alte leziuni care cer operație. Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." }
+    ],
+    "splina/cu-extravazare": [
+      { lucrare: "wses-splina", pentru: "Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." },
+      { lucrare: "hematocrit", pentru: "Un hematocrit inițial scăzut a recunoscut doar jumătate dintre traumatizații care au avut nevoie de operație." }
+    ],
+    "splina/leziune-intestin": [
+      { lucrare: "wses-splina", pentru: "Leziunea unui organ cavitar contraindică tratamentul conservator al splinei." },
+      { lucrare: "intestin-intarziere", pentru: "Operația întârziată cu mai mult de 8 ore a crescut decesele și complicațiile la perforația intestinală prin traumă închisă." },
+      { lucrare: "intestin-east", pentru: "Primul CT poate rata perforația intestinală; orice modificare din abdomen trebuie să ridice suspiciunea." }
+    ],
+    "splina/prezentare": [
+      { lucrare: "statpearls-splina", pentru: "Durerea din umărul stâng (semnul Kehr) și ruptura întârziată, la zile după traumatism." },
+      { lucrare: "wses-splina", pentru: "Cele mai multe rupturi întârziate apar la 4–10 zile după traumatism." }
+    ],
+    "colecistita": [
+      { lucrare: "wses-colecistita", pentru: "Colecistectomia laparoscopică precoce este tratamentul de elecție." },
+      { lucrare: "jama-colecistita", pentru: "La cei mai mulți pacienți, prima alegere este operația în primele 3 zile de la diagnostic." }
+    ],
+    "colecistita/prezentare": [
+      { lucrare: "colecistita-semne", pentru: "Nicio combinație de semne și analize nu a recunoscut toți pacienții, iar cei mai mulți nu aveau febră la sosire. De aceea se cere ecografia." }
+    ],
+    "hernie": [
+      { lucrare: "wses-hernie", pentru: "La suspiciunea de strangulare se operează imediat; recunoașterea devreme poate scădea mortalitatea." },
+      { lucrare: "hernie-femurala", pentru: "Hernia femurală, mai frecventă la femei, ajunge des la operație de urgență, cu risc mai mare de rezecție intestinală și de deces." },
+      { lucrare: "taxis", pentru: "Reducerea manuală este potrivită doar când necroza intestinului este puțin probabilă." }
+    ],
+    "hernie/prezentare": [
+      { lucrare: "herniasurge", pentru: "Examenul clinic poate rata herniile mici, mai ales pe cele femurale la pacienții obezi; ecografia le găsește." },
+      { lucrare: "bologna", pentru: "La orice ocluzie se caută herniile la examenul clinic." }
+    ],
+    "abces": [
+      { lucrare: "wses-anorectal", pentru: "Urgența drenajului ține de sepsis; imagistica se cere doar la cazurile atipice. În gangrena Fournier, imagistica nu amână operația, iar debridarea se repetă până nu mai rămâne țesut necrozat." },
+      { lucrare: "wses-tesuturi-moi", pentru: "Semnele infecțiilor necrozante, între care crepitațiile, și nevoia de operație imediată." }
+    ],
+    "pancreatita/edematoasa": [
+      { lucrare: "wses-pancreatita", pentru: "80–85% dintre pancreatite au o formă ușoară, care se vindecă singură." },
+      { lucrare: "lipaza", pentru: "Gravitatea nu depinde de cât de mult cresc amilaza și lipaza la internare." },
+      { lucrare: "acg-pancreatita", pentru: "Cum se dau lichidele și cum se reevaluează pacientul în primele ore." }
+    ],
+    "pancreatita/severa": [
+      { lucrare: "atlanta", pentru: "Forma severă este definită de insuficiența de organ care persistă peste 48 de ore." },
+      { lucrare: "wses-pancreatita", pentru: "Indicațiile de operație: sindromul de compartiment abdominal, sângerarea care nu se oprește endovascular, ischemia intestinală." },
+      { lucrare: "compartiment", pentru: "Mortalitatea a fost de 49% la pacienții cu sindrom de compartiment, față de 11% la ceilalți." }
+    ],
+    "pancreatita/boli-decompensate": [
+      { lucrare: "atlanta", pentru: "Agravarea bolilor pe care pacientul le avea deja face parte din criteriile de gravitate." },
+      { lucrare: "acg-pancreatita", pentru: "La pacienții cu boli de inimă sau de rinichi, lichidele se dau cu prudență, urmărind supraîncărcarea." },
+      { lucrare: "wses-pancreatita", pentru: "Indicațiile de operație; decompensarea bolilor vechi nu este printre ele." }
+    ],
+    "ocluzie/simpla": [
+      { lucrare: "bologna", pentru: "Tratamentul conservator se încearcă la toți pacienții, în afară de cei cu semne de peritonită, strangulare sau ischemie." }
+    ],
+    "ocluzie/ansa-inchisa": [
+      { lucrare: "bologna", pentru: "Ansa închisă la CT cere operație fără întârziere. Radiografia simplă nu arată semnele timpurii de strangulare." },
+      { lucrare: "ocluzie-bride", pentru: "Ansa închisă are un risc mai mare de strangulare și de necroză." }
+    ],
+    "ocluzie/prezentare": [
+      { lucrare: "ocluzie-bride", pentru: "Pacientul poate avea scaun sau gaze și la 12–24 de ore de la debut, cât se golește intestinul de sub obstacol." }
+    ],
+    "ischemie": [
+      { lucrare: "wses-ischemie", pentru: "Durerea disproporționată față de examen este ischemie până la proba contrarie. Angio-CT-ul se face fără întârziere, chiar și cu rinichii afectați. Heparina, revascularizarea și reevaluarea intestinului." },
+      { lucrare: "lactat-ischemie", pentru: "Un lactat normal nu exclude ischemia: a întârziat diagnosticul." }
+    ],
+    "ischemie/prezentare": [
+      { lucrare: "wses-ischemie", pentru: "Jumătate dintre ischemiile acute sunt date de embolii, de multe ori din fibrilația atrială." },
+      { lucrare: "esc-fa", pentru: "Fibrilația atrială poate fi paroxistică, adică apare și dispare." }
+    ],
+    "anevrism": [
+      { lucrare: "anevrism-confundat", pentru: "Cele mai frecvente confuzii sunt colica renală și infarctul. Masa pulsatilă a apărut la 45% dintre pacienți." },
+      { lucrare: "nice-aorta", pentru: "Ecografie imediată la pat. Chirurgul vascular se anunță imediat dacă se vede anevrismul, dar și dacă ecografia nu este clară și suspiciunea rămâne. Lichidele se dau cu reținere." },
+      { lucrare: "anevrism-lichide", pentru: "Nu există studii randomizate despre hipotensiunea permisivă în anevrismul rupt, deci recomandarea se bazează pe consensul experților." }
+    ],
+    "anevrism/prezentare": [
+      { lucrare: "anevrism-examen", pentru: "Palparea a găsit 91% dintre anevrisme la o talie sub 100 cm, dar doar 53% la o talie mai mare." },
+      { lucrare: "nice-aorta", pentru: "Ruptura este mai probabilă după 60 de ani, la fumători și la hipertensivi." }
+    ],
+    "pneumotorax": [
+      { lucrare: "nice-trauma", pentru: "Pneumotoraxul sufocant se decomprimă înainte de imagistică dacă pacientul este instabil sau respiră foarte greu; urmează drenul. La ceilalți, imagistica se face de urgență." }
+    ],
+    "hemotorax": [
+      { lucrare: "toracotomie-debit", pentru: "Riscul de deces crește cu sângele pierdut; toracotomia este indicată la peste 1.500 ml." },
+      { lucrare: "msd-hemotorax", pentru: "Pragul de peste 200 ml pe oră, timp de 2–4 ore, și instabilitatea." },
+      { lucrare: "dubla-cavitate", pentru: "Debitul de pe dren a indus în eroare la unii pacienți cu leziuni și în torace, și în abdomen." },
+      { lucrare: "east-hemotorax", pentru: "Ghidul pentru drenajul hemotoraxului." }
+    ],
+    "fracturi-costale": [
+      { lucrare: "east-analgezie", pentru: "Analgezia la traumatismul toracic închis: combinată sau epidurală." },
+      { lucrare: "wses-coaste", pentru: "Când se discută fixarea chirurgicală: volet costal sau cel puțin 3 fracturi mult deplasate." }
+    ],
+    "contuzie-hepatica": [
+      { lucrare: "wses-ficat", pentru: "Pacientul stabil se supraveghează, la nevoie la ATI; cel instabil, care nu răspunde la tratament, se operează." }
+    ],
+    "toraco-abdominal": [
+      { lucrare: "nice-trauma", pentru: "Decompresia și drenajul toracelui, apoi alegerea dintre CT și operație, după starea pacientului." },
+      { lucrare: "wses-splina", pentru: "La pacientul instabil sau cu alte leziuni care cer operație, ruptura de splină se operează." }
+    ],
+    "plaga-toraco-abdominala": [
+      { lucrare: "east-diafragm", pentru: "Pentru leziunea de diafragm, ghidul preferă laparoscopia în locul CT-ului." },
+      { lucrare: "dubla-cavitate", pentru: "Ce cavitate se operează întâi și de ce hipotensiunea care persistă arată că sângerarea este în cealaltă." },
+      { lucrare: "toraco-abdominal", pentru: "Debitul de pe dren și examenul abdomenului pot induce în eroare la plăgile toraco-abdominale." }
+    ],
+    "infarct": [
+      { lucrare: "esc-sca", pentru: "ECG în primele 10 minute de la primul contact medical; durerea epigastrică este echivalent de durere toracică." },
+      { lucrare: "infarct-fara-durere", pentru: "Infarctele fără durere toracică au o mortalitate mai mare; se poate face ECG de rutină la triaj, la pacienții cu risc." },
+      { lucrare: "statpearls-vd", pentru: "Infarctul de ventricul drept: hipotensiune, jugulare pline, plămâni curați, prudență la nitrați și la lichide." },
+      { lucrare: "nitrati-vd", pentru: "O părere diferită: o meta-analiză nu a găsit mai multe reacții adverse la nitrați, cu dovezi de calitate foarte slabă." }
+    ],
+    "infarct/prezentare": [
+      { lucrare: "acc-sca", pentru: "Un prim ECG fără modificări nu exclude infarctul: se repetă, mai ales dacă simptomele continuă." }
+    ],
+    "insuficienta-cardiaca": [
+      { lucrare: "colecist-perete", pentru: "Peretele vezicular se îngroașă și în insuficiența cardiacă, ciroză sau hepatită, fără colecistită." },
+      { lucrare: "colecist-ajr", pentru: "Cum deosebești cauzele de perete vezicular îngroșat la imagistică." },
+      { lucrare: "lichide-ic", pentru: "Lichidele intravenoase au fost asociate cu evoluție mai proastă în insuficiența cardiacă decompensată (studiu observațional)." }
+    ],
+    "cetoacidoza": [
+      { lucrare: "cetoacidoza-durere", pentru: "Durerea abdominală este frecventă și ține de severitatea acidozei. Dacă acidoza nu este severă sau durerea persistă după corectarea ei, se caută altă cauză." },
+      { lucrare: "consens-cetoacidoza", pentru: "Criteriile de diagnostic (glicemie, cetone, pH, bicarbonat) și tratamentul." }
+    ],
+    "cetoacidoza/prezentare": [
+      { lucrare: "cetoacidoza-durere", pentru: "Cetoacidoza poate imita un abdomen acut." }
+    ],
+    "pneumonie": [
+      { lucrare: "torace-abdomen", pentru: "Pneumonia de bază poate imita colecistita sau apendicita, prin iritația pleurei și a diafragmului." },
+      { lucrare: "radiografie-pneumonie", pentru: "Radiografia toracică a găsit mai puțin de jumătate dintre opacitățile văzute la CT." }
+    ],
+    "pneumonie/prezentare": [
+      { lucrare: "torace-abdomen", pentru: "Un caz de pneumonie luată drept colecistită, cu vezica biliară normală la ecografie." }
+    ],
+    "enterocolita": [
+      { lucrare: "yersinia", pentru: "Enterocolita cu Yersinia poate imita apendicita." },
+      { lucrare: "idsa-diaree", pentru: "Ghidul pentru diareea infecțioasă: investigații, rehidratare și antibiotice." }
+    ],
+    "enterocolita/prezentare": [
+      { lucrare: "ileocecita", pentru: "Ileocecita infecțioasă doare în fosa iliacă dreaptă, cu diaree puțină sau deloc; ecografia o deosebește de apendicită." }
+    ],
+    "hepatita": [
+      { lucrare: "acg-ficat", pentru: "Cum se interpretează transaminazele și bilirubina crescute." },
+      { lucrare: "coledoc-transaminaze", pentru: "Transaminaze peste 500 au apărut la cam o treime dintre pacienții cu calculi în coledoc." },
+      { lucrare: "coledoc-ecografie", pentru: "O ecografie negativă nu exclude calculii din coledoc." },
+      { lucrare: "easl-ficat", pentru: "Insuficiența hepatică acută: tulburările de coagulare și de conștiență, primele măsuri, legătura cu un centru de transplant." }
+    ],
+    "colica-biliara": [
+      { lucrare: "statpearls-litiaza", pentru: "Colica biliară: durere care cedează, fără febră, cu analize normale; de obicei nu cere internare." },
+      { lucrare: "cochrane-colica", pentru: "Operația precoce a scăzut complicațiile din perioada de așteptare, dar dovada vine dintr-un singur studiu." },
+      { lucrare: "colica-10-ani", pentru: "Aproape jumătate dintre pacienții veniți la urgență cu o colică nu au revenit și nu s-au operat în 5 ani." }
+    ],
+    "hernie-reductibila": [
+      { lucrare: "herniasurge", pentru: "Herniile cu simptome se operează programat; la bărbații cu simptome minime, supravegherea este acceptabilă." },
+      { lucrare: "asteptare-hernie", pentru: "Încarcerarea a fost rară la bărbații supravegheați: 1,8 la 1.000 de pacienți pe an." },
+      { lucrare: "asteptare-hernie-lung", pentru: "Cei mai mulți ajung totuși la operație, de obicei din cauza durerii." }
+    ],
+    "contuzie-perete": [
+      { lucrare: "cochrane-ecografie", pentru: "O ecografie negativă nu exclude o leziune abdominală și trebuie verificată, de exemplu prin CT." },
+      { lucrare: "ct-negativ", pentru: "După un CT abdominal normal, valoarea predictivă negativă a fost de 99,63%, deci internarea pentru supraveghere nu a adus beneficii." },
+      { lucrare: "acep-abdomen", pentru: "Ghid pentru urgențe, care discută și externarea după un CT negativ." }
+    ]
+  },
+
+  // Sursele unui pacient din debriefing: cele ale prezentării mai puțin tipice, apoi cele ale lecției. O lucrare apare o singură dată.
+  ale(id, forma, prezentare) {
+    const lista = (prezentare ? this.cazuri[id + "/prezentare"] || [] : []).concat(this.cazuri[forma ? id + "/" + forma : id] || []);
+    const dupaLucrare = new Map();
+    lista.forEach((x) => {
+      const y = dupaLucrare.get(x.lucrare);
+      dupaLucrare.set(x.lucrare, { lucrare: x.lucrare, pentru: y ? y.pentru + " " + x.pentru : x.pentru });
+    });
+    return [...dupaLucrare.values()].map((x) => Object.assign({ pentru: x.pentru }, this.lucrari[x.lucrare]));
+  }
+};
+
+if (typeof module !== "undefined") module.exports = SURSE;

@@ -21,7 +21,8 @@
   - operatie.postoperator: "pat" sau "ati". Operat în stadiul critic, pacientul merge oricum la ATI;
 
   - prezumtiv: diagnosticele din reguli.js care se potrivesc cazului. „corect” este cel
-    precis; „acceptabil” sunt cele generice sau apropiate, care duc la aceeași indicație;
+    precis; „acceptabil” sunt cele generice sau apropiate, care duc la aceeași indicație. „agravat” (opțional): ce le
+    înlocuiește după agravare, când boala a devenit alta (hernia care se reducea s-a strangulat);
 
   Opționale:
   - sosire: [cel mai devreme, cel mai târziu], în minute de la ora 08:00, dacă boala vine doar la anumite ore.
@@ -30,6 +31,7 @@
     după pleurostomă (nume, tip, durata, loc, riscuri etc.);
   - operatie.pleurostoma: true dacă operația este chiar pleurostoma, făcută în sală;
   - riscComplicatiiStadiu, riscDecesStadiu: cu cât cresc riscurile la operație pe stadii (trei valori), în locul celor din reguli.js;
+  - stabilizare.sange: unitățile date la echilibrare. O valoare sau trei, pe stadii;
   - stabilizare.factor: cu cât înmulțește echilibrarea șansa de agravare, în locul valorii din reguli.js.
     O valoare sau trei, pe stadii. 1 = nu ajută, peste 1 = face rău; în ambele cazuri nu scade nici riscul operator.
     Dacă lipsește sângele cerut, nu ajută deloc;
@@ -46,13 +48,14 @@
     "cardiologie", "infectioase", "vasculara" (lista e în reguli.js);
   - pleurostomie: pentru cazurile care au nevoie de dren. „rezultat” este ce se
     evacuează, un text sau trei, după stadiul în care se montează drenul; „factorRisc” înmulțește șansa de agravare după montare;
-    „riscComplicatii” și „riscDeces” (opționale, trei valori, pe stadii): riscurile pleurostomei făcute în UPU;
+    „riscComplicatii” (opțional, trei valori, pe stadii): riscul pleurostomei făcute în UPU;
     „amelioreaza: true” înseamnă că drenul readuce pacientul cu un stadiu. Amândouă pot avea trei valori, pe stadii. Fiecare
     stadiu are atunci și „dupaDren” (semne și examen), iar ecografia și CT-ul au variante
     cu dupaDren: true;
   - evidentClinic: true dacă examenul clinic ajunge pentru indicația de operație;
   - scor: valori proprii acestui caz, în locul celor din reguli.js. O valoare sau trei, pe stadii.
     „internatPeSectie”: punctele pentru internarea pe secție, dacă diferă de cele de la ATI;
+    „internatDupaCTNeclar”: punctele pentru internarea la ATI când CT-ul s-a făcut, dar nu a arătat forma bolii;
   - sectieDacaLipsesteATI: true dacă internarea pe secție primește punctele de la ATI când la ATI nu era niciun loc;
   - ctHotaraste: true dacă tratamentul depinde de CT, chiar după o ecografie sau o radiografie clară.
     Așteptarea creatininei pentru CT nu este atunci socotită timp pierdut;
@@ -62,7 +65,10 @@
     · analize: le înlocuiește pe cele cu același nume; ecografie și ct: variante în plus față de ale cazului;
     · riscDecesStadiu: trei valori (stabil, agravat, critic), cu cât crește riscul de deces la operație,
       în locul celor din reguli.js. Se poate pune și direct la un caz;
-    · tratament, internare, stabilizare, scor: le înlocuiesc pe ale cazului.
+    · tratament, internare, stabilizare, scor: le înlocuiesc pe ale cazului;
+    · operatie: doar ce diferă de operația cazului (nume, durata, riscuri);
+    · motivOperatie: motivul operației din indiciu, după ce CT-ul a arătat forma;
+    · motiv, varsta, indiciu (doar ce diferă), stadii (examen și semne, pe stadii, sau null): doar unde forma se poate vedea și fără CT, ca la pancreatită.
   - prezentari: capcanele, adică alte feluri în care aceeași boală arată la sosire. Apar doar la nivelul Dificil; câți pacienți
     au una scrie în reguli.js, la niveluri. Fiecare are id, motiv și nota (ce apare în debriefing),
     plus stadii: pentru fiecare stadiu, doar ce diferă (examen, semne), sau null. ecg (opțional) înlocuiește traseele cazului.
@@ -83,7 +89,7 @@
       neclar (opțional): de ce se trece la tratament, deși imaginile nu au lămurit cazul
       dren (opțional), tratament: de ce urmează pasul respectiv, adevărat în orice stadiu. Dacă tratamentul se schimbă pe parcurs,
         are mai multe texte: supraveghere, operatie (la pacientul stabil), agravat (instabil, dar fără operație) și instabil (operat)
-      ctNeclar (opțional, la bolile cu două forme): ce se face cât CT-ul nu arată forma: supraveghere sau, la lactat peste „lactat”, operatie
+      ctNeclar (opțional, la bolile cu mai multe forme): ce se face cât CT-ul nu arată forma: supraveghere sau, la lactat peste „lactat”, operatie
   - radiografii (opțional): torace, abdomen, membre, cu variante ca la ecografie și CT.
     Ce lipsește de aici iese normal;
   - ecg (opțional): variante de traseu, când diferă de cele generale din reguli.js. „ritm” înlocuiește ritmul sinusal;
@@ -278,11 +284,11 @@ const CAZURI = [
     indiciu: {
       intai: ["eco", "ct"], loc: "ati",
       ctNeclar: {
-        supraveghere: "CT-ul nu arată clar splina. Cât timp pacientul rămâne stabil, locul lui este la ATI, sub supraveghere atentă."
+        supraveghere: "CT-ul nu arată clar splina. Cât timp pacientul rămâne stabil, iar abdomenul nu se încordează la apăsare, locul lui este la ATI, sub supraveghere atentă."  // aprobat de autor
       },
       context: "Lovitura a fost în partea stângă, în dreptul splinei, un organ prin care trece mult sânge. Paloarea și durerea din umăr pot trăda o hemoragie internă.",
       tratament: {
-        supraveghere: "Splina este ruptă, dar la CT nu se vede o sângerare activă, iar pacientul este stabil. Operația poate fi evitată, cu condiția ca pacientul să fie supravegheat îndeaproape, la ATI.",
+        supraveghere: "Splina este ruptă, dar pacientul este stabil, abdomenul nu se încordează la apăsare, iar la CT nu se văd nici sângerare activă, nici alte leziuni. Doar pentru că toate acestea sunt adevărate operația poate fi evitată, cu supraveghere atentă la ATI.",  // aprobat de autor
         operatie: "CT-ul arată că splina sângerează chiar acum. Pacientul este încă stabil, dar poate pierde mult sânge în scurt timp, așa că hemoragia trebuie oprită prin operație.",
         instabil: "Pacientul a devenit instabil, semn că splina sângerează în continuare. Hemoragia trebuie oprită acum, prin operație."
       }
@@ -296,7 +302,7 @@ const CAZURI = [
     stadii: [
       {
         semne: { TA: "115/70", AV: 100, temp: 36.6, SpO2: 97 },
-        examen: "Echimoză pe flancul stâng, durere la palpare în hipocondrul stâng și în umărul stâng. Paloare.",
+        examen: "Echimoză pe flancul stâng, durere la palpare în hipocondrul stâng și în umărul stâng. Fără apărare. Paloare.",  // aprobat de autor
         sansaAgravare: 0.0875            // înlocuită de fiecare formă, mai jos
       },
       {
@@ -333,8 +339,9 @@ const CAZURI = [
         { stadii: [1], sansa: 1, concludent: true, text: "eFAST: lichid în toate cadranele. Fără pneumotorax. Fără lichid în pericard." },
         { stadii: [2], sansa: 1, concludent: true, text: "eFAST: lichid masiv în toate cadranele. Fără pneumotorax. Fără lichid în pericard." }
       ],
+      // CT neclar la 9%, aprobat de autor. Splina nu s-a putut evalua la 14 din 150 de politraumatizați (Karlo, Emerg Radiol 2011): 6% cu brațele ridicate, 14% cu ele pe lângă corp
       ct: [
-        { stadii: [0], sansa: 0.05, concludent: false, text: "Lichid perisplenic. Splină greu de evaluat din cauza artefactelor de mișcare." },
+        { stadii: [0], sansa: 0.09, concludent: false, text: "Lichid perisplenic. Splină greu de evaluat din cauza artefactelor de mișcare." },
         { stadii: [1], sansa: 0.4, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
@@ -346,8 +353,8 @@ const CAZURI = [
       ]
     },
     prezumtiv: { corect: "splina", acceptabil: ["traumatism-abdominal"], suficient: ["hemoperitoneu"] },  // decizia autorului
-    stabilizare: { sange: 2, factor: 0.7 },  // factor: review, aprobat de autor
-    internare: { pat: 1, ati: 0.22 },    // înlocuită de forme; ati: decizia autorului, cam 6 din 10 rămân stabili până dimineața (media formelor)
+    stabilizare: { sange: [0, 2, 2], factor: 0.7 },  // sange: 0 cât e stabil; ambele aprobate de autor
+    internare: { pat: 1, ati: 0.22 },    // înlocuită de forme; la ATI rămân stabili până dimineața cam 6–7 din 10, ca medie a formelor
     scor: { internatNeoperat: [1, 0.1, 0.05] },  // stabil: tratamentul conservator e acceptat (decizia autorului)
     operatie: {
       nume: "Splenectomie de hemostază",
@@ -358,35 +365,52 @@ const CAZURI = [
       riscDeces: 0.04,
       postoperator: "ati"
     },
-    riscDecesStadiu: [0, 0.08, 0.25],    // cu riscul de bază: 12% agravat, 29% critic, la ambele forme (decizia autorului)
+    riscDecesStadiu: [0, 0.08, 0.25],    // cu riscul de bază: 12% agravat, 29% critic, la toate formele (decizia autorului)
     ctHotaraste: true,                   // ecografia arată ruptura, dar nu și extravazarea
-    // Ambele forme arată la fel la examen, la analize și la ecografie; diferența o face CT-ul.
+    // Formele arată la fel la examen, la analize și la ecografie; diferența o face CT-ul.
     forme: [
       {
         id: "fara-extravazare",
-        sansa: 0.5,
+        sansa: 0.7,
         diagnostic: "Ruptură de splină posttraumatică, fără extravazare",
         sansaAgravare: [0.0353, 0.083, 0.123],  // decizia autorului: 25%, 50%, 65% în 4 ore
         internare: { pat: 0.48, ati: 0.24 },  // la ATI, cam 8 din 10 rămân stabili până dimineața; pe secție, cam 6 din 10 (review, aprobat de autor)
         scor: { internatNeoperat: [1, 0.1, 0.05], internatPeSectie: [0.5, 0.1, 0.05] },  // pe secție: aprobat de autor
         ct: [
-          { stadii: [0], sansa: 0.95, concludent: true, text: "Hematom subcapsular splenic mare, fără extravazare evidentă. Lichid perisplenic și în pelvis." },
+          { stadii: [0], sansa: 0.91, concludent: true, text: "Hematom subcapsular splenic mare, fără extravazare evidentă. Lichid perisplenic și în pelvis. Fără alte leziuni abdominale." },  // ultima propoziție: aprobată de autor
           { stadii: [1], sansa: 0.6, concludent: true, text: "Hematom splenic rupt, lichid liber în cantitate mare. Fără extravazare arterială evidentă." }  // textul: review 2, aprobat de autor
         ],
-        lectie: "Pacientul stabil, fără extravazare la CT, poate fi supravegheat la ATI sau operat. Pe secție nu este în siguranță. Dacă devine instabil, se operează."
+        lectie: "Lipsa extravazării la CT nu ajunge pentru tratamentul conservator. Supravegherea la ATI este potrivită doar dacă pacientul este stabil, nu are iritație peritoneală și nici alte leziuni abdominale care cer operație. Dacă una dintre condiții nu este îndeplinită, se operează. Și pacientul stabil poate fi operat; pe secție nu este în siguranță." // condițiile sunt ale autorului
       },
       {
         id: "cu-extravazare",
-        sansa: 0.5,
+        sansa: 0.2,                      // aleasă de autor, după studii: 22% leziuni vasculare la CT (Marmery 2008), 8–19% extravazare în alte serii
         diagnostic: "Ruptură de splină posttraumatică, cu sângerare activă",
         sansaAgravare: [0.1397, 0.2111, 0.3123],  // decizia autorului: 70%, 85%, 95% în 4 ore
         internare: { pat: 1, ati: 0.22 },  // la ATI, cam 4 din 10 rămân stabili până dimineața
         ct: [
-          { stadii: [0], sansa: 0.95, concludent: true, text: "Lacerație splenică profundă, cu extravazare de contrast. Lichid liber în cantitate medie." },
+          { stadii: [0], sansa: 0.91, concludent: true, text: "Lacerație splenică profundă, cu extravazare de contrast. Lichid liber în cantitate medie." },
           { stadii: [1], sansa: 0.6, concludent: true, text: "Splină fragmentată, extravazare activă, lichid liber în cantitate mare." }
         ],
-        scor: { internatNeoperat: [0.5, 0.1, 0.05] },  // supravegherea nu mai este tratamentul potrivit
+        // supravegherea nu mai este tratamentul potrivit; dacă CT-ul nu a arătat extravazarea, rămâne totuși o decizie bună (aprobat de autor)
+        scor: { internatNeoperat: [0.5, 0.1, 0.05], internatDupaCTNeclar: [1, 0.1, 0.05] },
         lectie: "Extravazarea la CT înseamnă sângerare activă. Spitalul nu are embolizare, deci se operează cu echipa completă. Hemoglobina inițială bună nu exclude hemoragia."
+      },
+      {
+        // Cerută de autor: pacient stabil, fără extravazare, dar cu indicație operatorie. Toate valorile și textele ei sunt aprobate de autor
+        id: "leziune-intestin",
+        sansa: 0.1,                      // în registre, cam 3% dintre rupturile de splină izolate (Swaid 2014, citat de Hsieh 2014); mai des aici, ca să fie întâlnită
+        diagnostic: "Ruptură de splină posttraumatică, fără extravazare, cu leziune de intestin",
+        sansaAgravare: [0.0619, 0.1082, 0.1591],  // 40%, 60%, 75% în 4 ore
+        internare: { pat: 1, ati: 0.8 }, // supravegherea nu închide perforația
+        ct: [
+          { stadii: [0], sansa: 0.91, concludent: true, text: "Hematom subcapsular splenic, fără extravazare evidentă. Ansă subțire cu perete îngroșat, lichid între anse și bule fine de gaz lângă ea." },
+          { stadii: [1], sansa: 0.6, concludent: true, text: "Hematom splenic, fără extravazare evidentă. Ansă subțire cu perete întrerupt, gaz liber și lichid liber în cantitate mare." }
+        ],
+        scor: { internatNeoperat: [0.5, 0.1, 0.05], internatDupaCTNeclar: [1, 0.1, 0.05] },  // ca la extravazare
+        operatie: { nume: "Splenectomie și sutură intestinală", durata: 110, riscComplicatii: 0.25 },
+        motivOperatie: "La CT, splina nu sângerează activ, dar lângă o ansă de intestin se văd gaz și lichid, semn că și intestinul este rănit. O astfel de leziune nu se închide singură, așa că pacientul trebuie operat, chiar dacă este stabil.",
+        lectie: "Lipsa extravazării nu înseamnă tratament conservator: leziunea de intestin cere operație și la pacientul stabil. La început abdomenul poate fi moale, pentru că iritația peritoneală apare abia după câteva ore. Întârzierea operației poate crește riscul de deces."
       }
     ]
   },
@@ -648,9 +672,12 @@ const CAZURI = [
   {
     id: "pancreatita",
     indiciu: {
-      intai: ["analize", "eco", "ct"], ajung: "Biochimie", loc: "ati",
+      intai: ["analize", "eco", "ct"], ajung: "Biochimie",
       context: "Durerea este foarte puternică, în partea de sus a abdomenului, în dreptul stomacului și al pancreasului. Ca să afli de unde vine, cere analizele: lipaza, din biochimie, crește mult când pancreasul este bolnav.",
-      tratament: "Pancreasul inflamat se tratează cu lichide, medicamente împotriva durerii și supraveghere atentă. O operație făcută devreme aduce mai multe riscuri decât beneficii."
+      tratament: {                       // aprobat de autor
+        supraveghere: "Pancreasul este inflamat, dar inima, plămânii și rinichii lucrează bine. Nu este nevoie de operație: pacientul se tratează pe secție, cu lichide, medicamente împotriva durerii și supraveghere.",
+        agravat: "Starea s-a agravat, dar nimic nu arată o complicație care să se poată repara prin operație. Pacientul are nevoie de terapie intensivă, unde i se susțin inima, plămânii și rinichii."
+      }
     },
     varsta: [32, 70],
     gravitate: 2,
@@ -694,10 +721,7 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 0.5, concludent: false, text: "Lichid în etajul abdominal superior. Pancreasul nu se vede din cauza gazelor." }
       ],
       ct: [
-        { stadii: [0], sansa: 0.55, concludent: true, text: "Pancreas mărit difuz, cu infiltrarea grăsimii din jur și lichid peripancreatic. Fără gaz liber." },
-        { stadii: [0], sansa: 0.20, concludent: true, text: "Edem al capului pancreatic și al duodenului, calculi veziculari. Fără gaz liber." },
-        { stadii: [0], sansa: 0.25, concludent: false, text: "Puțin lichid în epigastru, în jurul duodenului. Nu se vede gaz liber." },
-        { stadii: [1, 2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
+        { stadii: [1], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
       ]
     },
     radiografii: {
@@ -711,7 +735,6 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.75, concludent: false, text: "Câteva anse ușor destinse. Fără gaz liber." }
       ]
     },
-    diagnostic: "Pancreatită acută",
     prezumtiv: { corect: "pancreatita", acceptabil: ["abdomen-acut"] },
     stabilizare: { sange: 0 },
     internare: { pat: 0.4, ati: 0.2 },
@@ -719,8 +742,8 @@ const CAZURI = [
     scor: {                              // internarea este tratamentul corect; după agravare, la ATI
       internatNeoperat: [1, 0.7, 0.3],
       internatPeSectie: [1, 0.5, 0.1],
-      operat: 0.5,
-      operatCuComplicatii: 0.25
+      operat: [0.5, 0.5, 0.2],           // critic: aprobat de autor (era 0.5); la alte boli decompensate, operația este o greșeală (regula autorului)
+      operatCuComplicatii: [0.25, 0.25, 0.1]  // critic: aprobat de autor (era 0.25)
     },
     operatie: {
       nume: "Laparotomie exploratorie, fără gest necesar",
@@ -732,7 +755,112 @@ const CAZURI = [
       postoperator: "ati"
     },
     riscDecesStadiu: [0, 0.03, 0.15],    // decizia autorului: cu riscul de bază, 25% la critic; decesul apare de obicei mai târziu
-    lectie: "Seamănă cu ulcerul perforat, dar nu se operează de urgență. Lipaza mult crescută și lipsa gazului liber fac diferența. Locul la ATI este pentru disfuncția de organ: hipotensiune, hipoxemie, oligurie."
+    // Regula autorului: cele mai multe pancreatite sunt edematoase, nu se operează și se pot interna pe secție. Cele severe merg la ATI
+    // și doar rar ajung critice. La critic, operația nu este o greșeală dacă a apărut o complicație acută; este o greșeală dacă
+    // pacientului i s-au decompensat bolile pe care le avea deja.
+    // Forma nu e ascunsă până la CT: severitatea se vede din semnele vitale, examen și analize, iar bolile vechi, din motiv.
+    // Proporțiile: forme ușoare 61–81% în registre (clasificarea Atlanta revizuită), restul moderat severe și severe.
+    forme: [
+      {
+        id: "edematoasa",
+        sansa: 0.75,                     // aprobat de autor
+        diagnostic: "Pancreatită acută edematoasă",
+        sansaAgravare: [0.004, 0.015, 0.049],  // aprobat de autor: 3% în 4 ore, cât e stabilă
+        stadii: [{ semne: { AV: 98, SpO2: 97 } }],  // aprobat de autor
+        analize: [
+          { nume: "Lactat", valori: [[0.8, 1.9], [2.4, 4.4], [4.2, 8.5]] }  // aprobat de autor la pacientul stabil
+        ],
+        ct: [
+          { stadii: [0], sansa: 0.55, concludent: true, text: "Pancreas mărit difuz, cu infiltrarea grăsimii din jur și lichid peripancreatic. Fără gaz liber." },
+          { stadii: [0], sansa: 0.20, concludent: true, text: "Edem al capului pancreatic și al duodenului, calculi veziculari. Fără gaz liber." },
+          { stadii: [0], sansa: 0.25, concludent: false, text: "Puțin lichid în epigastru, în jurul duodenului. Nu se vede gaz liber." },
+          { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
+        ],
+        lectie: "Seamănă cu ulcerul perforat, dar nu se operează: lipaza mult crescută și lipsa gazului liber fac diferența. Cele mai multe pancreatite sunt edematoase, fără suferința altor organe, și se tratează pe secție, cu lichide, calmante și supraveghere. Valoarea lipazei nu arată cât de gravă este boala."  // aprobat de autor
+      },
+      {
+        id: "severa",
+        sansa: 0.19,                     // aprobat de autor
+        diagnostic: "Pancreatită acută severă",
+        indiciu: {                       // aprobat de autor
+          loc: "ati",
+          tratament: {
+            supraveghere: "Respirația rapidă, oxigenul scăzut și lactatul crescut arată că inflamația a început să afecteze și alte organe. Pacientul nu se operează, dar are nevoie de terapie intensivă de la început.",
+            agravat: "Starea s-a agravat, dar nimic nu arată o complicație care să se poată repara prin operație. Pacientul are nevoie de terapie intensivă, unde i se susțin inima, plămânii și rinichii.",
+            instabil: "Abdomenul s-a umflat atât de tare încât apasă pe vasele de sânge, pe plămâni și pe rinichi. Presiunea trebuie scăzută repede, iar pentru asta abdomenul se deschide prin operație."
+          }
+        },
+        stadii: [
+          { semne: { TA: "115/70", AV: 113, temp: 38.1, SpO2: 93 }, examen: "Durere și apărare în tot etajul abdominal superior. Abdomen destins, fără zgomote intestinale. Respirație rapidă." },  // aprobat de autor
+          null,
+          { examen: "Abdomen în tensiune, foarte destins. Dispnee severă, oligurie." }  // aprobat de autor
+        ],
+        sansaAgravare: [0.056, 0.075, 0.049],  // aprobat de autor: la ATI, critică la 13% dintre cei internați până la 18:00 (ținta autorului), la 3% dintre cei sosiți la 02:00
+        analize: [                       // aprobat de autor
+          { nume: "Lactat", valori: [[2.2, 3.8], [2.6, 4.6], [4.2, 8.5]] },
+          { nume: "Leucocite", valori: [[13500, 20000], [14000, 21000], [17000, 27000]] },
+          { nume: "Hemoglobină", valori: [[14.5, 17.5], [13.5, 17], [12, 16]] },
+          { nume: "Uree", valori: [[48, 80], [55, 100], [80, 160]] },
+          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] }
+        ],
+        ct: [
+          { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
+          { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },  // aprobat de autor
+          { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mari, abdomen mult destins. Diafragm ridicat, venă cavă inferioară turtită. Fără gaz liber." }  // aprobat de autor
+        ],
+        scor: {
+          internatNeoperat: [1, 0.7, 0.3],
+          internatPeSectie: [0.5, 0.5, 0.1],  // aprobat de autor la pacientul stabil: locul este la ATI de la început
+          operat: [0.5, 0.5, 1],         // critic: aprobat de autor; operația are indicație
+          operatCuComplicatii: [0.25, 0.25, 0.6]
+        },
+        operatie: { critic: { nume: "Laparotomie de decompresie, cu abdomenul lăsat deschis" } },  // aprobat de autor
+        lectie: "Pancreatita severă se recunoaște după efectul asupra altor organe: puls și respirație rapide, saturație scăzută, lactat și uree crescute. Locul ei este la ATI de la început, fără operație. Rar, pacientul devine critic prin presiune prea mare în abdomen, sângerare sau intestin fără sânge, iar atunci operația nu este o greșeală."  // aprobat de autor
+      },
+      {
+        id: "boli-decompensate",
+        sansa: 0.06,                     // aprobat de autor
+        diagnostic: "Pancreatită acută severă, la un pacient cu insuficiență cardiacă și boală pulmonară cronică",
+        varsta: [58, 78],                // aprobat de autor
+        motiv: [                         // aprobat de autor
+          "Durere epigastrică violentă, instalată brusc acum 5 ore, cu vărsături repetate. Se tratează pentru insuficiență cardiacă și boală pulmonară cronică.",
+          "Durere epigastrică intensă de 6 ore, care iradiază în spate. Are insuficiență cardiacă și boală pulmonară cronică, cu internări repetate."
+        ],
+        indiciu: {                       // aprobat de autor
+          loc: "ati",
+          tratament: {
+            supraveghere: "Respirația rapidă, oxigenul scăzut și lactatul crescut arată că inflamația a început să afecteze și alte organe. Pacientul nu se operează, dar are nevoie de terapie intensivă de la început.",
+            agravat: "Starea s-a agravat, dar nimic nu arată o complicație care să se poată repara prin operație. Pacientul are nevoie de terapie intensivă, unde i se susțin inima, plămânii și rinichii."
+          }
+        },
+        stadii: [
+          { semne: { TA: "115/70", AV: 113, temp: 38.1, SpO2: 93 }, examen: "Durere și apărare în tot etajul abdominal superior. Abdomen destins, fără zgomote intestinale. Respirație rapidă." },  // aprobat de autor
+          null,
+          { examen: "Abdomen moderat destins, fără apărare. Dispnee severă, raluri la ambele baze, edeme la glezne, oligurie." }  // aprobat de autor
+        ],
+        sansaAgravare: [0.056, 0.075, 0.049],  // aprobat de autor: la ATI, critică la 13% dintre cei internați până la 18:00 (ținta autorului), la 3% dintre cei sosiți la 02:00
+        analize: [                       // aprobat de autor
+          { nume: "Lactat", valori: [[2.2, 3.8], [2.6, 4.6], [4.2, 8.5]] },
+          { nume: "Leucocite", valori: [[13500, 20000], [14000, 21000], [17000, 27000]] },
+          { nume: "Hemoglobină", valori: [[14.5, 17.5], [13.5, 17], [12, 16]] },
+          { nume: "Uree", valori: [[48, 80], [55, 100], [80, 160]] },
+          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] }
+        ],
+        ct: [
+          { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
+          { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },  // aprobat de autor
+          { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mici. Cord mărit, lichid pleural bilateral. Fără gaz liber." }  // aprobat de autor
+        ],
+        scor: {
+          internatNeoperat: [1, 0.7, 0.3],
+          internatPeSectie: [0.5, 0.5, 0.1],  // aprobat de autor la pacientul stabil
+          operat: [0.5, 0.5, 0.2],       // critic: aprobat de autor; operația este o greșeală
+          operatCuComplicatii: [0.25, 0.25, 0.1]
+        },
+        stabilizare: { sange: 0, factor: [0.4, 0.4, 0.8] },  // aprobat de autor: la critic, inima nu mai duce lichidele
+        lectie: "Pancreatita severă poate dezechilibra bolile pe care pacientul le avea deja, deci locul lui este la ATI de la început. Dacă devine critic din cauza inimii și a plămânilor, cu un abdomen care nu este în tensiune și fără nimic de reparat la CT, rămâne la ATI, iar operația este o greșeală."  // aprobat de autor
+      }
+    ]
   },
 
   {
@@ -742,7 +870,7 @@ const CAZURI = [
       ctNeclar: {
         supraveghere: "CT-ul nu arată dacă intestinul suferă. Pacientul rămâne sub supraveghere și se operează la primul semn de agravare.",
         operatie: "CT-ul nu arată dacă intestinul suferă, dar lactatul crescut este un semn de alarmă. În această situație, operația este mai sigură decât așteptarea.",
-        lactat: 2   // prag aprobat de autor
+        lactat: 2.4   // aprobat de autor (era 2): până la 2,4, lactatul poate fi și al ocluziei simple
       },
       context: "Crampele, vărsăturile și balonarea arată că intestinul este blocat. Cicatricea poate fi explicația: după o operație, în abdomen se pot forma benzi de țesut care strâng intestinul.",
       tratament: {
@@ -968,7 +1096,8 @@ const CAZURI = [
   {
     id: "anevrism",
     indiciu: {
-      intai: ["eco", "ct"],
+      intai: ["eco"], doar: true,          // după o ecografie neclară, direct consultul, fără CT (NICE NG156, aprobat de autor)
+      neclar: "Ecografia nu a reușit să arate aorta, dar bănuiala rămâne, iar chirurgul vascular trebuie anunțat înaintea oricărei alte investigații.",
       context: "Durerea a apărut de puține ore, pacientul este palid, iar deasupra ombilicului se simte, în profunzime, o zonă tare. Pe acolo trece aorta, cea mai mare arteră a corpului. Chiar dacă pacientul știe că are pietre la rinichi sau la vezica biliară, nu te opri la această explicație.",
       tratament: "O aortă ruptă trebuie reparată de urgență de chirurgul vascular. Fiecare minut contează."
     },
@@ -1043,7 +1172,7 @@ const CAZURI = [
     },
     diagnostic: "Anevrism de aortă abdominală rupt",
     prezumtiv: { corect: "anevrism", acceptabil: ["abdomen-acut", "hemoperitoneu"] },
-    stabilizare: { sange: 2, factor: 0.9 },  // factor: review, aprobat de autor
+    stabilizare: { sange: [0, 2, 2], factor: 0.9 },  // sange: 0 cât e stabil, aprobat de autor; factor: review, aprobat de autor
     internare: { pat: 1, ati: 0.9 },
     scor: {                              // operația aparține chirurgiei vasculare
       internatNeoperat: [0.2, 0.1, 0.05],
@@ -1147,7 +1276,6 @@ const CAZURI = [
         "Aer sub presiune. Respirația se ameliorează imediat."
       ],
       riscComplicatii: [0.15, 0.25, 0.25],  // decizia autorului; critic: review 2, aprobat de autor
-      riscDeces: [0.01, 0.03, 0.03],     // decizia autorului; critic: review 2, aprobat de autor
       amelioreaza: true,
       factorRisc: 0.09                   // aprobat de autor: cam 6% agravări până dimineața
     },
@@ -1159,7 +1287,7 @@ const CAZURI = [
       durata: 15,                        // decizia autorului
       sange: 0,
       riscComplicatii: 0.15,             // decizia autorului
-      riscDeces: 0.01,                   // decizia autorului
+      riscDeces: 0,                      // ca în UPU: decesul vine doar din boală (aprobat de autor)
       postoperator: "pat",
       dupaDren: {                        // operat cu drenul montat
         nume: "Toracotomie exploratorie, fără gest necesar",
@@ -1174,10 +1302,10 @@ const CAZURI = [
         pleurostoma: false
       }
     },
-    // pleurostoma în sală, ca în UPU: complicații 15%, 25%, 25%; deces 1%, 3%, 3%
+    // pleurostoma în sală, ca în UPU: complicații 15%, 25%, 25%; deces 0
     riscComplicatiiStadiu: [0, 0.10, 0.10],
-    riscDecesStadiu: [0, 0.02, 0.02],
-    lectie: "Pleurostoma este tratamentul. Dacă examenul clinic este clar, nu aștepta imagistica. Pneumotoraxul sufocant cere decompresie imediată, fără radiografie." // review, aprobat de autor
+    riscDecesStadiu: [0, 0, 0],
+    lectie: "Pleurostoma este tratamentul. Dacă pacientul este instabil sau respiră foarte greu, pneumotoraxul este sufocant și cere decompresie imediată, fără radiografie. La pacientul stabil, imagistica se face întâi, dar fără întârziere." // după NICE NG39, corectura cerută de autor
   },
 
   {
@@ -1261,7 +1389,7 @@ const CAZURI = [
     },
     diagnostic: "Hemotorax traumatic",
     prezumtiv: { corect: "hemotorax", acceptabil: ["traumatism-toracic"] },
-    stabilizare: { sange: 1, factor: 0.7 },  // factor: review 2, aprobat de autor
+    stabilizare: { sange: [0, 1, 1], factor: 0.7 },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 1, ati: 0.9 },
     pleurostomie: {
       rezultat: [                        // pe stadii, aprobat de autor
@@ -1270,7 +1398,6 @@ const CAZURI = [
         "1.600 ml de sânge, eliminarea continuă."
       ],
       riscComplicatii: [0.15, 0.25, 0.25],  // decizia autorului; critic: review 2, aprobat de autor
-      riscDeces: [0.01, 0.03, 0.03],     // decizia autorului; critic: review 2, aprobat de autor
       amelioreaza: [true, true, false],  // la critic sângerarea continuă, deci se operează (review, aprobat de autor)
       factorRisc: [0.15, 0.15, 0.6]      // aprobat de autor: cam 10% agravări până dimineața; la critic, 60% din riscul fără dren
     },
@@ -1282,7 +1409,7 @@ const CAZURI = [
       durata: 15,                        // decizia autorului
       sange: 0,
       riscComplicatii: 0.15,             // decizia autorului
-      riscDeces: 0.01,                   // decizia autorului
+      riscDeces: 0,                      // ca în UPU: decesul vine doar din boală (aprobat de autor)
       postoperator: "pat",
       dupaDren: {                        // operat cu drenul montat
         nume: "Toracotomie exploratorie, fără gest necesar",
@@ -1291,6 +1418,7 @@ const CAZURI = [
         sange: 2,
         riscComplicatii: 0.35,
         riscDeces: 0.08,
+        riscDecesStadiu: [0, 0.02, 0.24],
         postoperator: "ati",
         pleurostoma: false
       },
@@ -1307,7 +1435,7 @@ const CAZURI = [
     },
     // cu riscul de bază: 15%, 25% la pleurostoma în sală; la critic, toracotomia de hemostază: complicații 60%, deces 25% (review 2, aprobat de autor)
     riscComplicatiiStadiu: [0, 0.10, 0.45],
-    riscDecesStadiu: [0, 0.02, 0.24],
+    riscDecesStadiu: [0, 0, 0.24],
     lectie: "Cele mai multe hemotoraxuri se rezolvă cu pleurostomă. Se face toracotomie de hemostază la instabilitate prin sângerare toracică, la peste 1.500 ml la montare sau la peste 200 ml pe oră, timp de 2–4 ore. Debitul singur poate înșela." // review, aprobat de autor
   },
 
@@ -1375,7 +1503,8 @@ const CAZURI = [
     prezumtiv: { corect: "fracturi-costale", acceptabil: ["traumatism-toracic"] },
     stabilizare: { sange: 0, factor: 0.8 },  // factor: review, aprobat de autor
     internare: { pat: 0.4, ati: 0.25 },
-    scor: { internatNeoperat: [1, 0.7, 0.3], operat: 0.4, operatCuComplicatii: 0.2 },
+    sectieDacaLipsesteATI: true,
+    scor: { internatNeoperat: [1, 0.7, 0.3], internatPeSectie: [1, 0.5, 0.1], operat: 0.4, operatCuComplicatii: 0.2 },  // internatPeSectie: ca la pancreatită, aprobat de autor
     operatie: {
       nume: "Toracotomie exploratorie, fără gest necesar",
       tip: "mare",
@@ -1449,7 +1578,7 @@ const CAZURI = [
     },
     diagnostic: "Contuzie hepatică",
     prezumtiv: { corect: "contuzie-hepatica", acceptabil: ["traumatism-abdominal", "hemoperitoneu"] },
-    stabilizare: { sange: 1, factor: [0.4, 0.7, 0.7] },  // factor: review, aprobat de autor
+    stabilizare: { sange: [0, 1, 1], factor: [0.4, 0.7, 0.7] },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 0.85, ati: 0.65 }, // ati: aprobat de autor, cam 11% agravări până dimineața
     scor: { internatNeoperat: [1, 0.4, 0.2], internatPeSectie: [1, 0.3, 0.2], operat: [0.5, 1, 1], operatCuComplicatii: [0.25, 0.6, 0.6] },
     riscComplicatiiStadiu: [0, 0.15, 0.35],  // decizia autorului: cu riscul de bază, 15%, 30%, 50%
@@ -1541,12 +1670,11 @@ const CAZURI = [
     },
     diagnostic: "Hemopneumotorax stâng și ruptură de splină",
     prezumtiv: { corect: "toraco-abdominal", acceptabil: ["traumatism-toraco-abdominal", "hemoperitoneu", "traumatism-abdominal", "splina"] },
-    stabilizare: { sange: 2, factor: 0.7 },  // factor: review, aprobat de autor
+    stabilizare: { sange: [0, 2, 2], factor: 0.7 },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 1, ati: 0.9 },
     pleurostomie: {
       rezultat: "Aer și 300 ml de sânge. Respirația se ameliorează, abdomenul rămâne dureros.",
       riscComplicatii: [0.15, 0.25, 0.25],
-      riscDeces: [0.01, 0.03, 0.03],
       factorRisc: 0.8                    // aprobat de autor; cu noua evoluție, 42% în 4 ore după dren
     },
     riscDecesStadiu: [0, 0.08, 0.25],    // aprobat de autor: cu riscul de bază, 16% agravat, 33% critic
@@ -1657,12 +1785,11 @@ const CAZURI = [
     radiografiiLegate: true,             // review, aprobat de autor: cele două radiografii și CT-ul nu se contrazic
     diagnostic: "Plagă toraco-abdominală cu leziune de diafragm și stomac",
     prezumtiv: { corect: "plaga-toraco-abdominala", acceptabil: ["traumatism-toraco-abdominal", "peritonita", "hemoperitoneu", "traumatism-abdominal"] },
-    stabilizare: { sange: 1 },
+    stabilizare: { sange: [0, 1, 1] },  // sange: 0 cât e stabil, aprobat de autor
     internare: { pat: 0.9, ati: 0.8 },
     pleurostomie: {
       rezultat: "Aer și 200 ml de sânge. Durerea abdominală persistă.",
       riscComplicatii: [0.15, 0.25, 0.25],
-      riscDeces: [0.01, 0.03, 0.03],
       factorRisc: 0.6
     },
     operatie: {
@@ -1716,7 +1843,7 @@ const CAZURI = [
         id: "durere-dreapta",
         motiv: "Durere în hipocondrul drept și greață, de 4 ore, după masă. Are litiază veziculară cunoscută.",
         stadii: [{ semne: { AV: 76 }, examen: "Hipocondru drept discret sensibil, fără apărare." }],
-        nota: "Infarctul inferior poate durea în dreapta sus, iar litiaza cunoscută abate atenția. ECG-ul îl arată în câteva minute."
+        nota: "Infarctul inferior poate durea în dreapta sus, iar litiaza cunoscută abate atenția. ECG-ul îl arată, de obicei, în câteva minute. Dacă traseul nu este clar, suspiciunea rămâne: se repetă ECG-ul și se urmărește troponina."
       }
     ],
     investigatie: {
@@ -2245,7 +2372,8 @@ const CAZURI = [
       ]
     },
     diagnostic: "Colică biliară necomplicată",
-    prezumtiv: { corect: "colica-biliara", acceptabil: ["abdomen-acut", "nechirurgical"] },
+    prezumtiv: { corect: "colica-biliara", acceptabil: ["abdomen-acut", "nechirurgical"],
+      agravat: { corect: "colecistita", acceptabil: ["abdomen-acut", "peritonita", "colica-biliara"] } },  // aprobat de autor
     stabilizare: { sange: 0 },
     internare: { pat: 0.35, ati: 0.3 },  // ca la colecistită
     scor: {
@@ -2261,7 +2389,7 @@ const CAZURI = [
       riscDeces: 0.002,
       postoperator: "pat"
     },
-    lectie: "Durere care a cedat complet, fără febră, cu analize normale și perete vezicular subțire: colică, nu colecistită. Pleacă acasă cu regim, antialgic, semnele care cer revenirea și programare rapidă la colecistectomie, pentru că durerea revine des."
+    lectie: "Durere care a cedat complet, fără febră, cu analize normale și perete vezicular subțire: colică, nu colecistită. Pleacă acasă cu regim, antialgic, semnele care cer revenirea și programare la colecistectomie: durerea nu revine la toți, dar pot apărea și complicații."
   },
 
   {
@@ -2322,7 +2450,8 @@ const CAZURI = [
       ]
     },
     diagnostic: "Hernie inghinală reductibilă",
-    prezumtiv: { corect: "hernie-reductibila", acceptabil: ["nechirurgical"] },
+    prezumtiv: { corect: "hernie-reductibila", acceptabil: ["nechirurgical"],
+      agravat: { corect: "hernie", acceptabil: ["abdomen-acut", "ocluzie", "hernie-reductibila"] } },  // aprobat de autor
     evidentClinic: true,                 // se poate externa fără imagistică
     stabilizare: { sange: 0, factor: 0.7 },
     internare: { pat: 0.9, ati: 0.8 },
@@ -2406,7 +2535,7 @@ const CAZURI = [
     },
     diagnostic: "Contuzie de perete abdominal",
     prezumtiv: { corect: "contuzie-perete", acceptabil: ["traumatism-abdominal", "nechirurgical"] },
-    stabilizare: { sange: 1 },
+    stabilizare: { sange: [0, 1, 1] },  // sange: 0 cât e stabil, aprobat de autor
     internare: { pat: 0.6, ati: 0.4 },
     scor: {
       internatPeSectie: [0.6, 1, 0.2], internatNeoperat: [0.3, 1, 0.4],

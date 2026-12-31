@@ -17,7 +17,10 @@
   <main id="ecran-start" class="start">
     <h1>Garda</h1>
     <p class="start-intro">Ești chirurgul de gardă 24 de ore, de la 08:00 la 08:00. Hotărăști cine intră în sală, cine așteaptă și cine pleacă.</p>
-    <p><a class="secundar" id="la-instructiuni" href="#instructiuni">Instrucțiuni și reguli</a></p>
+    <section class="start-card" id="invita-tutorial" hidden>
+      <p><strong>Joci prima dată?</strong> Tutorialul te trece în câteva minute prin toate instrumentele jocului, cu cinci pacienți simpli.</p>
+    </section>
+    <p class="start-invata"><button class="secundar" type="button" id="la-tutorial">Tutorial</button> <a class="secundar" id="la-instructiuni" href="#instructiuni">Instrucțiuni și reguli</a></p>
     <section class="start-card" id="partida-salvata" hidden></section>
     <fieldset class="niveluri" id="niveluri"></fieldset>
     <section class="start-card zilei" id="garda-zilei"></section>
@@ -55,6 +58,7 @@
       <p class="bara-nota" id="bara-nota"></p>
       <button class="ultimul" id="ultimul" type="button" hidden></button>
       <p class="seed">Nivel <strong id="nivel-curent"></strong>, seed <strong id="seed-curent"></strong></p>
+      <section class="ghid" id="ghid" aria-label="Tutorial" aria-live="polite" hidden></section>
     </header>
 
     <section class="cronologie" id="cronologie" aria-label="Programul sălilor"></section>
@@ -92,7 +96,9 @@
   <script src="js/reguli.js"></script>
   <script src="js/motor.js"></script>
   <script src="js/explicatii.js"></script>
+  <script src="js/surse.js"></script>
   <script src="js/instructiuni.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/interfata.js"></script>
 </body>
 </html>

@@ -8,19 +8,23 @@ const REGULI = {
   oraStart: 8,
   durataGarda: 1440,                     // 24 de ore, 08:00–08:00
   secundePerMinut: 1.25,                 // secunde reale pentru un minut de gardă (24 de ore = 30 min la 1×)
-  viteze: [1, 3, 10],                    // de câte ori poate merge ceasul mai repede
+  viteze: [0.5, 1, 3, 10],               // de câte ori poate merge ceasul mai repede sau mai încet
+  vitezaLaNoutati: 0.5,                  // cerută de autor: la un pacient nou sau la un rezultat nou, timpul încetinește singur
   primaSosire: 60,                       // decizia autorului: primul pacient vine oricând în prima oră
 
   // Pacienții gărzii, trași la sorți din cazuri.js
   pacientiPeGarda: [14, 18],             // aprobat de autor, minim și maxim
-  // Nivelurile de dificultate (cerute de autor). capcane: partea din pacienți cu o prezentare mai puțin tipică, dacă sunt destule în cazuri.js.
+  // Nivelurile de dificultate (cerute de autor). capcane: partea din pacienți cu o prezentare mai puțin tipică, iar garda se alege astfel încât să fie destui.
   // explicatii: cuvintele din fișă se pot atinge, iar analizele arată valorile normale (js/explicatii.js). pacientiPeGarda: în locul celui general.
   // Bolile, riscurile și punctajul sunt aceleași la toate.
   niveluri: [
     { id: "usor", nume: "Ușor", capcane: 0, explicatii: true, indicii: 5, pacientiPeGarda: [8, 10],
       descriere: "Mai puțini pacienți, explicații la fiecare semn, analiză și boală, și 5 indicii. Nu îți trebuie cunoștințe medicale." },
     { id: "mediu", nume: "Mediu", capcane: 0, descriere: "Cazuri tipice, fără explicații. Pentru studenți și rezidenți în primul an." },
-    { id: "dificil", nume: "Dificil", capcane: 0.3, descriere: "O parte dintre pacienți nu arată ca în carte. Pentru rezidenți mari și specialiști." }
+    { id: "dificil", nume: "Dificil", capcane: 0.3, descriere: "O parte dintre pacienți nu arată ca în carte. Pentru rezidenți mari și specialiști." },
+    { id: "foarte-dificil", nume: "Foarte dificil", capcane: 0.5,   // jumătate: cerută de autor
+      pacientiPeGarda: [22, 24],         // hotărârea autorului, pentru cele 25 de cazuri de acum
+      descriere: "Mai mulți pacienți, iar jumătate dintre ei nu arată ca în carte. Pentru cine a trecut de Dificil." }
   ],
   // Când vin: „pondere” este partea din pacienți care vine până la minutul „pana”, de la intervalul dinainte.
   // Ultimul poate veni la 06:30, ca să mai fie timp de o decizie.
