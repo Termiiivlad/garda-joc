@@ -85,15 +85,58 @@ const SURSE = {
     "msd-hemotorax": { autori: "MSD Manual, ediția pentru medici", titlu: "Hemothorax", unde: "Merck & Co.", link: "https://www.merckmanuals.com/professional/injuries-poisoning/thoracic-trauma/hemothorax", liber: true },
     "statpearls-splina": { autori: "Wang CF, Launico MV", titlu: "Splenic Rupture", unde: "StatPearls", an: 2025, link: "https://www.ncbi.nlm.nih.gov/books/NBK525951/", liber: true },
     "statpearls-vd": { autori: "StatPearls", titlu: "Right Ventricular Myocardial Infarction", unde: "StatPearls", link: "https://www.ncbi.nlm.nih.gov/books/NBK431048/", liber: true },
-    "statpearls-litiaza": { autori: "StatPearls", titlu: "Gallstones (Cholelithiasis)", unde: "StatPearls", link: "https://www.ncbi.nlm.nih.gov/books/NBK459370/", liber: true }
+    "statpearls-litiaza": { autori: "StatPearls", titlu: "Gallstones (Cholelithiasis)", unde: "StatPearls", link: "https://www.ncbi.nlm.nih.gov/books/NBK459370/", liber: true },
+    // Lucrările pentru cazurile cerute de autor la 01.01.2027. Claude a citit doar rezumatele. Alegerea și frazele „pentru”: aprobate de autor
+    "statpearls-stenoza": { autori: "Goosenberg E, Annamaraju P", titlu: "Gastric Outlet Obstruction", unde: "StatPearls", an: 2025, link: "https://www.ncbi.nlm.nih.gov/books/NBK557826/", liber: true },
+    "potasiu-stenoza": { autori: "Aduroja A, Kejeh KT", titlu: "Profound Hypokalaemia and Functional Weakness Secondary to Gastric Outlet Obstruction: A Rare Case", unde: "Cureus", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/41209920/", liber: true },
+    "jama-ulcer": { autori: "Vakil N", titlu: "Peptic Ulcer Disease: A Review", unde: "JAMA", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/39466269/" },
+    "statpearls-duodenal": { autori: "Ocasio Quinones GA, Woolf A", titlu: "Duodenal Ulcer", unde: "StatPearls", an: 2023, link: "https://www.ncbi.nlm.nih.gov/books/NBK557390/", liber: true },
+    "afp-cistita": { autori: "Kurotschka PK și colab.", titlu: "Acute Uncomplicated UTIs in Adults: Rapid Evidence Review", unde: "Am Fam Physician", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/38393801/" },
+    "afp-pielonefrita": { autori: "Herness J și colab.", titlu: "Acute Pyelonephritis in Adults: Rapid Evidence Review", unde: "Am Fam Physician", an: 2020, link: "https://pubmed.ncbi.nlm.nih.gov/32735433/" },
+    "urina-apendicita": { autori: "Avci MA și colab.", titlu: "The relationship between abnormal urinalysis findings and appendicitis location", unde: "Int J Colorectal Dis", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37713118/" },
+    "eau-litiaza": { autori: "Türk C și colab.", titlu: "EAU Guidelines on Diagnosis and Conservative Management of Urolithiasis", unde: "Eur Urol", an: 2016, link: "https://pubmed.ncbi.nlm.nih.gov/26318710/" },
+    "drenaj-rinichi": { autori: "Benea A și colab.", titlu: "Time to Decompression in Obstructive Urosepsis from Ureteral Calculi: Thresholds, Initial Diversion, and Early Biomarkers: A Systematic Review", unde: "J Clin Med", an: 2025, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12693273/", liber: true },
+    // Lucrările despre CT-ul cu și fără contrast (01.01.2027). Claude a citit rezumatele. Alegerea și frazele „pentru”: aprobate de autor
+    "nativ-apendicita": { autori: "Rud B și colab.", titlu: "Computed tomography for diagnosis of acute appendicitis in adults", unde: "Cochrane Database Syst Rev", an: 2019, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6953397/", liber: true },
+    "nativ-abdomen": { autori: "Li PH și colab.", titlu: "The Role of Noncontrast CT in the Evaluation of Surgical Abdomen Patients", unde: "Am Surg", an: 2018, link: "https://pubmed.ncbi.nlm.nih.gov/29981641/" },
+    "acr-ocluzie": { autori: "Chang KJ și colab.", titlu: "ACR Appropriateness Criteria® Suspected Small-Bowel Obstruction", unde: "J Am Coll Radiol", an: 2020, link: "https://pubmed.ncbi.nlm.nih.gov/32370974/" },
+    "nativ-trauma": { autori: "Kelly J și colab.", titlu: "The value of non-contrast-enhanced CT in blunt abdominal trauma", unde: "AJR Am J Roentgenol", an: 1989, link: "https://pubmed.ncbi.nlm.nih.gov/2783289/" },
+    "acr-plaga": { autori: "Lee JT și colab.", titlu: "ACR Appropriateness Criteria® Penetrating Torso Trauma", unde: "J Am Coll Radiol", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/39488354/" },
+    "acr-flanc": { autori: "Gupta RT și colab.", titlu: "ACR Appropriateness Criteria® Acute Onset Flank Pain-Suspicion of Stone Disease (Urolithiasis)", unde: "J Am Coll Radiol", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/38040458/" },
+    "nativ-pielonefrita": { autori: "Lee A și colab.", titlu: "Clinical Usefulness of Unenhanced Computed Tomography in Patients with Acute Pyelonephritis", unde: "J Korean Med Sci", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6137028/", liber: true }
   },
 
   cazuri: {
+    // Cele cinci cazuri de la 01.01.2027: aprobate de autor
+    "stenoza": [
+      { lucrare: "statpearls-stenoza", pentru: "Vărsături după masă, sațietate precoce și scădere în greutate. Cauza poate fi benignă sau malignă, iar obstacolul, la stomac, la pilor sau în duoden." },
+      { lucrare: "jama-ulcer", pentru: "Stenoza pilorică este una dintre complicațiile ulcerului, mai rară decât sângerarea și perforația." },
+      { lucrare: "potasiu-stenoza", pentru: "Un caz în care vărsăturile au scăzut atât de mult potasiul, încât brațele și picioarele pacientului au slăbit mult. S-a tratat întâi la terapie intensivă, apoi a fost trimis la chirurgie." }
+    ],
+    "ulcer-duodenal": [
+      { lucrare: "jama-ulcer", pentru: "Medicamentele care scad acidul vindecă 80–100% dintre ulcere în 4 săptămâni. Helicobacter pylori și antiinflamatoarele sunt cauzele principale, iar endoscopia pune diagnosticul." },
+      { lucrare: "statpearls-duodenal", pentru: "Conduita depinde de prezentare: de la dispepsie la sângerare, stenoză sau perforație. Orice pacient se testează pentru Helicobacter pylori." }
+    ],
+    "pielonefrita": [
+      { lucrare: "afp-pielonefrita", pentru: "Se suspectează la durere în flanc, cu semne de infecție în urină. Cei internați primesc antibiotic în venă, iar blocajul căilor urinare cere drenaj de urgență. Formele ușoare se pot trata și acasă." },
+      { lucrare: "urina-apendicita", pentru: "Leucocitele și hematiile în urină apar și în apendicită, mai ales când apendicele este retrocecal." },
+      { lucrare: "nativ-pielonefrita", pentru: "La 149 de pacienți examinați în ambele feluri, CT-ul fără contrast a fost normal la o treime, iar cel cu contrast, la aproape un sfert." }   // aprobat de autor
+    ],
+    "colica-renala": [
+      { lucrare: "eau-litiaza", pentru: "Ecografia este prima investigație, iar CT-ul cu doză mică, cea de ales în colica acută. Calculii sub 6 mm se pot elimina singuri. Durerea se tratează imediat." },
+      { lucrare: "drenaj-rinichi", pentru: "La infecția deasupra unui calcul, întârzierea drenajului crește mortalitatea, oricare ar fi metoda." },
+      { lucrare: "acr-flanc", pentru: "CT-ul fără contrast este prima alegere la durerea bruscă de flanc, când se bănuiește un calcul." }   // aprobat de autor
+    ],
+    "cistita": [
+      { lucrare: "afp-cistita", pentru: "La o femeie cu simptome tipice, fără semne de boală generală, diagnosticul este clinic, chiar și fără sumar de urină. Se tratează acasă, cu un antibiotic de scurtă durată." },
+      { lucrare: "urina-apendicita", pentru: "O urină modificată nu exclude apendicita." }
+    ],
     "apendicita": [
       { lucrare: "wses-apendicita", pentru: "Apendicita necomplicată se poate opera în primele 24 de ore. Dacă primele investigații nu lămuresc cazul, ghidul recomandă o imagistică mai precisă înainte de operație." },
       { lucrare: "wses-apendicita-2025", pentru: "Ediția nouă: antibioticele sunt o alternativă acceptată la adulții cu apendicită necomplicată, sub supraveghere. Abcesul din jurul apendicelui se operează devreme sub 35 de ani; peste această vârstă, ghidul sugerează întâi tratamentul fără operație." },  // aprobat de autor
       { lucrare: "perfect", pentru: "Operația în primele 24 de ore nu a adus mai multe perforații decât operația în primele 8 ore." },
-      { lucrare: "durere-pelvina", pentru: "Ce boli ginecologice intră în discuție la o femeie cu durere acută în abdomenul inferior și de ce se începe cu testul de sarcină." }
+      { lucrare: "durere-pelvina", pentru: "Ce boli ginecologice intră în discuție la o femeie cu durere acută în abdomenul inferior și de ce se începe cu testul de sarcină." },
+      { lucrare: "nativ-apendicita", pentru: "CT-ul găsește apendicita la 96 din 100 de bolnavi cu contrast și la 91 din 100 fără." }   // aprobat de autor
     ],
     "apendicita/prezentare": [
       { lucrare: "retrocecal-ct", pentru: "Peste jumătate dintre pacienții cu apendice retrocecal ascendent au avut semne atipice; cum arată la CT." }
@@ -101,17 +144,20 @@ const SURSE = {
     "ulcer-perforat": [
       { lucrare: "intarziere-ulcer", pentru: "Fiecare oră de întârziere până la operație a scăzut șansa de supraviețuire cu 2,4%." },
       { lucrare: "wses-ulcer", pentru: "Până la 12% dintre perforații pot avea un CT normal. Operația se face cât mai repede." },
-      { lucrare: "lipaza", pentru: "Lipaza poate trece de trei ori valoarea normală și în alte boli decât pancreatita, inclusiv ale stomacului și ale duodenului." }  // aprobat de autor
+      { lucrare: "lipaza", pentru: "Lipaza poate trece de trei ori valoarea normală și în alte boli decât pancreatita, inclusiv ale stomacului și ale duodenului." },  // aprobat de autor
+      { lucrare: "nativ-abdomen", pentru: "La bolnavii operați, semnele de perforație s-au văzut și fără contrast la 97 din 100." }   // aprobat de autor
     ],
     "ulcer-perforat/prezentare": [
       { lucrare: "wses-ulcer", pentru: "La o perforație acoperită, semnele de peritonită pot fi slabe sau pot lipsi." }
     ],
     "splina/fara-extravazare": [
-      { lucrare: "wses-splina", pentru: "Tratamentul conservator este contraindicat la pacientul instabil, cu peritonită sau cu alte leziuni care cer operație. Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." }
+      { lucrare: "wses-splina", pentru: "Tratamentul conservator este contraindicat la pacientul instabil, cu peritonită sau cu alte leziuni care cer operație. Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." },
+      { lucrare: "nativ-trauma", pentru: "Fără contrast se văd hematoame, uneori chiar mai bine decât cu el, dar autorii nu recomandă CT-ul fără contrast singur." }   // aprobat de autor
     ],
     "splina/cu-extravazare": [
       { lucrare: "wses-splina", pentru: "Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." },
-      { lucrare: "hematocrit", pentru: "Un hematocrit inițial scăzut a recunoscut doar jumătate dintre traumatizații care au avut nevoie de operație." }
+      { lucrare: "hematocrit", pentru: "Un hematocrit inițial scăzut a recunoscut doar jumătate dintre traumatizații care au avut nevoie de operație." },
+      { lucrare: "nativ-trauma", pentru: "Fără contrast se văd hematoame, uneori chiar mai bine decât cu el, dar autorii nu recomandă CT-ul fără contrast singur." }   // aprobat de autor
     ],
     "splina/leziune-intestin": [
       { lucrare: "wses-splina", pentru: "Leziunea unui organ cavitar contraindică tratamentul conservator al splinei." },
@@ -161,11 +207,14 @@ const SURSE = {
       { lucrare: "wses-pancreatita", pentru: "Indicațiile de operație; decompensarea bolilor vechi nu este printre ele." }
     ],
     "ocluzie/simpla": [
-      { lucrare: "bologna", pentru: "Tratamentul conservator se încearcă la toți pacienții, în afară de cei cu semne de peritonită, strangulare sau ischemie." }
+      { lucrare: "bologna", pentru: "Tratamentul conservator se încearcă la toți pacienții, în afară de cei cu semne de peritonită, strangulare sau ischemie." },
+      { lucrare: "ocluzie-bride", pentru: "Stomacul se golește cu o sondă nazogastrică groasă. Lichidul poate fi bilios sau cu aspect fecaloid, după locul și gravitatea ocluziei." },   // aprobat de autor
+      { lucrare: "acr-ocluzie", pentru: "Fără contrast, CT-ul arată blocajul la fel de bine. Contrastul este preferat pentru că arată dacă sângele mai ajunge la intestin." }   // aprobat de autor
     ],
     "ocluzie/ansa-inchisa": [
       { lucrare: "bologna", pentru: "Ansa închisă la CT cere operație fără întârziere. Radiografia simplă nu arată semnele timpurii de strangulare." },
-      { lucrare: "ocluzie-bride", pentru: "Ansa închisă are un risc mai mare de strangulare și de necroză." }
+      { lucrare: "ocluzie-bride", pentru: "Ansa închisă are un risc mai mare de strangulare și de necroză." },
+      { lucrare: "acr-ocluzie", pentru: "Fără contrast, CT-ul arată blocajul la fel de bine. Contrastul este preferat pentru că arată dacă sângele mai ajunge la intestin." }   // aprobat de autor
     ],
     "ocluzie/prezentare": [
       { lucrare: "ocluzie-bride", pentru: "Pacientul poate avea scaun sau gaze și la 12–24 de ore de la debut, cât se golește intestinul de sub obstacol." }
@@ -211,7 +260,8 @@ const SURSE = {
     "plaga-toraco-abdominala": [
       { lucrare: "east-diafragm", pentru: "Pentru leziunea de diafragm, ghidul preferă laparoscopia în locul CT-ului." },
       { lucrare: "dubla-cavitate", pentru: "Ce cavitate se operează întâi și de ce hipotensiunea care persistă arată că sângerarea este în cealaltă." },
-      { lucrare: "toraco-abdominal", pentru: "Debitul de pe dren și examenul abdomenului pot induce în eroare la plăgile toraco-abdominale." }
+      { lucrare: "toraco-abdominal", pentru: "Debitul de pe dren și examenul abdomenului pot induce în eroare la plăgile toraco-abdominale." },
+      { lucrare: "acr-plaga", pentru: "La o plagă doar a toracelui, CT-ul fără contrast poate ajunge. Dacă traiectul nu se știe, se preferă cel cu contrast." }   // aprobat de autor
     ],
     "infarct": [
       { lucrare: "esc-sca", pentru: "ECG în primele 10 minute de la primul contact medical; durerea epigastrică este echivalent de durere toracică." },
@@ -268,7 +318,8 @@ const SURSE = {
     "contuzie-perete": [
       { lucrare: "cochrane-ecografie", pentru: "O ecografie negativă nu exclude o leziune abdominală și trebuie verificată, de exemplu prin CT." },
       { lucrare: "ct-negativ", pentru: "După un CT abdominal normal, valoarea predictivă negativă a fost de 99,63%, deci internarea pentru supraveghere nu a adus beneficii." },
-      { lucrare: "acep-abdomen", pentru: "Ghid pentru urgențe, care discută și externarea după un CT negativ." }
+      { lucrare: "acep-abdomen", pentru: "Ghid pentru urgențe, care discută și externarea după un CT negativ." },
+      { lucrare: "nativ-trauma", pentru: "Fără contrast se văd hematoame, uneori chiar mai bine decât cu el, dar autorii nu recomandă CT-ul fără contrast singur." }   // aprobat de autor
     ]
   },
 

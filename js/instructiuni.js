@@ -14,19 +14,20 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 
   return `
 <h1>Instrucțiuni și reguli</h1>
-<p class="start-intro">Conduci o gardă de chirurgie de ${r.durataGarda / 60} de ore. Fiecare pacient trebuie să ajungă la tratamentul potrivit înainte să se agraveze.</p>
+<p class="start-intro">Conduci o gardă de chirurgie de ${r.durataGarda / 60} de ore sau una scurtă, de ${r.gardaScurta.durataGarda / 60} ore. Fiecare pacient trebuie să ajungă la tratamentul potrivit înainte să se agraveze.</p>
 
 <h2>Prima gardă, pas cu pas</h2>
 <p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin toate instrumentele, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacienții care au nevoie de tine stau primii în listă, iar cei critici au un card roșu. Fișa începe cu semnele vitale, motivul prezentării și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
-  <li><b>Investighează.</b> Ceri ecografie, CT, radiografii, analize de sânge sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi. Tu decizi ce înseamnă.</li>
+  <li><b>Investighează.</b> Ceri ecografie, CT cu sau fără contrast, radiografii, analize de sânge și de urină sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi. Tu decizi ce înseamnă.</li>
   <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat. Cât vine consultantul, poți începe echilibrarea.</li>
   <li><b>Îndreaptă o apăsare greșită.</b> Un consult, o investigație, o echilibrare sau o internare în curs se poate opri din fișă, cu butonul „Renunță”.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
-  <li><b>Ia decizia terapeutică.</b> Echilibrare, internare pe secție sau la ATI, pleurostomă, operație ori externare. Pe telefon, butonul care trimite pacientul în sală se ține apăsat până se umple.</li>
-  <li><b>Sari la următorul eveniment.</b> Când nu ai nimic de făcut, folosește butonul cu două săgeți, de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat cu albastru în fișă și rămâne anunțat până îl citești.</li>
-  <li><b>La 08:00 vezi scorul.</b> Debriefingul îți arată deciziile care au contat, ce avea fiecare pacient și sursele medicale ale fiecărei lecții, cu linkuri.</li>
+  <li><b>Fă manevrele necesare.</b> Pleurostoma, sonda nazogastrică, sonda urinară și echilibrarea se fac în UPU, înainte de decizie. Ce iese pe sondă te poate ajuta și la diagnostic.</li>
+  <li><b>Ia decizia.</b> Operație cu echipa completă sau parțială, internare la ATI sau pe secție, monitorizare ${r.monitorizare / 60} ore în UPU ori externare. Pe telefon, butonul care trimite pacientul în sală se ține apăsat până se umple.</li>
+  <li><b>Lasă timpul să sară.</b> Când nu ai pe nimeni de tratat, ceasul sare singur până la următorul eveniment. Poți opri asta din panoul Spital. Dacă doar aștepți un rezultat, folosește butonul cu două săgeți, de lângă viteze. La orice noutate, timpul încetinește singur: la un pacient nou sau la un rezultat nou, merge la ${String(r.vitezaLaNoutati).replace(".", ",")}×, până alegi altă viteză. Rezultatul nou este evidențiat cu albastru în fișă și rămâne anunțat până îl citești.</li>
+  <li><b>La sfârșitul gărzii vezi scorul.</b> Debriefingul îți arată deciziile care au contat, ce avea fiecare pacient și sursele medicale ale fiecărei lecții, cu linkuri.</li>
 </ol>
 <div class="start-card">
   <p><strong>Un exemplu.</strong> Un pacient stabil are durere în fosa iliacă dreaptă. Ceri analize și ecografie. Ecografia arată un apendice inflamat, așa că pui diagnosticul de apendicită și operezi cu echipa parțială. Fiind o operație mică, cealaltă jumătate a echipei rămâne liberă pentru o altă urgență.</p>
@@ -41,7 +42,7 @@ ${cuClasament ? `<h2>Clasamentul zilei</h2>
 ${lista([
     "Ca să intri în clasament, alege un nume, înainte de gardă sau la sfârșitul ei. Poate fi un pseudonim.",
     "Garda trebuie terminată până la 23:59, ora României. La viteza 1×, durează cam " + Math.round(r.durataGarda * r.secundePerMinut / 60) + " de minute.",
-    "Contează doar prima gardă începută. Dacă o întrerupi, o poți continua mai târziu, dar dacă o iei de la capăt, nu mai intră în clasament.",
+    "Contează doar prima gardă începută. Dacă o întrerupi, o poți continua mai târziu. O poți rejuca oricând, dar punctajul din clasament rămâne cel inițial.",
     "Scorul se calculează din nou pe server, din deciziile tale. Numele, scorul și deciziile se șterg după 30 de zile."
   ])}
 
@@ -58,12 +59,12 @@ ${lista([
     <tr><th scope="row">Externare, când pacientul putea pleca acasă</th><td>${la100(s.externatCorect)}</td><td colspan="2">nu mai poate pleca</td></tr>
     <tr><th scope="row">Internat, deși putea pleca acasă</th><td colspan="3">${la100(acasa.scor.internatPeSectie[0])} pe secție, ${la100(acasa.scor.internatNeoperat[0])} la ATI</td></tr>
     <tr><th scope="row">Internat, deși trebuia operat</th>${celule(s.internatNeoperat)}</tr>
-    <tr><th scope="row">Rămas în UPU la 08:00</th>${celule(s.ramasInUPU)}</tr>
+    <tr><th scope="row">Rămas în UPU la sfârșitul gărzii</th>${celule(s.ramasInUPU)}</tr>
     <tr><th scope="row">Deces înainte de tratament</th>${celule(s.decedat)}</tr>
     <tr class="rau"><th scope="row">Externat, deși avea nevoie de tratament sau de consult</th>${celule(s.externat)}</tr>
   </tbody>
 </table></div>
-<p class="nota">La operație și la consult contează stadiul de atunci. La cei internați sau rămași în UPU, contează cel de la 08:00. Dacă pacientul moare cât venea specialitatea potrivită sau în timpul unei pleurostome de care avea nevoie, punctele rămân cele ale unui pacient tratat.</p>
+<p class="nota">La operație și la consult contează stadiul de atunci. La cei internați sau rămași în UPU, contează cel de la sfârșitul gărzii. Dacă pacientul moare cât venea specialitatea potrivită sau în timpul unei pleurostome de care avea nevoie, punctele rămân cele ale unui pacient tratat.</p>
 
 <h3>Ce mai scade din punctele cazului</h3>
 ${lista([
@@ -96,15 +97,19 @@ ${lista([
 ${lista([
     r.paturi + " paturi pe secție, " + r.ati + " locuri la ATI, " + r.sange + " unități de sânge, " + r.sali + " săli de operație.",
     "Vin între " + r.pacientiPeGarda[0] + " și " + r.pacientiPeGarda[1] + " pacienți, și noaptea" + r.niveluri.filter((x) => x.pacientiPeGarda).map((x) => "; la " + x.nume + ", între " + x.pacientiPeGarda.join(" și ")).join("") + ". Un pacient netratat se poate agrava în orice minut.",
+    "Garda scurtă ține " + r.gardaScurta.durataGarda / 60 + " ore, cu " + r.gardaScurta.pacientiPeGarda.join(" sau ") + " pacienți" + r.niveluri.filter((x) => r.gardaScurta.niveluri[x.id]).map((x) => { const g = r.gardaScurta.niveluri[x.id]; return "; la " + x.nume + ", " + g.pacientiPeGarda[1] + ", dintre care " + Math.round(g.capcane * g.pacientiPeGarda[1]) + " nu arată ca în carte"; }).join("") + ". Regulile și punctajul sunt aceleași, dar nu intră în clasament. Fiind puțini pacienți, o greșeală cântărește mai mult în scor.",
     "Ai o singură echipă chirurgicală. Întreagă, face orice operație. Echipa parțială începe singură doar operații mici.",
     "Dacă echipa e deja în sală, o poți împărți pentru încă o operație. O operație mare făcută cu jumătate din echipă durează mai mult și are riscuri mai mari.",
     "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize și ECG, îi scoate de la coadă.",
-    "La un pacient stabil, CT-ul se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
+    "CT-ul se poate face cu contrast sau fără. Cel fără contrast nu așteaptă nicio analiză și arată bine aerul, sângele adunat, pietrele, fracturile și intestinul umflat. Nu arată dacă un vas este astupat, dacă un organ este rupt sau dacă sângerează chiar acum.",  // aprobat de autor
+    "Un CT fără contrast, la un caz care cerea contrast, scade punctajul cazului cu " + la100(r.scor.ctFaraContrast) + ". Dacă după el faci și CT-ul cu contrast, scade doar cu " + la100(r.scor.ctFaraContrast * r.scor.ctContrastDupa) + ".",
+    "La un pacient stabil, CT-ul cu contrast se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
     "Un CT neclar, repetat curând, arată același lucru. După " + r.aparate.ct.repetaNeclar / 60 + " ore, un CT nou poate lămuri cazul.",
     "La un pacient foarte instabil, CT-ul poate să nu se poată face. Ocupă totuși aparatul " + r.aparate.ct.durata + " minute și nu primești niciun rezultat.",
     "Analizele se pot recolta oricând. Prelungesc cu " + r.durataRecoltare + " minut ce se face cu pacientul și nu blochează nimic.",
     "ECG-ul se face la pat, oricând în afară de sală, și vine în " + r.ecg.durata + " minute. Nu ține loc de imagistică.",
-    "Pleurostoma se face în UPU, fără sală și fără echipă.",
+    "Pleurostoma și sondele se montează în UPU, fără sală și fără echipă. O sondă care nu era necesară nu scade puncte, dar ocupă pacientul " + r.sonde.nazogastrica.durata + " minute la stomac și " + r.sonde.urinara.durata + " la vezică.",
+    "Un pacient monitorizat rămâne în UPU, netratat. Jocul te cheamă înapoi la el după " + r.monitorizare / 60 + " ore sau mai devreme, la un rezultat nou ori dacă starea i se schimbă.",
     "Un ordin în curs se poate opri, dar timpul trecut rămâne pierdut. Sângele cerut la echilibrare se întoarce în stoc doar în primele " + r.anulare.gratuit + " minute. La pleurostomă poți renunța în primele " + r.anulare.pleurostoma + " minute, cât drenul nu e montat; la o operație începută, deloc.",
     "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",

@@ -54,6 +54,12 @@
     „amelioreaza: true” înseamnă că drenul readuce pacientul cu un stadiu. Amândouă pot avea trei valori, pe stadii. Fiecare
     stadiu are atunci și „dupaDren” (semne și examen), iar ecografia și CT-ul au variante
     cu dupaDren: true;
+  - sonde: ce iese pe sonda nazogastrică și pe cea urinară („nazogastrica”, „urinara”), când diferă de textele din reguli.js. „rezultat” este
+    un text sau trei, după stadiul în care se montează. Opțional: „indicata: true”, dacă pacientul are nevoie de ea; atunci „deCe” spune
+    motivul, în indiciu și în debriefing, iar „factor” (una sau trei valori) înmulțește șansa de agravare după montare;
+  - sex: "F" sau "M", doar dacă boala apare așa numai la un sex. Altfel, textele se potrivesc la amândouă;
+  - lamuritDe: panoul de analize care pune singur diagnosticul, fără imagini. Externarea după el nu mai e socotită neclară;
+  - consultAgravat: la tratament "externare", specialitățile care pot prelua pacientul după ce s-a agravat;
   - evidentClinic: true dacă examenul clinic ajunge pentru indicația de operație;
   - scor: valori proprii acestui caz, în locul celor din reguli.js. O valoare sau trei, pe stadii.
     „internatPeSectie”: punctele pentru internarea pe secție, dacă diferă de cele de la ATI;
@@ -61,6 +67,10 @@
     condiții ca indiciul: la ATI, dacă indiciu.loc este „ati”, și cu lactatul cel mult cât pragul din indiciu.ctNeclar, dacă există;
   - sectieDacaLipsesteATI: true dacă internarea pe secție primește punctele de la ATI când la ATI nu era niciun loc;
     „internatFaraCT”: punctele pentru supravegherea pacientului stabil când CT-ul nu s-a făcut deloc;
+  - investigatie.ct și investigatie.ctNativ: variantele CT-ului cu contrast și ale celui fără. Folosesc același zar, deci variantele
+    care se potrivesc între ele stau în aceeași ordine. La cel fără contrast nu se scrie ce se vede doar cu el (captare, extravazare);
+  - contrastNecesar: dacă boala cere contrast, motivul, pentru debriefing. Un CT fără contrast care nu a lămurit cazul scade atunci
+    puncte (scor.ctFaraContrast din reguli.js). De pus și la disecția de aortă, când va exista cazul;
   - ctHotaraste: true dacă tratamentul depinde de CT, chiar după o ecografie sau o radiografie clară.
     Așteptarea creatininei pentru CT nu este atunci socotită timp pierdut;
   - forme: două sau mai multe forme ale aceleiași boli. La sosire se trage una la sorți, după „sansa”, și
@@ -69,7 +79,7 @@
     · analize: le înlocuiește pe cele cu același nume; ecografie și ct: variante în plus față de ale cazului;
     · riscDecesStadiu: trei valori (stabil, agravat, critic), cu cât crește riscul de deces la operație,
       în locul celor din reguli.js. Se poate pune și direct la un caz;
-    · tratament, internare, stabilizare, scor: le înlocuiesc pe ale cazului;
+    · tratament, internare, stabilizare, scor, sonde: le înlocuiesc pe ale cazului;
     · operatie: doar ce diferă de operația cazului (nume, durata, riscuri);
     · motivOperatie: motivul operației din indiciu, după ce CT-ul a arătat forma;
     · motiv, varsta, indiciu (doar ce diferă), stadii (examen și semne, pe stadii, sau null): doar unde forma se poate vedea și fără CT, ca la pancreatită.
@@ -83,10 +93,11 @@
   - ecografie și ct: investigații separate, fiecare cu variantele ei de rezultat.
     Duratele aparatelor sunt în reguli.js. Textele aceluiași caz nu trebuie să se
     contrazică între ele (de exemplu, dimensiunile);
-  - analize: doar cele care diferă de valorile generale din reguli.js (panouri).
+  - analize: doar cele care diferă de valorile generale din reguli.js (panouri). „lipsa: 0.15” = la 15% dintre pacienți,
+    semnul lipsește și rămân valorile generale, toată garda.
     Trei intervale [minim, maxim]: stabil, agravat, critic;
   - indiciu: doar pentru nivelul Ușor, pe înțelesul unui nespecialist.
-      intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”); listă goală dacă ajunge examenul clinic
+      intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”, „ctn” = CT fără contrast); listă goală dacă ajunge examenul clinic
       rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; loc: „ati” dacă supravegherea se face de la început la ATI
       context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
       arata (opțional): la bolile altor specialități, ce analize din panoul „ajung” arată boala. Înlocuiește „Rezultatele se potrivesc cu …”
@@ -154,6 +165,8 @@ const CAZURI = [
     investigatie: {
       analize: [
         { nume: "Leucocite", valori: [[8800, 15500], [13000, 19500], [16000, 25000]] },
+        { nume: "Leucocite în urină", valori: [[0, 5], [0, 5], [0, 5]] },      // urina normală la apendicită, în orice stadiu: decizia autorului
+        { nume: "Hematii în urină", valori: [[0, 3], [0, 3], [0, 3]] },
         { nume: "CRP", valori: [[8, 70], [70, 180], [160, 320]] },
         { nume: "Bilirubină totală", valori: [[0.4, 1.3], [0.5, 1.8], [0.8, 2.6]] }
       ],
@@ -169,6 +182,12 @@ const CAZURI = [
         { stadii: [0], sansa: 0.9, concludent: true, text: "Apendice de 11 mm, cu perete care captează contrastul și grăsime infiltrată în jur. Fără colecție." },
         { stadii: [0], sansa: 0.1, concludent: false, text: "Apendicele nu se poate separa de ansele din jur. Grăsime ușor infiltrată în fosa iliacă dreaptă." },
         { stadii: [1], sansa: 1, concludent: true, text: "Apendice perforat, cu apendicolit. Bule de gaz și lichid în fosa iliacă dreaptă și în pelvis, fără colecție delimitată." },  // aprobat de autor
+        { stadii: [2], sansa: 1, concludent: true, text: "Lichid liber în tot abdomenul, apendicolit și bule de gaz în fosa iliacă dreaptă." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.85, concludent: true, text: "Apendice de 11 mm, cu grăsime infiltrată în jur. Fără colecție." },
+        { stadii: [0], sansa: 0.15, concludent: false, text: "Apendicele nu se poate separa de ansele din jur. Grăsime ușor infiltrată în fosa iliacă dreaptă." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Apendice îngroșat, cu apendicolit. Bule de gaz în afara lui și lichid în fosa iliacă dreaptă și în pelvis, fără colecție delimitată." },
         { stadii: [2], sansa: 1, concludent: true, text: "Lichid liber în tot abdomenul, apendicolit și bule de gaz în fosa iliacă dreaptă." }
       ]
     },
@@ -254,6 +273,13 @@ const CAZURI = [
         { stadii: [0], sansa: 0.05, concludent: false, text: "Perete duodenal îngroșat și puțin lichid în epigastru. Nu se vede gaz liber." },
         { stadii: [1, 2], sansa: 0.75, concludent: true, text: "Pneumoperitoneu important și lichid liber în tot abdomenul." },
         { stadii: [1, 2], sansa: 0.25, concludent: true, text: "Lichid liber în tot abdomenul, bule fine de gaz sub diafragm." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.73, concludent: true, text: "Pneumoperitoneu și lichid perihepatic." },
+        { stadii: [0], sansa: 0.22, concludent: true, text: "Câteva bule de gaz lângă duoden, perete duodenal îngroșat, puțin lichid subhepatic." },
+        { stadii: [0], sansa: 0.05, concludent: false, text: "Perete duodenal îngroșat și puțin lichid în epigastru. Nu se vede gaz liber." },
+        { stadii: [1, 2], sansa: 0.75, concludent: true, text: "Pneumoperitoneu important și lichid liber în tot abdomenul." },
+        { stadii: [1, 2], sansa: 0.25, concludent: true, text: "Lichid liber în tot abdomenul, bule fine de gaz sub diafragm." }
       ]
     },
     radiografii: {
@@ -272,6 +298,9 @@ const CAZURI = [
     },
     radiografiiLegate: true,             // gazul văzut pe abdomen se vede și pe torace
     diagnostic: "Ulcer duodenal perforat",
+    sonde: {                             // aprobat de autor
+      nazogastrica: { rezultat: "Se evacuează 150 ml de lichid gastric, fără sânge." }
+    },
     prezumtiv: { corect: "ulcer-perforat", acceptabil: ["abdomen-acut", "peritonita"] },
     stabilizare: { sange: 0, factor: 0.7 },  // factor: aprobat de autor; lichidele nu închid perforația
     internare: { pat: 0.9, ati: 0.75 },
@@ -335,6 +364,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[10.5, 14], [9, 12.5], [7.5, 11]] },
         { nume: "Lactat", valori: [[1.6, 3.2], [3, 5.5], [5.5, 11]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
@@ -353,6 +383,11 @@ const CAZURI = [
         { stadii: [0], sansa: 0.09, concludent: false, text: "Lichid perisplenic. Splină greu de evaluat din cauza artefactelor de mișcare." },
         { stadii: [1], sansa: 0.4, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.09, concludent: false, text: "Lichid perisplenic. Splină greu de evaluat din cauza artefactelor de mișcare." },
+        { stadii: [1], sansa: 0.4, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -361,6 +396,7 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.4, concludent: false, text: "Fără fracturi costale vizibile, fără pneumotorax. Diafragm stâng ușor ridicat." }
       ]
     },
+    contrastNecesar: "Fără contrast se vede sângele din abdomen, dar nu se vede cât de gravă este ruptura și nici dacă splina sângerează chiar acum. Tocmai acestea hotărăsc, la pacientul stabil, între operație și supraveghere.",   // aprobat de autor
     prezumtiv: { corect: "splina", acceptabil: ["traumatism-abdominal"], suficient: ["hemoperitoneu"] },  // decizia autorului
     stabilizare: { sange: [0, 2, 2], factor: 0.7 },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 1, ati: 0.22 },    // înlocuită de forme; la ATI rămân stabili până dimineața cam 6–7 din 10, ca medie a formelor
@@ -389,6 +425,11 @@ const CAZURI = [
           { stadii: [0], sansa: 0.91, concludent: true, text: "Hematom subcapsular splenic mare, fără extravazare evidentă. Lichid perisplenic și în pelvis. Fără alte leziuni abdominale." },  // ultima propoziție: aprobată de autor
           { stadii: [1], sansa: 0.6, concludent: true, text: "Hematom splenic rupt, lichid liber în cantitate mare. Fără extravazare arterială evidentă." }  // textul: review 2, aprobat de autor
         ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.55, concludent: false, text: "Lichid cu densitate de sânge în jurul splinei și în pelvis, cu un cheag mai dens lângă splină. Conturul splinei este șters. Fără gaz liber." },
+          { stadii: [0], sansa: 0.36, concludent: false, text: "Lichid cu densitate de sânge în jurul splinei și în pelvis. În splină nu se disting zone modificate. Fără gaz liber." },
+          { stadii: [1], sansa: 0.6, concludent: true, text: "Lichid cu densitate de sânge, în cantitate mare, în tot abdomenul, cu cheaguri în jurul splinei. Conturul splinei nu se distinge." }
+        ],
         lectie: "Lipsa extravazării la CT nu ajunge pentru tratamentul conservator. Supravegherea la ATI este potrivită doar dacă pacientul este stabil, nu are iritație peritoneală și nici alte leziuni abdominale care cer operație. Dacă una dintre condiții nu este îndeplinită, se operează. Și pacientul stabil poate fi operat; pe secție nu este în siguranță." // condițiile sunt ale autorului
       },
       {
@@ -400,6 +441,11 @@ const CAZURI = [
         ct: [
           { stadii: [0], sansa: 0.91, concludent: true, text: "Lacerație splenică profundă, cu extravazare de contrast. Lichid liber în cantitate medie." },
           { stadii: [1], sansa: 0.6, concludent: true, text: "Splină fragmentată, extravazare activă, lichid liber în cantitate mare." }
+        ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.55, concludent: false, text: "Lichid cu densitate de sânge în jurul splinei și în pelvis, cu un cheag mai dens lângă splină. Conturul splinei este șters. Fără gaz liber." },
+          { stadii: [0], sansa: 0.36, concludent: false, text: "Lichid cu densitate de sânge în jurul splinei și în pelvis. În splină nu se disting zone modificate. Fără gaz liber." },
+          { stadii: [1], sansa: 0.6, concludent: true, text: "Lichid cu densitate de sânge, în cantitate mare, în tot abdomenul, cu cheaguri în jurul splinei. Conturul splinei nu se distinge." }
         ],
         // supravegherea nu mai este tratamentul potrivit; dacă CT-ul nu a arătat extravazarea, rămâne totuși o decizie bună (aprobat de autor)
         scor: { internatNeoperat: [0.5, 0.1, 0.05], internatDupaCTNeclar: [1, 0.1, 0.05] },
@@ -415,6 +461,11 @@ const CAZURI = [
         ct: [
           { stadii: [0], sansa: 0.91, concludent: true, text: "Hematom subcapsular splenic, fără extravazare evidentă. Ansă subțire cu perete îngroșat, lichid între anse și bule fine de gaz lângă ea." },
           { stadii: [1], sansa: 0.6, concludent: true, text: "Hematom splenic, fără extravazare evidentă. Ansă subțire cu perete întrerupt, gaz liber și lichid liber în cantitate mare." }
+        ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.6, concludent: true, text: "Lichid cu densitate de sânge în jurul splinei. Ansă subțire cu perete îngroșat, lichid între anse și bule fine de gaz în afara ei." },
+          { stadii: [0], sansa: 0.31, concludent: false, text: "Lichid cu densitate de sânge în jurul splinei și puțin lichid între anse. Câteva bule de gaz lângă o ansă subțire, greu de spus dacă sunt în afara ei." },
+          { stadii: [1], sansa: 0.6, concludent: true, text: "Gaz liber și lichid cu densitate de sânge, în cantitate mare, cu cheaguri în jurul splinei. Ansă subțire cu perete îngroșat." }
         ],
         scor: { internatNeoperat: [0.5, 0.1, 0.05], internatDupaCTNeclar: [1, 0.1, 0.05] },  // ca la extravazare
         operatie: { nume: "Splenectomie și sutură intestinală", durata: 110, riscComplicatii: 0.25 },
@@ -483,6 +534,12 @@ const CAZURI = [
         { stadii: [0], sansa: 0.7, concludent: true, text: "Colecist destins, cu perete îngroșat și grăsime infiltrată în jur. Cale biliară principală de calibru normal." },
         { stadii: [0], sansa: 0.3, concludent: false, text: "Colecist destins, fără alte modificări clare. Nu se văd calculi." },
         { stadii: [1], sansa: 1, concludent: true, text: "Colecist cu perete întrerupt pe alocuri, fără captare, și lichid în jur." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.6, concludent: true, text: "Colecist destins, cu perete îngroșat și grăsime infiltrată în jur. Cale biliară principală de calibru normal." },
+        { stadii: [0], sansa: 0.4, concludent: false, text: "Colecist destins, fără alte modificări clare. Nu se văd calculi." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Colecist destins, cu conținut dens și perete îngroșat, neregulat. Lichid și grăsime infiltrată în jur." },
         { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
       ]
     },
@@ -563,6 +620,12 @@ const CAZURI = [
         { stadii: [0], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu anse destinse deasupra și colabate dedesubt." },
         { stadii: [1], sansa: 1, concludent: true, text: "Ansă fără captare de contrast în sacul herniar, lichid în sac. Anse mult destinse." },
         { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu anse destinse deasupra și colabate dedesubt. Fără gaz liber." },
+        { stadii: [1], sansa: 0.55, concludent: true, text: "Ansă cu perete îngroșat și spontan dens în sacul herniar, lichid în sac, grăsimea din jur infiltrată. Anse mult destinse deasupra." },
+        { stadii: [1], sansa: 0.45, concludent: true, text: "Ansă cu perete îngroșat în sacul herniar, lichid în sac, grăsimea din jur infiltrată. Anse mult destinse deasupra." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
       ]
     },
     radiografii: {
@@ -573,6 +636,13 @@ const CAZURI = [
       ]
     },
     diagnostic: "Hernie inghinală strangulată",
+    sonde: {                             // aprobat de autor: intestinul prins în hernie dă aceeași stază ca o ocluzie
+      nazogastrica: { rezultat: [
+        "Se evacuează 400 ml de lichid verzui.",
+        "Se evacuează 900 ml de lichid cu aspect fecaloid.",
+        "Se evacuează 1.300 ml de lichid cu aspect fecaloid."
+      ] }
+    },
     prezumtiv: { corect: "hernie", acceptabil: ["abdomen-acut", "ocluzie"] },
     evidentClinic: true,                 // se poate opera fără imagistică, fără risc în plus
     stabilizare: { sange: 0, factor: 0.7 },  // factor: review 2, aprobat de autor
@@ -649,6 +719,13 @@ const CAZURI = [
         { stadii: [0], sansa: 0.2, concludent: false, text: "Grăsime perianală infiltrată. Colecția nu se delimitează clar." },
         { stadii: [1], sansa: 1, concludent: true, text: "Colecție de 7 cm, extinsă în fosa ischiorectală." },
         { stadii: [2], sansa: 1, concludent: true, text: "Gaz în țesuturile moi, extins la perineu și fesă." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.5, concludent: true, text: "Zonă de densitate lichidiană de 4 cm, superficială, perianal, cu grăsime infiltrată în jur." },
+        { stadii: [0], sansa: 0.5, concludent: false, text: "Țesuturi perianale îngroșate, cu grăsime infiltrată. Nu se poate deosebi edemul de o colecție." },
+        { stadii: [1], sansa: 0.8, concludent: true, text: "Zonă de densitate lichidiană de 7 cm, perianal, cu prelungire în fosa ischiorectală. Grăsime infiltrată până spre fesă." },
+        { stadii: [1], sansa: 0.2, concludent: false, text: "Țesuturi îngroșate și grăsime infiltrată perianal, în fosa ischiorectală și spre fesă. Nu se delimitează clar o colecție." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Gaz în țesuturile moi, extins la perineu și fesă, cu fascii îngroșate și grăsime infiltrată în jur." }
       ]
     },
     diagnostic: "Abces perianal",
@@ -731,6 +808,9 @@ const CAZURI = [
       ],
       ct: [
         { stadii: [1], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [1], sansa: 1, concludent: true, text: "Pancreas mărit, cu contur șters. Colecții lichidiene peripancreatice. Fără gaz liber." }
       ]
     },
     radiografii: {
@@ -743,6 +823,13 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.25, concludent: false, text: "Ansă destinsă izolată în etajul superior. Fără gaz liber." },  // review, aprobat de autor
         { stadii: [0, 1, 2], sansa: 0.75, concludent: false, text: "Câteva anse ușor destinse. Fără gaz liber." }
       ]
+    },
+    sonde: {                             // staza mai mare: decizia autorului; cantitățile, aprobate de autor
+      nazogastrica: { rezultat: [
+        "Se evacuează 600 ml de lichid gastric verzui. Pacientul se simte mai puțin balonat.",
+        "Se evacuează 900 ml de lichid gastric verzui.",
+        "Se evacuează 1.200 ml de lichid gastric verzui."
+      ] }
     },
     prezumtiv: { corect: "pancreatita", acceptabil: ["abdomen-acut"] },
     stabilizare: { sange: 0 },
@@ -785,6 +872,12 @@ const CAZURI = [
           { stadii: [0], sansa: 0.25, concludent: false, text: "Puțin lichid în epigastru, în jurul duodenului. Nu se vede gaz liber." },
           { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice. Fără gaz liber." }
         ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.55, concludent: true, text: "Pancreas mărit difuz, cu contur șters, infiltrarea grăsimii din jur și lichid peripancreatic. Fără gaz liber." },
+          { stadii: [0], sansa: 0.2, concludent: true, text: "Cap pancreatic mărit, cu grăsime infiltrată în jurul lui și al duodenului. Calculi veziculari. Fără gaz liber." },
+          { stadii: [0], sansa: 0.25, concludent: false, text: "Puțin lichid în epigastru, în jurul duodenului. Nu se vede gaz liber." },
+          { stadii: [2], sansa: 1, concludent: true, text: "Pancreas mărit, cu contur șters. Colecții lichidiene peripancreatice. Fără gaz liber." }
+        ],
         lectie: "Seamănă cu ulcerul perforat, dar nu se operează. Lipaza mult crescută susține pancreatita, însă poate crește și în ulcerul perforat, iar lipsa gazului liber nu îl exclude. Durerea bruscă, cu un abdomen foarte tare, cere CT înainte să te oprești la acest diagnostic. Cele mai multe pancreatite sunt edematoase, fără suferința altor organe, și se tratează pe secție, cu lichide, calmante și supraveghere. Valoarea lipazei nu arată cât de gravă este boala."  // fraza despre lipază și cea despre CT: aprobat de autor
       },
       {
@@ -816,6 +909,11 @@ const CAZURI = [
           { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
           { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },  // aprobat de autor
           { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mari, abdomen mult destins. Diafragm ridicat, venă cavă inferioară turtită. Fără gaz liber." }  // aprobat de autor
+        ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit, cu contur șters și lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },
+          { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },
+          { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mari, abdomen mult destins. Diafragm ridicat, venă cavă inferioară turtită. Fără gaz liber." }
         ],
         scor: {
           internatNeoperat: [1, 0.7, 0.3],
@@ -859,6 +957,11 @@ const CAZURI = [
           { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
           { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },  // aprobat de autor
           { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mici. Cord mărit, lichid pleural bilateral. Fără gaz liber." }  // aprobat de autor
+        ],
+        ctNativ: [   // aprobat de autor
+          { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit, cu contur șters și lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },
+          { stadii: [0], sansa: 0.15, concludent: false, text: "Lichid în etajul abdominal superior, în jurul duodenului. Nu se vede gaz liber." },
+          { stadii: [2], sansa: 1, concludent: true, text: "Colecții lichidiene peripancreatice mici. Cord mărit, lichid pleural bilateral. Fără gaz liber." }
         ],
         scor: {
           internatNeoperat: [1, 0.7, 0.3],
@@ -937,6 +1040,12 @@ const CAZURI = [
       ],
       ct: [
         { stadii: [1, 2], sansa: 1, concludent: true, text: "Anse subțiri cu perete care nu captează contrastul, zonă de tranziție și lichid între anse." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.6, concludent: false, text: "Anse subțiri destinse, de 4 cm, cu niveluri hidroaerice. Zonă de tranziție vizibilă, anse distale colabate. Fără gaz liber. Irigația peretelui intestinal nu se poate aprecia." },
+        { stadii: [0], sansa: 0.4, concludent: false, text: "Anse subțiri destinse, cu niveluri hidroaerice. Locul trecerii spre ansele colabate nu se poate preciza. Fără gaz liber. Irigația peretelui intestinal nu se poate aprecia." },
+        { stadii: [1, 2], sansa: 0.55, concludent: true, text: "Anse subțiri mult destinse, cu zonă de tranziție. Pe un segment, perete îngroșat și spontan dens. Mezenter infiltrat, lichid între anse, fără gaz liber." },
+        { stadii: [1, 2], sansa: 0.45, concludent: true, text: "Anse subțiri mult destinse, cu perete îngroșat și zonă de tranziție. Mezenter infiltrat, lichid între anse, fără gaz liber." }
       ]
     },
     radiografii: {
@@ -946,6 +1055,18 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: true, text: "Anse subțiri mult destinse, cu niveluri hidroaerice multiple. Fără gaz liber." }
       ]
     },
+    sonde: {                             // aspectul fecaloid: decizia autorului; cantitățile, și „deCe”, aprobate de autor
+      nazogastrica: {
+        indicata: true,
+        deCe: "Intestinul blocat se umple, iar lichidul se întoarce în stomac. Sonda îl scoate, oprește vărsăturile și ferește plămânii.",
+        rezultat: [
+          "Se evacuează 800 ml de lichid cu aspect fecaloid.",
+          "Se evacuează 1.200 ml de lichid cu aspect fecaloid.",
+          "Se evacuează 1.500 ml de lichid cu aspect fecaloid."
+        ]
+      }
+    },
+    contrastNecesar: "CT-ul fără contrast arată blocajul la fel de bine: ansele destinse, nivelurile și, de multe ori, zona de tranziție. Nu arată însă dacă sângele mai ajunge la intestin, iar de asta depinde alegerea între sondă și operație.",   // aprobat de autor
     prezumtiv: { corect: "ocluzie", acceptabil: ["abdomen-acut"] },
     stabilizare: { sange: 0 },
     internare: { pat: 0.65, ati: 0.6 },
@@ -999,6 +1120,115 @@ const CAZURI = [
         lectie: "Ansa închisă nu se golește prin sondă și se poate necroza în câteva ore, deci se operează de urgență. Radiografia și ecografia arată ocluzia, dar nu și ansa închisă. O poate opera echipa parțială."
       }
     ]
+  },
+
+  // Cerut de autor: stenoza se internează, iar pe sondă ies 2–3 litri. Restul cazului, aprobat de autor.
+  {
+    id: "stenoza",
+    indiciu: {
+      intai: ["analize", "ct"], doar: true,
+      neclar: "CT-ul nu a lămurit de tot cazul, dar vărsăturile cu mâncare veche arată că stomacul nu se mai golește.",
+      context: "Pacientul varsă mâncare înghițită cu multe ore înainte, iar stomacul este plin și pe nemâncate. Conținutul stomacului nu mai trece în intestin.",
+      tratament: {
+        supraveghere: "Ieșirea din stomac s-a îngustat, iar vărsăturile au scos din organism multă apă și multe săruri. Întâi se înlocuiesc ele, pe secție. Operația sau endoscopia se hotărăște în zilele următoare, nu în gardă.",
+        agravat: "Pacientul a pierdut atât de multă apă și atâtea săruri încât inima și rinichii au de suferit. Are nevoie de terapie intensivă, nu de operație în noaptea aceasta."
+      }
+    },
+    varsta: [48, 80],
+    gravitate: 2,
+    tratament: "conservator",
+    motiv: [
+      "Vărsături abundente de 5 zile, seara, cu resturi din mâncarea de ieri. A slăbit 8 kg în două luni.",
+      "Se umflă după câteva înghițituri, apoi varsă mult. Durerea trece după ce varsă. A avut ulcer acum 10 ani."
+    ],
+    stadii: [
+      {
+        semne: { TA: "110/70", AV: 102, temp: 36.7, SpO2: 97 },
+        examen: "Epigastru destins, cu clapotaj pe nemâncate. Restul abdomenului este suplu, fără apărare. Mucoase uscate, pliu cutanat persistent.",
+        sansaAgravare: 0.013             // 10% în 4 ore
+      },
+      {
+        semne: { TA: "95/60", AV: 118, temp: 36.6, SpO2: 96 },
+        examen: "Stomac foarte destins, vizibil sub peretele abdominal. Slăbiciune musculară, somnolență, oligurie.",
+        sansaAgravare: 0.035             // 25% în 4 ore
+      },
+      {
+        semne: { TA: "75/45", AV: 136, temp: 36.1, SpO2: 92 },
+        examen: "Răspunsuri incoerente, extremități reci, puls slab. Abdomen suplu, cu epigastrul foarte destins.",
+        sansaAgravare: 0.062             // 40% în 4 ore
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[6000, 11500], [8000, 14000], [11000, 18000]] },
+        { nume: "pH", valori: [[7.48, 7.55], [7.51, 7.59], [7.47, 7.56]] },
+        { nume: "Bicarbonat", valori: [[32, 39], [36, 44], [35, 43]] },
+        { nume: "Lactat", valori: [[1, 2.1], [1.8, 3.4], [3.5, 6.5]] },
+        { nume: "Cetone", valori: [[0.4, 1.5], [0.5, 1.8], [0.6, 2]] },
+        { nume: "Uree", valori: [[55, 95], [80, 140], [110, 200]] },
+        { nume: "Creatinină", valori: [[1.2, 2.1], [1.7, 2.9], [2.4, 4]] },
+        { nume: "Sodiu", valori: [[133, 139], [131, 138], [129, 137]] },
+        { nume: "Potasiu", valori: [[2.9, 3.5], [2.5, 3.1], [2.2, 2.9]] },
+        { nume: "Clor", valori: [[82, 90], [77, 85], [74, 84]] },
+        { nume: "CRP", valori: [[2, 25], [5, 50], [20, 110]] },
+        { nume: "Cetone în urină", valori: [[1, 2.4], [1, 2.6], [1, 3]] },
+        { nume: "Densitate urinară", valori: [[1024, 1032], [1026, 1034], [1028, 1036]] }
+      ],
+      ecografie: [
+        { stadii: [0, 1, 2], sansa: 0.65, concludent: true, text: "Stomac mult destins, plin cu lichid și resturi alimentare. Anse intestinale nedestinse. Fără lichid liber." },
+        { stadii: [0, 1, 2], sansa: 0.35, concludent: false, text: "Examinare limitată de gaze. Stomac destins. Fără lichid liber vizibil." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 0.9, concludent: true, text: "Stomac mult destins, cu resturi alimentare, până la pilor, care are peretele îngroșat. Duoden și anse colabate. Fără gaz liber." },
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Stomac destins, cu lichid. Nu se vede clar un obstacol. Fără gaz liber." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Stomac care coboară până în pelvis, plin cu resturi alimentare. Pilor cu perete îngroșat, anse colabate. Fără gaz liber." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.85, concludent: true, text: "Stomac mult destins, cu resturi alimentare, până la pilor, care pare îngroșat. Duoden și anse colabate. Fără gaz liber." },
+        { stadii: [0], sansa: 0.15, concludent: false, text: "Stomac destins, cu lichid. Nu se vede clar un obstacol. Fără gaz liber." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Stomac care coboară până în pelvis, plin cu resturi alimentare, până la pilor, care pare îngroșat. Anse colabate. Fără gaz liber." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ]
+    },
+    radiografii: {
+      abdomen: [
+        { stadii: [0, 1, 2], sansa: 1, concludent: false, text: "Un singur nivel hidroaeric mare, în stomac. Foarte puțin gaz în intestin. Fără gaz liber." }
+      ]
+    },
+    sonde: {
+      nazogastrica: {                    // 2–3 litri: decizia autorului
+        indicata: true, factor: 0.6,
+        deCe: "Stomacul plin se poate goli doar prin sondă. Fără ea, pacientul varsă în continuare și vărsătura îi poate ajunge în plămâni.",
+        rezultat: [
+          "Se evacuează 2.200 ml de lichid gastric, cu resturi alimentare vechi, fără bilă.",
+          "Se evacuează 2.600 ml de lichid gastric, cu resturi alimentare vechi, fără bilă.",
+          "Se evacuează 3.000 ml de lichid gastric, cu resturi alimentare vechi, fără bilă."
+        ]
+      },
+      urinara: { rezultat: ["Urină concentrată, cam 25 ml pe oră.", "Urină foarte concentrată, cam 15 ml pe oră.", "Aproape fără urină: 10 ml în prima oră."] }
+    },
+    diagnostic: "Stenoză digestivă înaltă, la nivelul pilorului",
+    prezumtiv: { corect: "stenoza", acceptabil: ["abdomen-acut", "ocluzie"] },
+    stabilizare: { sange: 0 },
+    internare: { pat: 0.25, ati: 0.15 }, // aprobat de autor: cu sondă, pe secție, 8% se agravează până dimineața la sosirea de la 14:00
+    sectieDacaLipsesteATI: true,
+    scor: {                              // internarea este tratamentul corect; după agravare, la ATI
+      internatNeoperat: [1, 0.7, 0.3],
+      internatPeSectie: [1, 0.5, 0.1],
+      operat: [0.4, 0.3, 0.1],
+      operatCuComplicatii: [0.2, 0.15, 0.05]
+    },
+    operatie: {
+      nume: "Gastro-enteroanastomoză, la un pacient nepregătit",
+      tip: "mare",
+      durata: 110,
+      sange: 1,
+      riscComplicatii: 0.35,
+      riscDeces: 0.08,
+      postoperator: "ati"
+    },
+    lectie: "Vărsăturile cu mâncare veche, fără bilă, și clapotajul pe nemâncate arată că stomacul nu se golește. Sonda scoate 2–3 litri, iar analizele arată alcaloză, cu clor și potasiu mici. Întâi se golește stomacul și se corectează apa și sărurile, cu ser fiziologic și potasiu. Endoscopia arată apoi dacă este vorba de un ulcer vechi sau de o tumoră, iar operația se face programat."
   },
 
   {
@@ -1074,6 +1304,14 @@ const CAZURI = [
         { stadii: [1], sansa: 0.10, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung, gaz în vena portă." },
         { stadii: [1], sansa: 0.65, concludent: true, text: "Ocluzie de arteră mezenterică superioară. Anse fără captare de contrast pe un segment lung. Fără gaz în perete." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Anse ușor destinse, cu perete subțire. Conținut spontan dens în artera mezenterică superioară, la câțiva centimetri de origine. Fără gaz liber." },
+        { stadii: [0], sansa: 0.9, concludent: false, text: "Anse ușor destinse, puțin lichid între ele. Fără zonă de tranziție, fără gaz în perete și fără gaz liber." },
+        { stadii: [1], sansa: 0.25, concludent: true, text: "Anse mult destinse, cu perete foarte subțire și gaz în peretele intestinal, pe un segment lung. Lichid între anse, fără gaz liber." },
+        { stadii: [1], sansa: 0.1, concludent: true, text: "Anse mult destinse, cu perete foarte subțire. Gaz în vena portă și în ramurile ei. Lichid între anse, fără gaz liber." },
+        { stadii: [1], sansa: 0.65, concludent: false, text: "Anse mult destinse, cu perete subțire și lichid între ele. Fără zonă de tranziție, fără gaz în perete și fără gaz liber." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -1085,6 +1323,7 @@ const CAZURI = [
     },
     radiografiiLegate: true,             // gazul văzut pe radiografie se vede și la CT
     diagnostic: "Ischemie mezenterică acută",
+    contrastNecesar: "Fără contrast nu se vede dacă sângele trece prin artera intestinului, iar un CT nativ aproape normal nu exclude ischemia: doar întârzie diagnosticul. La bănuiala de ischemie se face direct CT cu contrast, fără să se aștepte creatinina.",   // aprobat de autor
     prezumtiv: { corect: "ischemie", acceptabil: ["abdomen-acut", "peritonita"] },
     consultUtil: ["vasculara"],          // review, aprobat de autor
     raspunsConsult: { vasculara: "Vin în sală pentru artera mezenterică. Nu întârzia laparotomia." },
@@ -1172,6 +1411,13 @@ const CAZURI = [
         { stadii: [0], sansa: 0.20, concludent: true, text: "Aortă abdominală de 7 cm, cu grăsimea din jur ușor infiltrată. Calcul renal stâng de 4 mm." },
         { stadii: [1], sansa: 1, concludent: true, text: "Anevrism de aortă rupt, hematom retroperitoneal mare, extravazare activă." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.8, concludent: true, text: "Anevrism de aortă abdominală de 7 cm, cu hematom retroperitoneal stâng, spontan dens, în contact cu aorta. Conturul psoasului stâng este șters." },
+        { stadii: [0], sansa: 0.15, concludent: true, text: "Aortă abdominală de 7 cm, cu o semilună spontan densă în perete și cu grăsimea din jur ușor infiltrată. Calcul renal stâng de 4 mm." },
+        { stadii: [0], sansa: 0.05, concludent: true, text: "Aortă abdominală de 7 cm, cu grăsimea din jur ușor infiltrată. Calcul renal stâng de 4 mm." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Anevrism de aortă abdominală de 7 cm, cu hematom retroperitoneal mare, spontan dens, care împinge rinichiul stâng în lateral." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -1246,6 +1492,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[12.5, 16], [12.5, 16], [12, 15.5]] },
         { nume: "Lactat", valori: [[1, 2.4], [2.4, 4.6], [4.6, 9]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
@@ -1260,10 +1507,16 @@ const CAZURI = [
         { stadii: [1, 2], dupaDren: true, sansa: 1, concludent: true, text: "eFAST: glisaj pleural prezent, redus pe dreapta. Fără lichid în abdomen. Fără lichid în pericard." }
       ],
       ct: [
-        { stadii: [0], sansa: 1, concludent: true, text: "Pneumotorax drept moderat, fracturi de coaste 5–7 drepte. Abdomen fără leziuni." },
-        { stadii: [1], sansa: 1, concludent: true, text: "Pneumotorax drept complet, mediastin împins spre stânga. Abdomen fără leziuni." },
+        { stadii: [0], sansa: 1, concludent: true, text: "Pneumotorax drept moderat, fracturi de coaste 5–7 drepte. Aortă și abdomen fără leziuni." },  // aprobat de autor: aorta, aici, mai jos și la fracturile costale
+        { stadii: [1], sansa: 1, concludent: true, text: "Pneumotorax drept complet, mediastin împins spre stânga. Aortă și abdomen fără leziuni." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [0, 1, 2], dupaDren: true, sansa: 1, concludent: true, text: "Dren în poziție bună, plămân drept reexpansionat aproape complet. Fracturi de coaste 5–7 drepte. Abdomen fără leziuni." }  // agravat și critic: review 2, aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: true, text: "Pneumotorax drept moderat, fracturi de coaste 5–7 drepte. Mediastin fără hematom. Fără lichid sau gaz liber în abdomen." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Pneumotorax drept complet, mediastin împins spre stânga, fără hematom. Fără lichid sau gaz liber în abdomen." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0, 1, 2], sansa: 1, concludent: true, dupaDren: true, text: "Dren în poziție bună, plămân drept reexpansionat aproape complet. Fracturi de coaste 5–7 drepte. Mediastin fără hematom. Fără lichid sau gaz liber în abdomen." }
       ]
     },
     radiografii: {
@@ -1367,6 +1620,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[11, 14.5], [9.5, 12.5], [8, 11]] },
         { nume: "Lactat", valori: [[1.3, 2.8], [2.8, 5], [5, 10]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
@@ -1387,6 +1641,14 @@ const CAZURI = [
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [0, 1], dupaDren: true, sansa: 1, concludent: true, text: "Dren în poziție bună, lichid pleural rezidual puțin. Fără semne de leziune diafragmatică. Abdomen fără leziuni." },
         { stadii: [2], dupaDren: true, sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.9, concludent: true, text: "Lichid pleural stâng în cantitate medie, cu densitate de sânge. Diafragm cu contur continuu. Mediastin fără hematom. Fără lichid în abdomen." },
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Lichid pleural stâng. Diafragmul nu poate fi evaluat. Fără lichid vizibil în abdomen." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Lichid pleural stâng în cantitate mare, cu densitate de sânge, plămân colabat la bază. Mediastin fără hematom. Fără lichid în abdomen." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0, 1], sansa: 1, concludent: true, dupaDren: true, text: "Dren în poziție bună, lichid pleural rezidual puțin. Diafragm cu contur continuu. Fără lichid sau gaz liber în abdomen." },
+        { stadii: [2], sansa: 1, concludent: false, dupaDren: true, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {                       // șansele: aprobate de autor
@@ -1486,6 +1748,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[12, 15.5], [11.5, 15], [11, 14.5]] },
         { nume: "Lactat", valori: [[0.9, 2], [1.8, 3.6], [3.6, 7]] },
         { nume: "pH", valori: [[7.36, 7.44], [7.28, 7.38], [7.08, 7.26]] },   // hipoventilație: acidoză respiratorie
@@ -1497,9 +1760,14 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: false, text: "eFAST: glisaj pleural prezent, condensare la baza stângă. Fără lichid în abdomen. Fără lichid în pericard." }
       ],
       ct: [
-        { stadii: [0], sansa: 0.95, concludent: true, text: "Fracturi de coaste 6–8 stângi, fără deplasare, mică zonă de contuzie pulmonară. Fără aer sau lichid pleural." },
+        { stadii: [0], sansa: 0.95, concludent: true, text: "Fracturi de coaste 6–8 stângi, fără deplasare, mică zonă de contuzie pulmonară. Fără aer sau lichid pleural. Aortă fără leziuni." },
         { stadii: [0], sansa: 0.05, concludent: false, text: "Fracturi costale stângi. Lamă pleurală fină, greu de deosebit de contuzie." },
         { stadii: [1, 2], sansa: 1, concludent: true, text: "Fracturi de coaste 6–8 stângi, contuzie pulmonară întinsă, cu condensare la bază. Fără pneumotorax." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.95, concludent: true, text: "Fracturi de coaste 6–8 stângi, fără deplasare, mică zonă de contuzie pulmonară. Fără aer sau lichid pleural. Mediastin fără hematom." },
+        { stadii: [0], sansa: 0.05, concludent: false, text: "Fracturi costale stângi. Lamă pleurală fină, greu de deosebit de contuzie. Mediastin fără hematom." },
+        { stadii: [1, 2], sansa: 1, concludent: true, text: "Fracturi de coaste 6–8 stângi, contuzie pulmonară întinsă, cu condensare la bază. Fără pneumotorax. Mediastin fără hematom." }
       ]
     },
     radiografii: {
@@ -1565,6 +1833,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[11, 14.5], [9.5, 12.5], [8, 11]] },
         { nume: "Lactat", valori: [[1.2, 2.6], [2.6, 4.8], [4.8, 10]] },
         { nume: "AST", valori: [[120, 600], [250, 1200], [300, 1500]] },
@@ -1586,9 +1855,17 @@ const CAZURI = [
         { stadii: [0], sansa: 0.10, concludent: false, text: "Lichid perihepatic fin. Zonă hepatică neomogenă, greu de caracterizat." },
         { stadii: [1], sansa: 1, concludent: true, text: "Lacerație hepatică de 3 cm, cu mai mult lichid, perihepatic și în pelvis. Fără extravazare arterială evidentă." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.6, concludent: false, text: "Zonă mai puțin densă, slab delimitată, în lobul hepatic drept. Puțin lichid cu densitate de sânge în jurul ficatului. Fără gaz liber." },
+        { stadii: [0], sansa: 0.4, concludent: false, text: "Puțin lichid cu densitate de sânge în jurul ficatului. În ficat nu se disting zone modificate. Fără gaz liber." },
+        { stadii: [1], sansa: 0.6, concludent: true, text: "Lichid cu densitate de sânge în jurul ficatului și în pelvis, cu un cheag lângă lobul hepatic drept, unde se vede o zonă mai puțin densă." },
+        { stadii: [1], sansa: 0.4, concludent: false, text: "Lichid cu densitate de sânge în jurul ficatului și în pelvis. Locul de unde provine nu se distinge. Fără gaz liber." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     diagnostic: "Contuzie hepatică",
+    contrastNecesar: "Fără contrast se vede sângele din jurul ficatului și, uneori, zona lovită, dar nu și cât de adâncă este ruptura sau dacă sângerează activ. Înainte de a hotărî supravegherea, ghidul WSES cere CT cu contrast.",   // aprobat de autor
     prezumtiv: { corect: "contuzie-hepatica", acceptabil: ["traumatism-abdominal", "hemoperitoneu"] },
     stabilizare: { sange: [0, 1, 1], factor: [0.4, 0.7, 0.7] },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 0.85, ati: 0.65 }, // ati: aprobat de autor, cam 11% agravări până dimineața
@@ -1653,6 +1930,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[10.5, 14], [8.5, 12], [7, 10.5]] },
         { nume: "Lactat", valori: [[2, 3.8], [3.8, 6.5], [6.5, 13]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
@@ -1673,6 +1951,15 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [0], dupaDren: true, sansa: 1, concludent: true, text: "Dren în poziție bună, plămân stâng reexpansionat. Ruptură splenică cu extravazare, lichid liber în cantitate medie." },
         { stadii: [1, 2], dupaDren: true, sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.55, concludent: false, text: "Hemopneumotorax stâng, fracturi de coaste 7–10. Lichid cu densitate de sânge, în cantitate medie, cu un cheag lângă splină. Fără gaz liber în abdomen." },
+        { stadii: [0], sansa: 0.35, concludent: false, text: "Hemopneumotorax stâng, fracturi de coaste 7–10. Lichid cu densitate de sânge, în cantitate medie. În splină nu se disting zone modificate. Fără gaz liber în abdomen." },
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Hemopneumotorax stâng. Lichid perisplenic, splină greu de evaluat din cauza mișcărilor respiratorii." },
+        { stadii: [1, 2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0], sansa: 0.6, concludent: false, dupaDren: true, text: "Dren în poziție bună, plămân stâng reexpansionat. Lichid abdominal cu densitate de sânge, în cantitate medie, cu un cheag lângă splină. Fără gaz liber în abdomen." },
+        { stadii: [0], sansa: 0.4, concludent: false, dupaDren: true, text: "Dren în poziție bună, plămân stâng reexpansionat. Lichid abdominal cu densitate de sânge, în cantitate medie. În splină nu se disting zone modificate." },
+        { stadii: [1, 2], sansa: 1, concludent: false, dupaDren: true, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -1682,6 +1969,7 @@ const CAZURI = [
       ]
     },
     diagnostic: "Hemopneumotorax stâng și ruptură de splină",
+    contrastNecesar: "Fără contrast se văd aerul și sângele din torace, coastele rupte și sângele din abdomen, dar nu și ruptura splinei sau sângerarea activă. După o lovitură atât de puternică, trebuie verificate și vasele mari.",   // aprobat de autor
     prezumtiv: { corect: "toraco-abdominal", acceptabil: ["traumatism-toraco-abdominal", "hemoperitoneu", "traumatism-abdominal", "splina"] },
     stabilizare: { sange: [0, 2, 2], factor: 0.7 },  // sange: 0 cât e stabil; ambele aprobate de autor
     internare: { pat: 1, ati: 0.9 },
@@ -1766,13 +2054,23 @@ const CAZURI = [
       ],
       ct: [
         { stadii: [0], sansa: 0.6, concludent: true, text: "Hemopneumotorax stâng mic. Bule de gaz sub diafragm și lichid în jurul stomacului." },
-        { stadii: [0], sansa: 0.4, concludent: false, text: "Hemopneumotorax stâng mic. Diafragmul nu poate fi evaluat. Lichid perisplenic fin." },
+        { stadii: [0], sansa: 0.4, concludent: false, text: "Hemopneumotorax stâng mic. Diafragmul nu poate fi evaluat. Lichid perisplenic fin, splină fără leziuni." },
         { stadii: [1], sansa: 1, concludent: true, text: "Hemopneumotorax stâng. Pneumoperitoneu și lichid liber în etajul abdominal superior." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
         { stadii: [0], dupaDren: true, sansa: 0.6, concludent: true, text: "Dren în poziție bună. Bule de gaz sub diafragm și lichid în jurul stomacului." },
-        { stadii: [0], dupaDren: true, sansa: 0.4, concludent: false, text: "Dren în poziție bună. Diafragmul nu poate fi evaluat. Lichid perisplenic fin." },
+        { stadii: [0], dupaDren: true, sansa: 0.4, concludent: false, text: "Dren în poziție bună. Diafragmul nu poate fi evaluat. Lichid perisplenic fin, splină fără leziuni." },
         { stadii: [1], dupaDren: true, sansa: 1, concludent: true, text: "Dren în poziție bună. Pneumoperitoneu și lichid liber în etajul abdominal superior." },
         { stadii: [2], dupaDren: true, sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.6, concludent: true, text: "Hemopneumotorax stâng mic. Bule de gaz sub diafragm și lichid în jurul stomacului." },
+        { stadii: [0], sansa: 0.4, concludent: false, text: "Hemopneumotorax stâng mic. Diafragmul nu poate fi evaluat. Lichid perisplenic fin. În splină nu se disting zone modificate." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Hemopneumotorax stâng. Pneumoperitoneu și lichid liber în etajul abdominal superior." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0], sansa: 0.6, concludent: true, dupaDren: true, text: "Dren în poziție bună. Bule de gaz sub diafragm și lichid în jurul stomacului." },
+        { stadii: [0], sansa: 0.4, concludent: false, dupaDren: true, text: "Dren în poziție bună. Diafragmul nu poate fi evaluat. Lichid perisplenic fin. În splină nu se disting zone modificate." },
+        { stadii: [1], sansa: 1, concludent: true, dupaDren: true, text: "Dren în poziție bună. Pneumoperitoneu și lichid liber în etajul abdominal superior." },
+        { stadii: [2], sansa: 1, concludent: false, dupaDren: true, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -1797,6 +2095,7 @@ const CAZURI = [
     },
     radiografiiLegate: true,             // review, aprobat de autor: cele două radiografii și CT-ul nu se contrazic
     diagnostic: "Plagă toraco-abdominală cu leziune de diafragm și stomac",
+    contrastNecesar: "La o plagă care poate trece din torace în abdomen, CT-ul cu contrast arată splina și vasele. Fără el se văd aerul și sângele, dar nu și organul rănit.",   // aprobat de autor
     prezumtiv: { corect: "plaga-toraco-abdominala", acceptabil: ["traumatism-toraco-abdominal", "peritonita", "hemoperitoneu", "traumatism-abdominal"] },
     stabilizare: { sange: [0, 1, 1] },  // sange: 0 cât e stabil, aprobat de autor
     internare: { pat: 0.9, ati: 0.8 },
@@ -1887,8 +2186,14 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: false, text: "Fără lichid în abdomen. Vena cavă inferioară dilatată." }
       ],
       ct: [
-        { stadii: [0, 1], sansa: 1, concludent: true, text: "Fără gaz liber, fără lichid. Organe abdominale fără leziuni acute." },
+        { stadii: [0], sansa: 1, concludent: true, text: "Fără gaz liber, fără lichid. Organe abdominale fără leziuni acute." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Fără gaz liber, fără lichid. Organe abdominale fără leziuni acute. Venă cavă inferioară dilatată." },  // aprobat de autor: vena cavă
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: false, text: "Fără gaz liber, fără lichid în abdomen. Ficat, pancreas și anse intestinale fără modificări acute vizibile." },
+        { stadii: [1], sansa: 1, concludent: false, text: "Fără gaz liber, fără lichid în abdomen. Ficat, pancreas și anse intestinale fără modificări acute vizibile. Venă cavă inferioară largă." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -1970,7 +2275,12 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: true, text: "Vene hepatice și venă cavă inferioară mult dilatate. Colecist cu perete îngroșat, fără calculi. Lichid pleural bilateral." }
       ],
       ct: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Ficat mărit, cu captare neomogenă, vene hepatice dilatate. Colecist fără calculi. Lichid pleural bilateral." }
+        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Ficat mărit, cu captare neomogenă, vene hepatice dilatate. Colecist cu perete îngroșat, fără calculi vizibili. Lichid pleural bilateral." }  // aprobat de autor: peretele colecistului
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.7, concludent: true, text: "Ficat mărit, venă cavă inferioară largă. Colecist cu perete îngroșat, fără calculi denși. Puțin lichid pleural bilateral." },
+        { stadii: [0], sansa: 0.3, concludent: false, text: "Ficat mărit. Colecist cu perete îngroșat, fără calculi denși. Puțin lichid pleural bilateral." },
+        { stadii: [1, 2], sansa: 1, concludent: true, text: "Ficat mărit, venă cavă inferioară și vene hepatice mult dilatate. Colecist cu perete îngroșat, fără calculi denși. Cord mărit, lichid pleural bilateral." }
       ]
     },
     radiografii: {
@@ -2048,6 +2358,8 @@ const CAZURI = [
         { nume: "Bicarbonat", valori: [[7, 12], [4, 8], [3, 5]] },
         { nume: "Cetone", valori: [[4, 8], [6, 10], [7, 12]] },
         { nume: "Glicemie", valori: [[380, 620], [450, 750], [550, 950]] },
+        { nume: "Glucoză în urină", valori: [[2.6, 3], [2.6, 3], [2.6, 3]] },  // aprobat de autor
+        { nume: "Cetone în urină", valori: [[1.8, 3], [2.5, 3], [2.5, 3]] },   // aprobat de autor
         { nume: "Potasiu", valori: [[4, 5.8], [4.3, 6.4], [4.8, 7.2]] },
         { nume: "Sodiu", valori: [[126, 136], [124, 135], [122, 138]] },
         { nume: "Leucocite", valori: [[12000, 19000], [14000, 23000], [16000, 28000]] },
@@ -2064,7 +2376,16 @@ const CAZURI = [
       ct: [
         { stadii: [0, 1], sansa: 1, concludent: true, text: "Stomac destins. Apendice de calibru normal. Fără gaz liber, fără lichid." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0, 1], sansa: 0.8, concludent: true, text: "Stomac destins, cu lichid. Pancreas fără modificări vizibile. Apendice de calibru normal. Fără gaz liber, fără lichid în abdomen." },
+        { stadii: [0, 1], sansa: 0.2, concludent: false, text: "Stomac destins, cu lichid. Apendicele nu se identifică cu certitudine. Fără gaz liber, fără lichid în abdomen." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
+    },
+    sonde: {                             // aprobat de autor
+      nazogastrica: { rezultat: ["Se evacuează 400 ml de lichid gastric maroniu.", "Se evacuează 600 ml de lichid gastric maroniu.", "Se evacuează 800 ml de lichid gastric maroniu."] },
+      urinara: { rezultat: ["Urină foarte deschisă la culoare, cam 200 ml pe oră.", "Urină deschisă la culoare, cam 80 ml pe oră.", "Urină puțină, sub 15 ml pe oră."] }
     },
     diagnostic: "Cetoacidoză diabetică",
     prezumtiv: { corect: "cetoacidoza", acceptabil: ["abdomen-acut", "nechirurgical"] },
@@ -2137,7 +2458,12 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.4, concludent: false, text: "Colecistul se vede greu din cauza gazelor. Fără lichid în abdomen." }
       ],
       ct: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: true, text: "Condensare în lobul inferior drept, puțin lichid pleural. Abdomen fără leziuni." }
+        { stadii: [0], sansa: 1, concludent: true, text: "Condensare în lobul inferior drept, puțin lichid pleural. Abdomen fără leziuni." },
+        { stadii: [1, 2], sansa: 1, concludent: true, text: "Condensare întinsă în lobul inferior drept, puțin lichid pleural. Abdomen fără leziuni." }  // aprobat de autor: „întinsă”
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: true, text: "Condensare în lobul inferior drept, cu bronhii aerate vizibile în interior, puțin lichid pleural. Colecist cu perete subțire. Fără lichid în abdomen." },
+        { stadii: [1, 2], sansa: 1, concludent: true, text: "Condensare întinsă în lobul inferior drept, cu bronhii aerate vizibile în interior, puțin lichid pleural. Colecist cu perete subțire. Fără lichid în abdomen." }
       ]
     },
     radiografii: {
@@ -2225,6 +2551,13 @@ const CAZURI = [
       ct: [
         { stadii: [0, 1], sansa: 1, concludent: true, text: "Perete îngroșat la ileonul terminal și colonul drept. Apendice de calibru normal. Fără gaz liber, fără colecții." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }  // aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.75, concludent: true, text: "Perete îngroșat la ileonul terminal și colonul drept, câțiva ganglioni mezenterici măriți. Apendice de calibru normal. Fără gaz liber, fără colecții evidente." },
+        { stadii: [0], sansa: 0.25, concludent: false, text: "Anse cu conținut lichid, câțiva ganglioni mezenterici măriți. Apendicele nu se identifică cu certitudine. Fără gaz liber, fără colecții evidente." },
+        { stadii: [1], sansa: 0.75, concludent: true, text: "Perete îngroșat la ileonul terminal și pe un segment lung de colon drept, anse pline cu lichid. Apendice de calibru normal. Fără gaz liber, fără colecții evidente." },
+        { stadii: [1], sansa: 0.25, concludent: false, text: "Perete îngroșat pe un segment lung de colon drept, anse pline cu lichid. Apendicele nu se identifică cu certitudine. Fără gaz liber, fără colecții evidente." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
     },
     radiografii: {
@@ -2293,6 +2626,7 @@ const CAZURI = [
     investigatie: {
       analize: [
         { nume: "Glicemie", valori: [[80, 150], [60, 110], [40, 80]] },   // scade în insuficiența hepatică
+        { nume: "Bilirubină în urină", valori: [[1.6, 3], [2.5, 3], [2.5, 3]] },  // aprobat de autor
         { nume: "INR", valori: [[1, 1.4], [1.5, 2.3], [2.5, 5]] },         // aprobat de autor: peste 1,5, cu somnolență, înseamnă insuficiență hepatică acută
         { nume: "AST", valori: [[600, 2200], [1200, 4000], [2000, 7000]] },
         { nume: "ALT", valori: [[800, 3000], [1500, 5000], [2200, 8000]] },
@@ -2310,9 +2644,20 @@ const CAZURI = [
         { stadii: [1, 2], sansa: 1, concludent: true, text: "Ficat neomogen, puțin lichid perihepatic. Căi biliare nedilatate, fără calculi." }
       ],
       ct: [
-        { stadii: [0, 1], sansa: 1, concludent: true, text: "Ficat mărit, cu edem în jurul venei porte. Căi biliare nedilatate, fără calculi." },
+        { stadii: [0], sansa: 1, concludent: true, text: "Ficat mărit, cu edem în jurul venei porte. Colecist contractat, cu perete îngroșat. Căi biliare nedilatate, fără calculi vizibili." },  // aprobat de autor: colecistul
+        { stadii: [1], sansa: 1, concludent: true, text: "Ficat mărit, neomogen, cu edem în jurul venei porte. Puțin lichid perihepatic. Căi biliare nedilatate, fără calculi vizibili." },  // aprobat de autor: lichidul
         { stadii: [2], sansa: 1, concludent: true, text: "Ficat micșorat, neomogen, lichid perihepatic. Căi biliare nedilatate, fără calculi." }   // review, aprobat de autor
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.8, concludent: true, text: "Ficat mărit. Colecist contractat, cu perete îngroșat, fără calculi denși. Căi biliare nedilatate." },
+        { stadii: [0], sansa: 0.2, concludent: false, text: "Ficat mărit. Benzi cu densitate scăzută de-a lungul ramurilor venei porte; calibrul căilor biliare din ficat este greu de apreciat. Fără calculi denși." },
+        { stadii: [1], sansa: 0.8, concludent: true, text: "Ficat mărit, cu densitate neomogenă, puțin lichid perihepatic. Căi biliare nedilatate, fără calculi denși." },
+        { stadii: [1], sansa: 0.2, concludent: false, text: "Ficat mărit, puțin lichid perihepatic. Benzi cu densitate scăzută de-a lungul ramurilor venei porte; calibrul căilor biliare din ficat este greu de apreciat." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Ficat micșorat, cu densitate neomogenă, lichid perihepatic. Căi biliare nedilatate, fără calculi denși." }
       ]
+    },
+    sonde: {                             // aprobat de autor
+      urinara: { rezultat: ["Urină brună, cam 60 ml pe oră.", "Urină brună, cam 30 ml pe oră.", "Urină brună, sub 15 ml pe oră."] }
     },
     diagnostic: "Hepatită acută virală",
     prezumtiv: { corect: "hepatita", acceptabil: ["abdomen-acut", "nechirurgical"] },
@@ -2336,8 +2681,275 @@ const CAZURI = [
     lectie: "Transaminazele de peste zece ori normalul arată spre o boală a ficatului, nu a colecistului. Și un calcul în coledoc poate ridica trecător atât de mult transaminazele. Căile biliare nedilatate fac obstrucția puțin probabilă, dar nu o exclud. Somnolența sau confuzia la un pacient icteric înseamnă insuficiență hepatică acută până la proba contrarie: INR, glicemie repetată, ATI și legătura cu un centru de transplant."
   },
 
+  // Cerut de autor: ulcerul necomplicat este preluat de medicina internă. Restul cazului, aprobat de autor.
+  {
+    id: "ulcer-duodenal",
+    indiciu: {
+      intai: ["analize", "eco"], doar: true,
+      neclar: "Ecografia nu arată altă boală, iar o durere care trece după masă se potrivește cu o rană a duodenului.",
+      context: "Durerea vine noaptea sau pe nemâncate și se liniștește după masă, iar abdomenul este moale. Acidul din stomac poate irita o rană aflată chiar la ieșirea din el.",
+      tratament: {
+        supraveghere: "Rana nu este perforată, deci nu este nimic de operat. Se vindecă în câteva săptămâni, cu medicamente care scad acidul. Medicina internă stabilește tratamentul și programează endoscopia.",
+        agravat: "Ulcerul a început să sângereze: scaunul este negru, iar tensiunea scade. Cheamă imediat medicina internă, pentru endoscopie, care poate opri sângerarea. Până vine, pacientul primește lichide și, la nevoie, sânge."
+      }
+    },
+    varsta: [25, 65],
+    gravitate: 1,
+    tratament: "consult",
+    consult: ["interne"],                // decizia autorului
+    motiv: [
+      "Durere epigastrică de două săptămâni, mai ales noaptea. Se liniștește după ce mănâncă.",
+      "Arsuri și durere epigastrică de trei săptămâni, mai tari de aseară. Ia antiinflamatoare pentru spate."
+    ],
+    stadii: [
+      {
+        semne: { TA: "130/80", AV: 78, temp: 36.7, SpO2: 98 },
+        examen: "Abdomen suplu, cu sensibilitate discretă în epigastru. Fără apărare. Zgomote intestinale prezente.",
+        sansaAgravare: 0.0013            // 1% în 4 ore; agravat înseamnă că ulcerul sângerează
+      },
+      {
+        semne: { TA: "105/65", AV: 108, temp: 36.6, SpO2: 97 },
+        examen: "Paloare, amețeală la ridicare. Abdomen suplu. Scaun negru, lucios, la tușeul rectal.",
+        sansaAgravare: 0.02              // 15% în 4 ore
+      },
+      {
+        semne: { TA: "80/50", AV: 132, temp: 36.1, SpO2: 94 },
+        examen: "Vărsătură cu sânge. Paloare marcată, extremități reci. Abdomen suplu.",
+        sansaAgravare: 0.062             // 40% în 4 ore
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[5000, 9800], [7000, 13000], [9000, 17000]] },
+        { nume: "Hemoglobină", valori: [[12.5, 16], [9, 11.5], [6.5, 9]] },
+        { nume: "Lactat", valori: [[0.6, 1.6], [1.6, 3], [4, 8]] },
+        { nume: "Uree", valori: [[18, 42], [60, 110], [80, 150]] },
+        { nume: "Lipază", valori: [[15, 65], [20, 80], [25, 110]] },
+        { nume: "CRP", valori: [[1, 9], [2, 15], [4, 30]] }
+      ],
+      ecografie: [
+        { stadii: [0, 1, 2], sansa: 0.75, concludent: false, text: "Colecist fără calculi, căi biliare nedilatate. Pancreas fără modificări. Fără lichid liber." },
+        { stadii: [0, 1, 2], sansa: 0.25, concludent: false, text: "Examinare limitată de gaze. Colecist fără calculi. Fără lichid liber vizibil." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 0.3, concludent: true, text: "Perete duodenal îngroșat pe o porțiune scurtă. Fără gaz liber, fără lichid. Restul abdomenului, fără modificări." },
+        { stadii: [0], sansa: 0.7, concludent: false, text: "Fără gaz liber, fără lichid. Abdomen fără modificări vizibile." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Perete duodenal îngroșat, cu sânge în duoden și în stomac. Fără extravazare de contrast, fără gaz liber." },  // aprobat de autor: extravazarea, aici și la critic
+        { stadii: [2], sansa: 1, concludent: true, text: "Perete duodenal îngroșat, cu extravazare de contrast în duoden. Stomac plin cu sânge. Fără gaz liber." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.1, concludent: false, text: "Duoden colabat, cu perete care pare îngroșat pe o porțiune scurtă. Fără gaz liber, fără lichid. Restul abdomenului, fără modificări vizibile." },
+        { stadii: [0], sansa: 0.9, concludent: false, text: "Fără gaz liber, fără lichid. Abdomen fără modificări vizibile." },
+        { stadii: [1], sansa: 0.6, concludent: true, text: "Conținut dens în duoden și în stomac, cu aspect de sânge recent. Peretele duodenului este greu de delimitat. Fără gaz liber, fără lichid în abdomen." },
+        { stadii: [1], sansa: 0.4, concludent: false, text: "Stomac și duoden cu lichid neomogen, fără cheaguri evidente. Fără gaz liber, fără lichid în abdomen." },
+        { stadii: [2], sansa: 0.85, concludent: true, text: "Stomac destins, cu cheaguri și conținut dens, cu aspect de sânge recent, care continuă în duoden. Fără gaz liber, fără lichid în abdomen." },
+        { stadii: [2], sansa: 0.15, concludent: false, text: "Stomac destins, cu lichid neomogen, în care sângele se distinge greu de alimente. Fără gaz liber, fără lichid în abdomen." }
+      ]
+    },
+    sonde: {                             // necomplicat, nimic aparte (decizia autorului); după agravare, sânge
+      nazogastrica: { rezultat: [
+        "Se evacuează cam 50 ml de lichid gastric clar, fără sânge.",
+        "Se evacuează 300 ml de lichid negru, cu aspect de zaț de cafea.",
+        "Se evacuează 700 ml de sânge cu cheaguri."
+      ] }
+    },
+    diagnostic: "Ulcer duodenal, necomplicat la sosire",
+    prezumtiv: { corect: "ulcer-duodenal", acceptabil: ["abdomen-acut", "nechirurgical"] },
+    stabilizare: { sange: [0, 1, 2] },
+    internare: { pat: 0.8, ati: 0.6 },   // pe chirurgie, fără tratamentul bolii
+    scor: {
+      internatNeoperat: [0.4, 0.2, 0.05],
+      operat: [0.1, 0.1, 0.3],           // critic: operația oprește sângerarea, dar consultul rămâne mai bun
+      operatCuComplicatii: [0.05, 0.05, 0.15]
+    },
+    operatie: {
+      nume: "Laparotomie exploratorie, fără perforație",
+      tip: "mare",
+      durata: 70,
+      sange: 0,
+      riscComplicatii: 0.20,
+      riscDeces: 0.02,
+      postoperator: "pat",
+      critic: { nume: "Laparotomie cu hemostază, pentru ulcerul care sângerează" }
+    },
+    riscDecesStadiu: [0, 0.03, 0.28],    // cu riscul de bază, 30% la critic
+    lectie: "Durerea de noapte sau pe nemâncate, care cedează după masă, cu abdomen suplu, sugerează un ulcer necomplicat. Nu se operează: se tratează cu medicamente care scad acidul, se caută Helicobacter pylori și se opresc antiinflamatoarele. Endoscopia pune diagnosticul. Apărarea, durerea bruscă, scaunul negru sau vărsăturile repetate arată o complicație. La orice durere epigastrică, exclude și infarctul, cu un ECG."
+  },
+
+  // Cerut de autor: pielonefrita, care trebuie deosebită de colecistită și de apendicită. Cine o preia și restul cazului, aprobate de autor.
+  {
+    id: "pielonefrita",
+    indiciu: {
+      intai: ["analize"], ajung: "Sumar de urină",
+      arata: "În urină sunt multe leucocite, iar în sânge, semne de infecție puternică. Împreună cu febra și cu durerea din spate, arată o infecție a rinichiului, numită pielonefrită.",
+      context: "Durerea este în dreapta, dar cel mai tare doare la lovirea ușoară a spatelui, în dreptul rinichiului, iar abdomenul este moale. Frisoanele arată o infecție. Analizele de sânge și de urină pot spune de unde vine.",
+      tratament: "Infecția a ajuns la rinichi și se tratează cu antibiotice în venă, nu prin operație. Urologia verifică și dacă urina se scurge bine, pentru că o infecție în spatele unui blocaj este foarte periculoasă."
+    },
+    varsta: [20, 60],
+    sex: "F",
+    gravitate: 2,
+    tratament: "consult",
+    consult: ["urologie", "infectioase", "interne"],
+    motiv: [
+      "Durere în partea dreaptă a abdomenului și în spate de o zi, cu febră, frisoane și vărsături.",
+      "Febră 39 °C cu frisoane și durere sub coastele drepte de ieri. Acum 4 zile a avut usturime la urinat."
+    ],
+    stadii: [
+      {
+        semne: { TA: "120/70", AV: 104, temp: 39.0, SpO2: 97 },
+        examen: "Sensibilitate în flancul drept, fără apărare. Inspirul profund nu este oprit de durere. Lovirea ușoară a lombei drepte este foarte dureroasă.",
+        sansaAgravare: 0.013             // 10% în 4 ore
+      },
+      {
+        semne: { TA: "95/55", AV: 122, temp: 39.6, SpO2: 95 },
+        examen: "Frison, tegumente calde, respirație rapidă. Lomba dreaptă foarte dureroasă la lovirea ușoară. Abdomen suplu.",
+        sansaAgravare: 0.035             // 25% în 4 ore
+      },
+      {
+        semne: { TA: "75/40", AV: 140, temp: 39.9, SpO2: 91 },
+        examen: "Confuzie, extremități marmorate, oligurie. Abdomen suplu, lomba dreaptă foarte dureroasă.",
+        sansaAgravare: 0.062             // 40% în 4 ore
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[13000, 20000], [16000, 25000], [18000, 30000]] },
+        { nume: "CRP", valori: [[90, 220], [150, 320], [220, 400]] },
+        { nume: "Lactat", valori: [[1, 2.2], [2.2, 4], [4.5, 9]] },
+        { nume: "Creatinină", valori: [[0.7, 1.3], [1.2, 2], [1.8, 3.4]] },
+        { nume: "Leucocite în urină", valori: [[50, 200], [80, 250], [80, 250]] },
+        { nume: "Hematii în urină", valori: [[3, 20], [5, 30], [5, 30]] },
+        { nume: "Nitriți în urină", valori: [[0.2, 1], [0.2, 1], [0.2, 1]] }
+      ],
+      ecografie: [
+        { stadii: [0, 1, 2], sansa: 0.7, concludent: false, text: "Rinichi drept ușor mărit, fără dilatarea căilor urinare. Colecist fără calculi, cu perete subțire. Fără lichid liber." },
+        { stadii: [0, 1, 2], sansa: 0.3, concludent: false, text: "Căi urinare nedilatate. Colecist fără calculi. Fosa iliacă dreaptă, acoperită de gaze." }
+      ],
+      ct: [
+        { stadii: [0, 1], sansa: 1, concludent: true, text: "Rinichi drept mărit, cu zone care captează slab contrastul și grăsime infiltrată în jur. Căi urinare nedilatate. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.56, concludent: true, text: "Rinichi drept ușor mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [0], sansa: 0.44, concludent: false, text: "Rinichi drept ușor mărit, de densitate omogenă. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [1], sansa: 0.7, concludent: true, text: "Rinichi drept mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [1], sansa: 0.3, concludent: false, text: "Rinichi drept ușor mărit, de densitate omogenă. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ]
+    },
+    sonde: { urinara: { rezultat: ["Urină tulbure, cam 50 ml pe oră.", "Urină tulbure, cam 25 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },
+    diagnostic: "Pielonefrită acută dreaptă",
+    prezumtiv: { corect: "pielonefrita", acceptabil: ["abdomen-acut", "nechirurgical", "cistita"] },
+    stabilizare: { sange: 0 },
+    internare: { pat: 0.7, ati: 0.4 },   // pe chirurgie, fără specialitatea potrivită
+    scor: {
+      internatNeoperat: [0.4, 0.2, 0.05],
+      operat: [0.1, 0.1, 0],
+      operatCuComplicatii: [0.05, 0.05, 0]
+    },
+    operatie: {
+      nume: "Laparotomie exploratorie, fără leziuni abdominale",
+      tip: "mare",
+      durata: 60,
+      sange: 0,
+      riscComplicatii: 0.25,
+      riscDeces: 0.03,
+      postoperator: "pat"
+    },
+    lectie: "Pielonefrita dreaptă poate semăna cu o colecistită sau cu o apendicită. O deosebesc frisoanele, durerea la lovirea lombei, abdomenul suplu și sumarul de urină cu multe leucocite. Câteva leucocite sau hematii în urină apar însă și în apendicită, când apendicele atinge ureterul. Ecografia exclude un blocaj: o infecție cu uretero-hidronefroză cere drenaj de urgență."
+  },
+
+  // Cerut de autor: colica renală cu uretero-hidronefroză. Urologia a fost adăugată la consulturi tot de autor. Restul cazului, aprobat de autor.
+  {
+    id: "colica-renala",
+    indiciu: {
+      intai: ["eco", "ctn"],   // CT-ul fără contrast ajunge la bănuiala de calcul (EAU)
+      context: "Durerea vine în valuri și coboară spre zona inghinală, iar pacientul nu își găsește locul, deși abdomenul este moale. Poate fi un blocaj pe drumul urinei, de la rinichi spre vezică.",
+      tratament: {
+        supraveghere: "O piatră blochează urina, iar rinichiul se umflă deasupra ei. Urologia calmează durerea și hotărăște dacă piatra poate ieși singură sau trebuie montat un tub care să lase urina să curgă. Dacă apare febra, drenajul nu mai poate aștepta.",
+        agravat: "Urina blocată deasupra pietrei s-a infectat. Antibioticele nu ajung singure: urologia trebuie chemată imediat, ca să dreneze rinichiul."
+      }
+    },
+    varsta: [25, 65],
+    gravitate: 2,
+    tratament: "consult",
+    consult: ["urologie"],
+    motiv: [
+      "Durere violentă în flancul drept, în valuri, de 3 ore. Coboară spre zona inghinală. Greață.",
+      "Durere foarte puternică în dreapta, care vine și trece, de aseară. Coboară spre zona inghinală. A vărsat o dată."
+    ],
+    stadii: [
+      {
+        semne: { TA: "145/85", AV: 96, temp: 36.8, SpO2: 98 },
+        examen: "Agitație, nicio poziție nu calmează durerea. Abdomen suplu, fără apărare. Lovirea ușoară a lombei drepte este foarte dureroasă.",
+        sansaAgravare: 0.0013            // 1% în 4 ore (aprobat de autor); agravat înseamnă infecție deasupra calculului
+      },
+      {
+        semne: { TA: "100/60", AV: 120, temp: 39.3, SpO2: 96 },
+        examen: "Frison, tegumente calde. Lomba dreaptă foarte dureroasă la lovirea ușoară. Abdomen suplu.",
+        sansaAgravare: 0.044             // 30% în 4 ore
+      },
+      {
+        semne: { TA: "75/40", AV: 140, temp: 39.8, SpO2: 91 },
+        examen: "Confuzie, extremități marmorate, oligurie. Abdomen suplu, lomba dreaptă foarte dureroasă.",
+        sansaAgravare: 0.07              // 44% în 4 ore
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[6500, 12500], [15000, 24000], [18000, 30000]] },
+        { nume: "CRP", valori: [[1, 15], [90, 240], [200, 380]] },
+        { nume: "Lactat", valori: [[0.8, 1.9], [2.2, 4.2], [4.5, 9]] },
+        { nume: "Creatinină", valori: [[0.9, 1.6], [1.4, 2.4], [2, 3.8]] },
+        { nume: "Leucocite în urină", valori: [[0, 10], [40, 200], [60, 250]] },
+        { nume: "Hematii în urină", lipsa: 0.15, valori: [[20, 150], [20, 150], [20, 150]] },   // fără sânge în urină la 15%: aprobat de autor
+        { nume: "Nitriți în urină", valori: [[0, 0], [0.2, 1], [0.2, 1]] }
+      ],
+      ecografie: [
+        { stadii: [0, 1, 2], sansa: 0.85, concludent: true, text: "Uretero-hidronefroză dreaptă: bazinetul și ureterul sunt dilatate. Colecist fără calculi. Fără lichid liber." },
+        { stadii: [0, 1, 2], sansa: 0.15, concludent: false, text: "Rinichi drept acoperit de gaze. Colecist fără calculi. Fără lichid liber." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul drept, cu uretero-hidronefroză deasupra. Apendice de calibru normal. Aortă de calibru normal." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul drept, cu uretero-hidronefroză și grăsime infiltrată în jurul rinichiului. Apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul drept, cu uretero-hidronefroză deasupra. Fără alți calculi. Apendice de calibru normal. Aortă de calibru normal." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul drept, cu uretero-hidronefroză și grăsime infiltrată în jurul rinichiului. Fără gaz în rinichi. Apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ]
+    },
+    radiografii: {
+      abdomen: [
+        { stadii: [0, 1, 2], sansa: 0.5, concludent: false, text: "Mică opacitate în dreptul ureterului drept. Fără niveluri hidroaerice, fără gaz liber." },
+        { stadii: [0, 1, 2], sansa: 0.5, concludent: false, text: "Fără niveluri hidroaerice, fără gaz liber." }
+      ]
+    },
+    sonde: { urinara: { rezultat: ["Urină roz, cam 50 ml pe oră.", "Urină tulbure, cam 25 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },
+    diagnostic: "Colică renală dreaptă, cu uretero-hidronefroză",
+    prezumtiv: { corect: "colica-renala", acceptabil: ["abdomen-acut", "nechirurgical", "pielonefrita"] },
+    stabilizare: { sange: 0 },
+    internare: { pat: 0.8, ati: 0.5 },   // pe chirurgie, fără drenaj
+    scor: {
+      internatNeoperat: [0.4, 0.2, 0.05],
+      operat: [0.1, 0.1, 0],
+      operatCuComplicatii: [0.05, 0.05, 0]
+    },
+    operatie: {
+      nume: "Laparotomie exploratorie, fără leziuni abdominale",
+      tip: "mare",
+      durata: 60,
+      sange: 0,
+      riscComplicatii: 0.20,
+      riscDeces: 0.02,
+      postoperator: "pat"
+    },
+    lectie: "Durere în valuri care coboară spre zona inghinală, agitație, abdomen suplu și sânge în urină: colică renală. Ecografia arată uretero-hidronefroza, iar CT-ul, calculul. Sângele poate lipsi din urină la unul sau doi pacienți din zece, deci o urină curată nu exclude calculul. După 50–60 de ani, aceeași durere poate fi un anevrism de aortă rupt, deci privește și aorta. Febra deasupra unui calcul care blochează urina este o urgență: urologia drenează rinichiul imediat, fără să aștepte efectul antibioticelor."
+  },
+
   // ---------------------------------------------------------------- Cazuri care pot pleca acasă
-  // Cele 3 cazuri de mai jos: propuse de Claude, aprobate de autor
+  // Primele 3 cazuri de mai jos: propuse de Claude, aprobate de autor
 
   {
     id: "colica-biliara",
@@ -2390,10 +3002,19 @@ const CAZURI = [
         { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
       ],
       ct: [
-        { stadii: [0], sansa: 0.7, concludent: true, text: "Colecist cu perete subțire, fără lichid sau grăsime infiltrată în jur. Căi biliare nedilatate. Restul abdomenului, fără modificări." },
+        { stadii: [0], sansa: 0.45, concludent: true, text: "Calculi calcificați în colecist, cu perete subțire, fără lichid sau grăsime infiltrată în jur. Căi biliare nedilatate. Restul abdomenului, fără modificări." },  // aprobat de autor: calculii, aici și mai jos
+        { stadii: [0], sansa: 0.25, concludent: true, text: "Colecist cu perete subțire, fără lichid sau grăsime infiltrată în jur. Nu se văd calculi calcificați. Căi biliare nedilatate. Restul abdomenului, fără modificări." },
         { stadii: [0], sansa: 0.3, concludent: false, text: "Colecist greu de apreciat, contractat. Căi biliare nedilatate." },
         { stadii: [1], sansa: 1, concludent: true, text: "Colecist destins, cu perete îngroșat și grăsime infiltrată în jur." },
         { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, colecție subhepatică și lichid liber în flancul drept." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.45, concludent: true, text: "Calculi calcificați în colecist, cu perete subțire, fără lichid sau grăsime infiltrată în jur. Căi biliare nedilatate. Restul abdomenului, fără modificări." },
+        { stadii: [0], sansa: 0.25, concludent: true, text: "Colecist cu perete subțire, fără lichid sau grăsime infiltrată în jur. Nu se văd calculi calcificați. Căi biliare nedilatate. Restul abdomenului, fără modificări." },
+        { stadii: [0], sansa: 0.3, concludent: false, text: "Colecist contractat, cu perete greu de apreciat. Căi biliare nedilatate." },
+        { stadii: [1], sansa: 0.85, concludent: true, text: "Colecist destins, cu perete îngroșat și grăsime infiltrată în jur. Căi biliare nedilatate." },
+        { stadii: [1], sansa: 0.15, concludent: false, text: "Colecist destins, cu perete greu de delimitat. Căi biliare nedilatate." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Colecist greu de delimitat, cu grăsime infiltrată în jur, colecție subhepatică și lichid liber în flancul drept." }
       ]
     },
     diagnostic: "Colică biliară necomplicată",
@@ -2465,6 +3086,11 @@ const CAZURI = [
       ct: [
         { stadii: [0], sansa: 1, concludent: true, text: "Defect de perete inghinal, cu puțină grăsime în canal. Fără ansă herniată, anse de calibru normal." },
         { stadii: [1], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu perete care captează contrastul. Anse ușor destinse deasupra." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: true, text: "Defect de perete inghinal, cu puțină grăsime în canal. Fără ansă herniată, anse de calibru normal." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Ansă intestinală în sacul herniar, cu perete de grosime normală și puțin lichid în sac. Anse ușor destinse deasupra." },
         { stadii: [2], sansa: 1, concludent: true, text: "Gaz și lichid în sacul herniar, lichid liber în abdomen." }
       ]
     },
@@ -2541,6 +3167,7 @@ const CAZURI = [
     ],
     investigatie: {
       analize: [
+        { nume: "Hematii în urină", valori: [[0, 8], [0, 8], [0, 8]] },   // după o lovitură: aprobat de autor
         { nume: "Hemoglobină", valori: [[12.5, 16], [10, 13], [7.5, 10]] },
         { nume: "Lactat", valori: [[0.7, 1.8], [1.6, 3], [4, 8]] },
         { nume: "AST", valori: [[15, 38], [15, 40], [20, 70]] },
@@ -2556,9 +3183,15 @@ const CAZURI = [
         { stadii: [0], sansa: 1, concludent: true, text: "Țesut subcutanat infiltrat, la locul loviturii. Ficat, splină, rinichi și anse fără leziuni. Fără lichid sau gaz liber." },
         { stadii: [1], sansa: 1, concludent: true, text: "Hematom de 7 cm în peretele abdominal, fără extravazare. Organe fără leziuni. Fără lichid liber." },
         { stadii: [2], sansa: 1, concludent: true, text: "Hematom de 14 cm în peretele abdominal, cu extravazare de contrast. Organe fără leziuni." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 1, concludent: false, text: "Țesut subcutanat infiltrat, la locul loviturii. Fără lichid sau gaz liber. Ficat, splină și rinichi cu contur obișnuit; leziunile mici nu se pot exclude." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Hematom de 7 cm în peretele abdominal. Fără lichid sau gaz liber în abdomen." },
+        { stadii: [2], sansa: 1, concludent: true, text: "Hematom de 14 cm în peretele abdominal, cu zone de densitate diferită. Fără lichid sau gaz liber în abdomen." }
       ]
     },
     diagnostic: "Contuzie de perete abdominal",
+    contrastNecesar: "Un CT fără contrast normal arată că nu există sânge sau gaz în abdomen, dar poate rata o ruptură mică de ficat sau de splină. Înainte ca pacientul să plece acasă, ea trebuie exclusă prin CT cu contrast.",   // aprobat de autor
     prezumtiv: { corect: "contuzie-perete", acceptabil: ["traumatism-abdominal", "nechirurgical"] },
     stabilizare: { sange: [0, 1, 1] },  // sange: 0 cât e stabil, aprobat de autor
     internare: { pat: 0.6, ati: 0.4 },
@@ -2576,6 +3209,96 @@ const CAZURI = [
       postoperator: "pat"
     },
     lectie: "Ecografia fără lichid nu exclude o leziune de organ. Dacă și CT-ul este normal, iar pacientul e stabil, poate pleca acasă cu antialgic și cu semnele care cer revenirea."
+  },
+
+  // Cerut de autor: infecția urinară simplă. Externarea și restul cazului, aprobate de autor.
+  {
+    id: "cistita",
+    indiciu: {
+      intai: ["analize"], ajung: "Sumar de urină", doar: true,
+      context: "Usturimea și drumurile dese la toaletă arată că durerea vine, probabil, din vezica urinară. Abdomenul este moale, iar febra lipsește. O probă de urină poate lămuri cazul, fără alte imagini.",
+      tratament: {
+        supraveghere: "În urină sunt multe leucocite, iar febra și durerea de spate lipsesc: infecția este doar în vezica urinară. Se tratează acasă, cu un antibiotic luat câteva zile. Pacienta trebuie să revină dacă apar febră, frisoane, vărsături sau dureri în spate.",
+        agravat: "Infecția a urcat la rinichi, iar pacienta nu mai poate pleca acasă. Are nevoie de antibiotice în venă și de supraveghere."
+      }
+    },
+    varsta: [20, 50],
+    sex: "F",
+    gravitate: 1,
+    tratament: "externare",
+    lamuritDe: "Sumar de urină",
+    consultUtil: ["urologie"],
+    consultAgravat: ["urologie", "infectioase", "interne"],
+    raspunsConsult: { urologie: "Cistită simplă. Nu trebuie internată la urologie: poate pleca acasă, cu antibiotic." },
+    motiv: [
+      "Durere în partea de jos a abdomenului de o zi. Urinează des și puțin, cu usturime.",
+      "Usturime la urinat de două zile, iar de azi și durere deasupra pubisului, mai mult spre dreapta."
+    ],
+    stadii: [
+      {
+        semne: { TA: "120/75", AV: 78, temp: 36.9, SpO2: 99 },
+        examen: "Sensibilitate discretă deasupra pubisului. Abdomen suplu, fără apărare. Lovirea ușoară a lombelor nu doare.",
+        sansaAgravare: 0.0005            // 0,4% în 4 ore; agravat înseamnă pielonefrită
+      },
+      {
+        semne: { TA: "105/65", AV: 110, temp: 39.0, SpO2: 97 },
+        examen: "Frison. Lovirea ușoară a lombei drepte este foarte dureroasă. Abdomen suplu.",
+        sansaAgravare: 0.013             // ca la pielonefrita stabilă
+      },
+      {
+        semne: { TA: "75/40", AV: 140, temp: 39.8, SpO2: 91 },
+        examen: "Confuzie, extremități marmorate, oligurie. Abdomen suplu, lomba dreaptă foarte dureroasă.",
+        sansaAgravare: 0.062
+      }
+    ],
+    investigatie: {
+      analize: [
+        { nume: "Leucocite", valori: [[5000, 9800], [13000, 20000], [18000, 30000]] },
+        { nume: "CRP", valori: [[1, 9], [90, 220], [220, 400]] },
+        { nume: "Lactat", valori: [[0.6, 1.6], [1.2, 2.6], [4.5, 9]] },
+        { nume: "Leucocite în urină", valori: [[40, 200], [60, 250], [80, 250]] },
+        { nume: "Hematii în urină", valori: [[3, 40], [3, 40], [5, 40]] },
+        { nume: "Nitriți în urină", valori: [[0.2, 1], [0.2, 1], [0.2, 1]] }
+      ],
+      ecografie: [
+        { stadii: [0], sansa: 0.7, concludent: false, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără dilatare. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [0], sansa: 0.3, concludent: false, text: "Vezică urinară aproape goală, greu de evaluat. Rinichi fără dilatare. Fără lichid liber." },
+        { stadii: [1, 2], sansa: 1, concludent: false, text: "Rinichi drept ușor mărit, fără dilatarea căilor urinare. Fără lichid liber." }
+      ],
+      ct: [
+        { stadii: [0], sansa: 1, concludent: true, text: "Vezică urinară cu perete ușor îngroșat. Rinichi și căi urinare fără modificări. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [1], sansa: 1, concludent: true, text: "Rinichi drept mărit, cu zone care captează slab contrastul. Căi urinare nedilatate. Apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ],
+      ctNativ: [   // aprobat de autor
+        { stadii: [0], sansa: 0.6, concludent: true, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără calculi, căi urinare nedilatate. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [0], sansa: 0.2, concludent: false, text: "Vezică urinară aproape goală, cu perete greu de apreciat. Rinichi fără calculi, căi urinare nedilatate. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [0], sansa: 0.2, concludent: false, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără calculi. Apendicele se vede doar parțial, fără grăsime infiltrată în jur. Fără lichid liber." },
+        { stadii: [1], sansa: 0.56, concludent: true, text: "Rinichi drept ușor mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Apendice de calibru normal." },
+        { stadii: [1], sansa: 0.44, concludent: false, text: "Rinichi drept ușor mărit, de densitate omogenă. Căi urinare nedilatate, fără calculi. Apendice de calibru normal." },
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+      ]
+    },
+    sonde: { urinara: { rezultat: ["Urină tulbure, cam 60 ml pe oră.", "Urină tulbure, cam 40 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },
+    diagnostic: "Cistită acută necomplicată",
+    prezumtiv: { corect: "cistita", acceptabil: ["abdomen-acut", "nechirurgical"],
+      agravat: { corect: "pielonefrita", acceptabil: ["abdomen-acut", "nechirurgical", "cistita"] } },
+    stabilizare: { sange: 0 },
+    internare: { pat: 0.5, ati: 0.3 },
+    scor: {
+      internatPeSectie: [0.6, 0.4, 0.05], internatNeoperat: [0.3, 0.4, 0.05],   // după agravare, ca la pielonefrită
+      operat: [0.1, 0.1, 0], operatCuComplicatii: [0.05, 0.05, 0]
+    },
+    operatie: {
+      nume: "Laparotomie exploratorie, fără leziuni abdominale",
+      tip: "mare",
+      durata: 60,
+      sange: 0,
+      riscComplicatii: 0.15,
+      riscDeces: 0.01,
+      postoperator: "pat"
+    },
+    lectie: "Usturime la urinat și urinări dese, fără febră și fără durere în lombă: cistită simplă. Sumarul de urină confirmă, iar imaginile nu sunt necesare. Pleacă acasă cu antibiotic și cu semnele care cer revenirea: febră, frisoane, vărsături, durere în spate. Dacă durerea se mută în fosa iliacă dreaptă, gândește-te la apendicită, chiar dacă urina nu este curată."
   }
 ];
 

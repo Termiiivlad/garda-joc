@@ -11,6 +11,18 @@ const REGULI = {
   viteze: [0.5, 1, 3, 10],               // de câte ori poate merge ceasul mai repede sau mai încet
   vitezaLaNoutati: 0.5,                  // cerută de autor: la un pacient nou sau la un rezultat nou, timpul încetinește singur
   primaSosire: 60,                       // decizia autorului: primul pacient vine oricând în prima oră
+  // Garda scurtă (cerută de autor, pentru cine nu are răbdare 24 de ore): regulile ei, în locul celor de aici. Nu intră în clasament.
+  // Se recunoaște după începutul codului, deci un cod trimis unui coleg spune singur ce fel de gardă este.
+  gardaScurta: {
+    cod: "8h-",
+    durataGarda: 480,                    // 08:00–16:00, aprobat de autor
+    pacientiPeGarda: [5, 6],             // aprobat de autor
+    niveluri: { "foarte-dificil": { pacientiPeGarda: [6, 6], capcane: 4 / 6 } },   // hotărârea autorului: 2 cazuri tipice și 4 cu capcană
+    sosiri: [                            // ultimul, până la 13:30: aprobat de autor
+      { pana: 120, pondere: 0.5 },       // jumătate până la 10:00, aprobat de autor
+      { pana: 330, pondere: 0.5 }
+    ]
+  },
 
   // Pacienții gărzii, trași la sorți din cazuri.js
   pacientiPeGarda: [14, 18],             // aprobat de autor, minim și maxim
@@ -23,7 +35,7 @@ const REGULI = {
     { id: "mediu", nume: "Mediu", capcane: 0, descriere: "Cazuri tipice, fără explicații. Pentru studenți și rezidenți în primul an." },
     { id: "dificil", nume: "Dificil", capcane: 0.3, descriere: "O parte dintre pacienți nu arată ca în carte. Pentru rezidenți mari și specialiști." },
     { id: "foarte-dificil", nume: "Foarte dificil", capcane: 0.5,   // jumătate: cerută de autor
-      pacientiPeGarda: [22, 24],         // hotărârea autorului, pentru cele 25 de cazuri de acum
+      pacientiPeGarda: [22, 24],         // hotărârea autorului, când erau 25 de cazuri; rămâne și la 30
       descriere: "Mai mulți pacienți, iar jumătate dintre ei nu arată ca în carte. Pentru cine a trecut de Dificil." }
   ],
   // Când vin: „pondere” este partea din pacienți care vine până la minutul „pana”, de la intervalul dinainte.
@@ -45,7 +57,8 @@ const REGULI = {
   sange: 10,                             // unități
   aparate: {                             // duratele pe pacient sunt stabilite de autor
     eco: { nume: "ecograf", investigatie: "Ecografie", bucati: 1, durata: 5 },
-    ct: { nume: "CT", investigatie: "CT", bucati: 1, durata: 10,   // la fel și când pacientul e prea instabil și CT-ul nu iese (aprobat de autor)
+    // Două feluri, pe același aparat și cu aceeași durată (cerute de autor): cu contrast și fără, adică nativ. Cel fără contrast nu așteaptă creatinina.
+    ct: { nume: "CT", investigatie: "CT cu contrast", nativ: "CT fără contrast", bucati: 1, durata: 10,   // la fel și când pacientul e prea instabil și CT-ul nu iese (aprobat de autor)
       // La pacientul stabil: uree și creatinină înainte de contrast, iar la creatinină peste 3 nu se face (regulile autorului)
       cerePanou: "Biochimie", creatininaMaxima: 3,
       repetaNeclar: 360,                 // după câte minute un CT neconcludent, repetat, poate da alt rezultat; aprobat de autor (6 ore: WSES 2022, la leziunile intestinale; extins la toate bolile)
@@ -59,11 +72,13 @@ const REGULI = {
   pregatireSala: 20,                     // după fiecare operație
 
   /*
-    Analizele: patru panouri, recoltate odată. „durata” (minute) este stabilită de autor.
+    Analizele: cinci panouri, recoltate odată. „durata” (minute) este stabilită de autor; la urină, aprobată de autor.
     Toți pacienții primesc aceleași analize, ca lista lor să nu trădeze boala.
     valori: [minim, maxim] pentru stabil, agravat, critic. Un caz le poate înlocui în cazuri.js.
     parteDin: valorile sunt o fracțiune din altă analiză (bilirubina directă, din cea totală).
     legat: analizele cu aceeași legătură se trag cu același zar, ca să se potrivească între ele; „invers” = una crește când celelalte scad.
+    trepte: rezultatul se scrie în cuvinte sau în plusuri; valorile sunt poziții în listă, de la 0, și nu variază la repetare.
+    urmeaza: cel puțin un „+” când altă analiză, din aceeași recoltare, trece de un prag (glucoza din urină urmează glicemia).
     sub: valorile spun cu cât este mai mică decât altă analiză (clorul, față de sodiu). Valorile proprii unui caz sunt cele reale.
   */
   panouri: [
@@ -98,6 +113,16 @@ const REGULI = {
       { nume: "Lipază", unitate: "U/L", pas: 1, valori: [[15, 70], [20, 120], [30, 200]] },
       { nume: "CRP", unitate: "mg/L", pas: 1, valori: [[2, 40], [30, 140], [80, 260]] },
       { nume: "INR", unitate: "", pas: 0.1, valori: [[0.9, 1.2], [1, 1.3], [1.1, 1.6]] }                             // aprobat de autor
+    ] },
+    // Sumarul de urină (cerut de autor). Se cere odată cu analizele de sânge.
+    { nume: "Sumar de urină", durata: 20, analize: [                                                              // tot panoul: aprobat de autor
+      { nume: "Leucocite în urină", unitate: "/câmp", pas: 1, valori: [[0, 5], [0, 8], [1, 10]] },
+      { nume: "Hematii în urină", unitate: "/câmp", pas: 1, valori: [[0, 3], [0, 5], [0, 8]] },
+      { nume: "Nitriți în urină", unitate: "", pas: 1, trepte: ["negativ", "pozitiv"], valori: [[0, 0], [0, 0], [0, 0]] },
+      { nume: "Glucoză în urină", unitate: "", pas: 1, urmeaza: { analiza: "Glicemie", peste: 200 }, trepte: ["negativ", "+", "++", "+++"], valori: [[0, 0], [0, 0], [0, 1]] },
+      { nume: "Cetone în urină", unitate: "", pas: 1, trepte: ["negativ", "+", "++", "+++"], valori: [[0, 0.8], [0, 1.4], [0, 2]] },
+      { nume: "Bilirubină în urină", unitate: "", pas: 1, urmeaza: { analiza: "Bilirubină totală", peste: 2.5 }, trepte: ["negativ", "+", "++", "+++"], valori: [[0, 0], [0, 0], [0, 0]] },
+      { nume: "Densitate urinară", unitate: "", pas: 1, valori: [[1010, 1025], [1015, 1030], [1018, 1034]] }
     ] }
   ],
 
@@ -154,6 +179,7 @@ const REGULI = {
       { id: "ischemie", nume: "Ischemie mezenterică", echipa: "completa" },
       { id: "ocluzie", nume: "Ocluzie intestinală", echipa: "partiala" },
       { id: "pancreatita", nume: "Pancreatită acută", echipa: "completa" },
+      { id: "stenoza", nume: "Stenoză digestivă înaltă", echipa: "completa" },
       { id: "ulcer-perforat", nume: "Ulcer perforat", echipa: "completa" }
     ] },
     { grup: "Traumă", lista: [
@@ -169,11 +195,15 @@ const REGULI = {
     { grup: "Medical", lista: [
       { id: "nechirurgical", nume: "Fără patologie chirurgicală", echipa: "completa" },
       { id: "cetoacidoza", nume: "Cetoacidoză diabetică", echipa: "completa" },
+      { id: "cistita", nume: "Cistită", echipa: "completa" },
+      { id: "colica-renala", nume: "Colică renală", echipa: "completa" },
       { id: "enterocolita", nume: "Enterocolită infecțioasă", echipa: "completa" },
       { id: "hepatita", nume: "Hepatită acută", echipa: "completa" },
       { id: "infarct", nume: "Infarct miocardic", echipa: "completa" },
       { id: "insuficienta-cardiaca", nume: "Insuficiență cardiacă, ficat de stază", echipa: "completa" },
-      { id: "pneumonie", nume: "Pneumonie bazală", echipa: "completa" }
+      { id: "pielonefrita", nume: "Pielonefrită acută", echipa: "completa" },
+      { id: "pneumonie", nume: "Pneumonie bazală", echipa: "completa" },
+      { id: "ulcer-duodenal", nume: "Ulcer duodenal necomplicat", echipa: "completa" }
     ] }
   ],
 
@@ -187,6 +217,7 @@ const REGULI = {
     cardiologie: "Cardiologie",
     infectioase: "Boli infecțioase",
     vasculara: "Chirurgie vasculară",
+    urologie: "Urologie",                // cerută de autor
     ginecologie: "Ginecologie"
   },
   consulturiDoarLaFemei: ["ginecologie"],
@@ -207,7 +238,18 @@ const REGULI = {
   factorStabilizare: 0.4,                // șansa de agravare se înmulțește cu atât; un caz poate avea factorul lui (stabilizare.factor)
   factorStabilizareFaraSange: 0.7,       // dacă nu a ajuns sângele
   durataPleurostoma: 15,                 // decizia autorului; în UPU, fără sală și fără echipă
+  /*
+    Sondele (cerute de autor): se montează în UPU, la orice pacient, fără sală și fără echipă. Nu scad puncte unde nu erau necesare.
+    rezultat: ce iese pe sondă, un text sau trei, pe stadii. Un caz poate avea rezultatul lui, în cazuri.js, la „sonde”.
+  */
+  sonde: {
+    nazogastrica: { nume: "Sondă nazogastrică", durata: 10,            // durata: aprobat de autor
+      rezultat: "Se evacuează cam 50 ml de lichid gastric clar, fără sânge." },   // aprobat de autor
+    urinara: { nume: "Sondă urinară", durata: 5,                       // durata: aprobat de autor
+      rezultat: ["Urină clară, cam 60 ml pe oră.", "Urină concentrată, cam 30 ml pe oră.", "Urină foarte puțină, sub 15 ml pe oră."] }   // aprobat de autor
+  },
   durataInternare: 10,
+  monitorizare: 240,                     // minute în UPU, până la reevaluare (cerută de autor)
   amanari: [30, 60, 120],
   // Renunțarea la un ordin în curs (cerută de autor; regula și valorile, aprobate de autor). Timpul trecut rămâne pierdut.
   anulare: {
@@ -244,6 +286,8 @@ const REGULI = {
   scor: {
     operat: 1,
     operatCuComplicatii: 0.6,
+    ctFaraContrast: 0.1,                         // aprobat de autor: cât scade un CT fără contrast la un caz care cerea contrast (contrastNecesar în cazuri.js); că scade, decizia autorului
+    ctContrastDupa: 0.5,                         // decizia autorului: dacă urmează și CT-ul cu contrast, scade doar jumătate
     preluat: [1, 0.8, 0.5],                      // preluat de altă specialitate după consult: stabil, agravat, critic
     internatNeoperat: [0.2, 0.1, 0.05],          // la ora 08:00, deși trebuia operat
     ramasInUPU: [0.15, 0.05, 0],                 // la ora 08:00
@@ -270,7 +314,8 @@ const REGULI = {
     { nume: "Anca H.", sex: "F" }, { nume: "Silviu G.", sex: "M" }, { nume: "Oana R.", sex: "F" },
     { nume: "Mihnea S.", sex: "M" }, { nume: "Teodora C.", sex: "F" }, { nume: "Horia B.", sex: "M" },
     { nume: "Raluca D.", sex: "F" }, { nume: "Emil F.", sex: "M" }, { nume: "Sanda I.", sex: "F" },
-    { nume: "Luca E.", sex: "M" }, { nume: "Simona V.", sex: "F" }
+    { nume: "Luca E.", sex: "M" }, { nume: "Simona V.", sex: "F" },
+    { nume: "Tudor I.", sex: "M" }, { nume: "Carmen L.", sex: "F" }, { nume: "Iustin M.", sex: "M" }, { nume: "Adela P.", sex: "F" }
   ],
 
   // Debriefing

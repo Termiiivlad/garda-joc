@@ -47,6 +47,11 @@
         <p class="nota" id="nivel-descriere" aria-live="polite"></p>
         <div id="garda-zilei"></div>
       </section>
+      <section class="card zilei" aria-labelledby="t-scurta">
+        <div class="zilei-cap"><h2 id="t-scurta">Garda scurtă</h2><span id="ore-scurta"></span></div>
+        <p id="despre-scurta"></p>
+        <button type="button" class="secundar mare" id="joaca-scurta">Începe garda scurtă</button>
+      </section>
       <nav class="scurtaturi" aria-label="Alte lucruri de făcut">
         <button type="button" id="la-tutorial"></button>
         <a id="la-instructiuni" href="#instructiuni"></a>
@@ -115,6 +120,7 @@
         <section class="foaie" id="r-investigatii" role="dialog" aria-labelledby="t-investigatii" tabindex="-1" hidden></section>
         <section class="foaie" id="r-consulturi" role="dialog" aria-labelledby="t-consulturi" tabindex="-1" hidden></section>
         <section class="foaie inalta" id="r-diagnostic" role="dialog" aria-labelledby="t-diagnostic" tabindex="-1" hidden></section>
+        <section class="foaie" id="r-manevre" role="dialog" aria-labelledby="t-manevre" tabindex="-1" hidden></section>
         <section class="foaie" id="r-decizie" role="dialog" aria-labelledby="t-decizie" tabindex="-1" hidden></section>
       </main>
 
@@ -124,6 +130,7 @@
           <div class="card cronologie" id="cronologie" role="group" aria-label="Programul sălilor"></div>
           <div id="resurse"></div>
           <p class="seed">Nivel <strong id="nivel-curent"></strong>, codul <strong id="seed-curent"></strong></p>
+          <label class="bifa"><input type="checkbox" id="sare"> <span>Sari singur peste orele în care nu ai pe nimeni de tratat</span></label>
           <button class="secundar iesire" id="iesire" type="button">Salvează și ieși</button>
         </section>
         <section class="panou jurnal" aria-labelledby="t-jurnal">
