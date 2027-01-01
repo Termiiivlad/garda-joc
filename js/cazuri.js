@@ -98,7 +98,7 @@
     Trei intervale [minim, maxim]: stabil, agravat, critic;
   - indiciu: doar pentru nivelul Ușor, pe înțelesul unui nespecialist.
       intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”, „ctn” = CT fără contrast); listă goală dacă ajunge examenul clinic
-      rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; loc: „ati” dacă supravegherea se face de la început la ATI
+      rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; enzime: true dacă se cer și enzimele cardiace, pentru că bănuiala este la inimă; loc: „ati” dacă supravegherea se face de la început la ATI
       context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
       arata (opțional): la bolile altor specialități, ce analize din panoul „ajung” arată boala. Înlocuiește „Rezultatele se potrivesc cu …”
       cuECG (opțional): analizele din „ajung” ridică bănuiala, iar diagnosticul se completează cu ECG-ul: ce se spune fără ECG,
@@ -168,7 +168,10 @@ const CAZURI = [
         { nume: "Leucocite în urină", valori: [[0, 5], [0, 5], [0, 5]] },      // urina normală la apendicită, în orice stadiu: decizia autorului
         { nume: "Hematii în urină", valori: [[0, 3], [0, 3], [0, 3]] },
         { nume: "CRP", valori: [[8, 70], [70, 180], [160, 320]] },
-        { nume: "Bilirubină totală", valori: [[0.4, 1.3], [0.5, 1.8], [0.8, 2.6]] }
+        { nume: "Bilirubină totală", valori: [[0.4, 1.3], [0.5, 1.8], [0.8, 2.6]] },
+        // aprobat de autor: D-dimeri 450 la forma simplă, 750 la cea complicată (PMID 42323591); la critic, după șocul septic (31564926), mai puțin la tineri
+        { nume: "NT-proBNP", valori: [[20, 120], [30, 250], [100, 1500]] },
+        { nume: "D-dimeri", valori: [[150, 640], [300, 1300], [1000, 5000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.5, concludent: true, text: "Apendice de 11 mm, necompresibil, cu grăsime hiperecogenă în jur." },
@@ -259,7 +262,10 @@ const CAZURI = [
         { nume: "Hemoglobină", valori: [[12, 16], [12, 16.5], [11, 16]] },
         { nume: "Lipază", valori: [[30, 220], [60, 280], [80, 350]] },
         { nume: "Lactat", valori: [[1.2, 2.8], [2.6, 4.5], [4.5, 9]] },
-        { nume: "Amilază", valori: [[40, 220], [60, 300], [80, 380]] }
+        { nume: "Amilază", valori: [[40, 220], [60, 300], [80, 380]] },
+        // aprobat de autor: D-dimeri 960 fără șoc, 2.910 în șoc (PMID 40977984); NT-proBNP după colecistita acută (40216437)
+        { nume: "NT-proBNP", valori: [[50, 500], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[250, 1300], [600, 2800], [1300, 5300]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.3, concludent: true, text: "Gaz liber în fața ficatului și puțin lichid perihepatic." },
@@ -369,7 +375,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[1.6, 3.2], [3, 5.5], [5.5, 11]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: după un traumatism, D-dimerii sunt sub 2.500 doar la cam 30% (PMID 33413585); NT-proBNP crește abia după o zi (41945855)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[1000, 8000], [2000, 14000], [5000, 30000]] }
       ],
       ecografie: [                       // ruptura se vede la peste 75% dintre pacienții stabili (decizia autorului)
         { stadii: [0], sansa: 0.8, concludent: true, text: "eFAST: splină neomogenă, cu contur neregulat. Lichid perisplenic și în pelvis. Fără pneumotorax. Fără lichid în pericard." },
@@ -521,7 +530,10 @@ const CAZURI = [
         { nume: "AST", valori: [[20, 90], [30, 140], [40, 240]] },
         { nume: "ALT", valori: [[20, 110], [35, 170], [40, 260]] },
         { nume: "GGT", valori: [[25, 180], [60, 300], [80, 380]] },
-        { nume: "Fosfatază alcalină", valori: [[60, 160], [90, 240], [100, 300]] }
+        { nume: "Fosfatază alcalină", valori: [[60, 160], [90, 240], [100, 300]] },
+        // aprobat de autor: NT-proBNP 255 și 340 (PMID 40216437); D-dimeri 540, la forma gangrenoasă 1.020 (39757162)
+        { nume: "NT-proBNP", valori: [[50, 500], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[300, 1100], [500, 2200], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.60, concludent: true, text: "Colecist destins, cu perete de 6 mm și calcul inclavat infundibular. Cale biliară principală de 5 mm." },
@@ -608,7 +620,10 @@ const CAZURI = [
         { nume: "Leucocite", valori: [[8500, 13500], [12500, 19000], [16000, 25000]] },
         { nume: "Lactat", valori: [[0.9, 2.2], [2.2, 4.2], [4, 8]] },
         { nume: "Uree", valori: [[25, 55], [40, 90], [70, 160]] },
-        { nume: "Potasiu", valori: [[3.3, 4.5], [3.1, 4.4], [3, 5.4]] }
+        { nume: "Potasiu", valori: [[3.3, 4.5], [3.1, 4.4], [3, 5.4]] },
+        // aprobat de autor: D-dimeri 690 la hernia încarcerată, 1.280 la cea strangulată (PMID 41105324); NT-proBNP după vârstă (41143903)
+        { nume: "NT-proBNP", valori: [[50, 500], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[200, 1400], [500, 2200], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.70, concludent: true, text: "Ansă intestinală în sacul herniar, fără peristaltică, cu lichid în sac. Anse destinse în abdomen." },
@@ -706,7 +721,9 @@ const CAZURI = [
       analize: [                         // CRP: review, aprobat de autor
         { nume: "Leucocite", valori: [[9500, 15500], [15000, 21000], [18000, 28000]] },
         { nume: "Glicemie", valori: [[80, 150], [110, 260], [180, 420]] },
-        { nume: "CRP", valori: [[5, 90], [60, 220], [110, 320]] }
+        { nume: "CRP", valori: [[5, 90], [60, 220], [110, 320]] },
+        // aprobat de autor: D-dimeri 900 la abces, 3.170 la gangrena Fournier (PMID 41023712)
+        { nume: "D-dimeri", valori: [[200, 1300], [500, 2200], [1000, 5500]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.90, concludent: true, text: "Colecție de 4 cm, superficială, cu conținut neomogen." },
@@ -798,7 +815,10 @@ const CAZURI = [
         { nume: "Amilază", valori: [[180, 1800], [300, 2500], [300, 2500]] },
         { nume: "AST", valori: [[25, 160], [30, 220], [50, 300]] },
         { nume: "ALT", valori: [[30, 220], [35, 280], [50, 340]] },
-        { nume: "GGT", valori: [[30, 250], [40, 320], [50, 360]] }
+        { nume: "GGT", valori: [[30, 250], [40, 320], [50, 360]] },
+        // aprobat de autor: D-dimeri 1.534 la forma ușoară, 2.960 la cea severă (PMID 42827233); NT-proBNP în medie 345 (33842589)
+        { nume: "NT-proBNP", valori: [[50, 500], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[600, 2500], [1500, 5000], [2500, 9000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.35, concludent: true, text: "Pancreas mărit, cu contur șters și lichid peripancreatic. Calculi veziculari." },
@@ -903,7 +923,10 @@ const CAZURI = [
           { nume: "Leucocite", valori: [[13500, 20000], [14000, 21000], [17000, 27000]] },
           { nume: "Hemoglobină", valori: [[14.5, 17.5], [13.5, 17], [12, 16]] },
           { nume: "Uree", valori: [[48, 80], [55, 100], [80, 160]] },
-          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] }
+          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] },
+          // aprobat de autor: forma severă (PMID 42827233); NT-proBNP în medie 578 (33842589)
+          { nume: "NT-proBNP", valori: [[80, 900], [150, 1500], [250, 4000]] },
+          { nume: "D-dimeri", valori: [[1200, 4700], [1500, 5000], [2500, 9000]] }
         ],
         ct: [
           { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
@@ -951,7 +974,10 @@ const CAZURI = [
           { nume: "Leucocite", valori: [[13500, 20000], [14000, 21000], [17000, 27000]] },
           { nume: "Hemoglobină", valori: [[14.5, 17.5], [13.5, 17], [12, 16]] },
           { nume: "Uree", valori: [[48, 80], [55, 100], [80, 160]] },
-          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] }
+          { nume: "Creatinină", valori: [[1.1, 1.8], [1.3, 2.4], [1.8, 3.6]] },
+          // aprobat de autor: insuficiență cardiacă cunoscută, 3.423 la o boală acută (PMID 33477268); forma severă (42827233)
+          { nume: "NT-proBNP", valori: [[1500, 6000], [3000, 12000], [6000, 25000]] },
+          { nume: "D-dimeri", valori: [[1200, 4700], [1500, 5000], [2500, 9000]] }
         ],
         ct: [
           { stadii: [0], sansa: 0.85, concludent: true, text: "Pancreas mărit și neomogen, cu lichid peripancreatic în cantitate mare. Lichid pleural în stânga. Fără gaz liber." },  // aprobat de autor
@@ -1031,7 +1057,10 @@ const CAZURI = [
         { nume: "Amilază", valori: [[30, 140], [40, 220], [50, 300]] },
         { nume: "Uree", valori: [[25, 60], [45, 100], [80, 170]] },
         { nume: "Potasiu", valori: [[3, 4.2], [2.9, 4.1], [2.8, 5.2]] },
-        { nume: "Clor", valori: [[92, 103], [89, 101], [86, 102]] }
+        { nume: "Clor", valori: [[92, 103], [89, 101], [86, 102]] },
+        // aprobat de autor: la fel la ambele forme, ca să nu o trădeze; D-dimeri 670 fără ischemie, 1.430 cu ischemie (PMID 38976662); NT-proBNP după vârstă (41143903)
+        { nume: "NT-proBNP", valori: [[50, 500], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[200, 1500], [500, 2500], [1300, 6000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.45, concludent: true, text: "Anse subțiri destinse, cu peristaltică de luptă." },
@@ -1172,7 +1201,10 @@ const CAZURI = [
         { nume: "Clor", valori: [[82, 90], [77, 85], [74, 84]] },
         { nume: "CRP", valori: [[2, 25], [5, 50], [20, 110]] },
         { nume: "Cetone în urină", valori: [[1, 2.4], [1, 2.6], [1, 3]] },
-        { nume: "Densitate urinară", valori: [[1024, 1032], [1026, 1034], [1028, 1036]] }
+        { nume: "Densitate urinară", valori: [[1024, 1032], [1026, 1034], [1028, 1036]] },
+        // aprobat de autor: NT-proBNP după vârstă (PMID 41143903); D-dimeri ca la ocluzia simplă (38976662)
+        { nume: "NT-proBNP", valori: [[40, 400], [120, 1200], [250, 4000]] },
+        { nume: "D-dimeri", valori: [[200, 1100], [500, 2200], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.65, concludent: true, text: "Stomac mult destins, plin cu lichid și resturi alimentare. Anse intestinale nedestinse. Fără lichid liber." },
@@ -1285,7 +1317,10 @@ const CAZURI = [
         { nume: "Amilază", valori: [[40, 200], [80, 350], [120, 500]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: D-dimeri 3.100, cu jumătate între 1.700 și 5.400 (PMID 40454240); NT-proBNP ca la fibrilația atrială (37320999)
+        { nume: "NT-proBNP", valori: [[300, 2600], [600, 4500], [1500, 9000]] },
+        { nume: "D-dimeri", valori: [[400, 4500], [1200, 8000], [3000, 15000]] }
       ],
       ecg: [   // aprobat de autor
         { stadii: [0, 1, 2], sansa: 1, ritm: "Fibrilație atrială", text: "Fără supradenivelare de ST." }
@@ -1397,7 +1432,10 @@ const CAZURI = [
         { nume: "Amilază", valori: [[30, 190], [40, 250], [50, 320]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: D-dimeri 5.630, cu jumătate între 2.120 și 19.600 (PMID 40322533), deși o sinteză din 2016 îi găsea crescuți la 46% (27021777)
+        { nume: "NT-proBNP", valori: [[80, 450], [200, 1200], [600, 4500]] },
+        { nume: "D-dimeri", valori: [[1000, 9000], [2000, 15000], [3000, 20000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.85, concludent: true, text: "Aortă abdominală de 7 cm. Retroperitoneul nu se poate evalua." },
@@ -1497,7 +1535,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[1, 2.4], [2.4, 4.6], [4.6, 9]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: traumatism izolat (PMID 33413585, 37475021)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[300, 2500], [400, 3000], [800, 5000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.90, concludent: true, text: "eFAST: fără glisaj pleural pe dreapta. Fără lichid în abdomen. Fără lichid în pericard." },
@@ -1625,7 +1666,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[1.3, 2.8], [2.8, 5], [5, 10]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: traumatism izolat (PMID 33413585); sângerare masivă, în medie 12.850 (36376795)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[800, 6000], [1500, 10000], [4000, 20000]] }
       ],
       ecografie: [                       // șansele: aprobate de autor
         { stadii: [0], sansa: 0.90, concludent: true, text: "eFAST: lichid pleural stâng în cantitate medie. Fără lichid în abdomen. Fără lichid în pericard." },
@@ -1752,7 +1796,10 @@ const CAZURI = [
         { nume: "Hemoglobină", valori: [[12, 15.5], [11.5, 15], [11, 14.5]] },
         { nume: "Lactat", valori: [[0.9, 2], [1.8, 3.6], [3.6, 7]] },
         { nume: "pH", valori: [[7.36, 7.44], [7.28, 7.38], [7.08, 7.26]] },   // hipoventilație: acidoză respiratorie
-        { nume: "Bicarbonat", valori: [[22, 27], [22, 28], [20, 27]] }
+        { nume: "Bicarbonat", valori: [[22, 27], [22, 28], [20, 27]] },
+        // aprobat de autor: D-dimeri 1.170, cu jumătate între 400 și 4.350 (PMID 37475021); NT-proBNP după vârstă (41143903)
+        { nume: "NT-proBNP", valori: [[20, 250], [50, 500], [150, 2500]] },
+        { nume: "D-dimeri", valori: [[600, 4500], [1000, 6000], [2000, 9000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.7, concludent: false, text: "eFAST: glisaj pleural prezent pe ambele părți. Fără lichid pleural sau abdominal. Fără lichid în pericard." },
@@ -1840,7 +1887,10 @@ const CAZURI = [
         { nume: "ALT", valori: [[100, 550], [220, 1100], [280, 1400]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: ca la splină (PMID 33413585, 41945855)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[1000, 8000], [2000, 14000], [5000, 30000]] }
       ],
       ecografie: [                       // lămurește cazul la 50%, stabil și agravat (decizia autorului)
         { stadii: [0], sansa: 0.5, concludent: true, text: "eFAST: zonă neomogenă în lobul hepatic drept, cu puțin lichid perihepatic. Fără pneumotorax. Fără lichid în pericard." },
@@ -1935,7 +1985,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[2, 3.8], [3.8, 6.5], [6.5, 13]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: politraumatism grav, D-dimeri 24.500, cu jumătate între 8.800 și 62.400 (PMID 30819212); instabili, 43.300 (33209332)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[5000, 35000], [8000, 45000], [15000, 80000]] }
       ],
       ecografie: [                       // ruptura de splină se vede la peste 75% dintre pacienții stabili (decizia autorului)
         { stadii: [0], sansa: 0.8, concludent: true, text: "eFAST: fără glisaj pleural în stânga, lichid pleural stâng. Splină neomogenă, cu contur neregulat, și lichid perisplenic. Fără lichid în pericard." },
@@ -2040,7 +2093,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[1.3, 2.8], [2.8, 5], [5, 10]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: la traumatismele penetrante, D-dimerii sunt de câteva ori mai mici decât la cele închise (PMID 40642615)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[200, 2000], [600, 4000], [2000, 12000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.6, concludent: false, text: "eFAST: puțin lichid pleural stâng, glisaj absent la vârf. Lichid perisplenic fin. Fără lichid în pericard." },
@@ -2121,7 +2177,7 @@ const CAZURI = [
   {
     id: "infarct",
     indiciu: {
-      intai: ["ecg", "analize"], ajung: "Enzime cardiace",
+      intai: ["ecg", "analize"], ajung: "Enzime cardiace", enzime: true,
       context: "Durerea este în partea de sus a abdomenului, dar abdomenul este moale, iar pacientul este palid și transpirat. O durere care vine de la inimă se poate simți și aici, nu numai în piept.",
       tratament: "Problema este la inimă, nu în abdomen, iar pacientul trebuie preluat imediat de cardiolog.",
       cuECG: {                           // cerut de autor; textele sunt aprobate de autor
@@ -2172,7 +2228,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[1, 2.4], [2.4, 5], [5, 10]] },
         { nume: "Uree", valori: [[18, 45], [20, 50], [25, 60]] },
         { nume: "Creatinină", valori: [[0.7, 1.2], [0.8, 1.4], [1, 1.8]] },
-        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] }
+        { nume: "CRP", valori: [[1, 10], [1, 15], [2, 25]] },
+        // aprobat de autor: la sosire, NT-proBNP este încă mic: 89, respectiv 160 (PMID 32657561, 43224196); D-dimeri normali la 69% (34422138)
+        { nume: "NT-proBNP", valori: [[40, 400], [300, 2500], [1500, 9000]] },
+        { nume: "D-dimeri", valori: [[200, 800], [400, 1800], [900, 4500]] }
       ],
       ecg: [   // aprobat de autor
         { stadii: [0], sansa: 0.9, concludent: true, text: "Supradenivelare de ST în DII, DIII și aVF, cu subdenivelare în DI și aVL." },
@@ -2225,7 +2284,7 @@ const CAZURI = [
   {
     id: "insuficienta-cardiaca",
     indiciu: {
-      intai: ["eco", "rx"], rx: ["torace"], doar: true,
+      intai: ["eco", "rx"], rx: ["torace"], doar: true, enzime: true,
       context: "Pe lângă durerea din dreapta, pacientul are ficatul mărit și gleznele umflate. Toate acestea pot apărea atunci când inima pompează slab, iar sângele stagnează în ficat și în picioare.",
       tratament: "Ficatul doare din cauza sângelui care stagnează în el. De fapt, inima este cea care trebuie tratată, la cardiologie sau la medicina internă."
     },
@@ -2264,7 +2323,10 @@ const CAZURI = [
         { nume: "Uree", valori: [[40, 90], [60, 130], [90, 190]] },
         { nume: "Creatinină", valori: [[1, 1.8], [1.4, 2.6], [2, 4]] },
         { nume: "Leucocite", valori: [[5500, 10500], [6500, 12000], [8000, 15000]] },
-        { nume: "CRP", valori: [[3, 25], [8, 45], [15, 80]] }
+        { nume: "CRP", valori: [[3, 25], [8, 45], [15, 80]] },
+        // aprobat de autor: NT-proBNP 4.466 și D-dimeri 1.600, la o vârstă medie de 75 de ani (PMID 34441860)
+        { nume: "NT-proBNP", valori: [[1800, 8000], [3500, 15000], [5000, 25000]] },
+        { nume: "D-dimeri", valori: [[400, 2600], [800, 4500], [1500, 9000]] }
       ],
       ecg: [   // aprobat de autor
         { stadii: [0, 1, 2], sansa: 1, text: "Hipertrofie ventriculară stângă, modificări nespecifice de ST-T." }
@@ -2367,7 +2429,9 @@ const CAZURI = [
         { nume: "Creatinină", valori: [[1.1, 1.8], [1.4, 2.6], [2, 4]] },
         { nume: "Amilază", valori: [[60, 250], [80, 320], [100, 400]] },
         { nume: "Lactat", valori: [[1.2, 2.8], [2, 4], [4, 8]] },
-        { nume: "Clor", valori: [[91, 99], [91, 99], [90, 99]] }
+        { nume: "Clor", valori: [[91, 99], [91, 99], [90, 99]] },
+        // aprobat de autor: D-dimeri în medie 2.830, doar 38 de pacienți (PMID 33277786)
+        { nume: "D-dimeri", valori: [[200, 1800], [600, 3200], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.7, concludent: false, text: "Stomac plin cu lichid. Fără lichid în abdomen. Colecist fără modificări." },
@@ -2451,7 +2515,10 @@ const CAZURI = [
       analize: [
         { nume: "Leucocite", valori: [[13000, 20000], [16000, 25000], [18000, 30000]] },
         { nume: "CRP", valori: [[90, 220], [160, 320], [220, 420]] },
-        { nume: "Lactat", valori: [[1, 2.4], [2.2, 4.2], [4, 8]] }
+        { nume: "Lactat", valori: [[1, 2.4], [2.2, 4.2], [4, 8]] },
+        // aprobat de autor: NT-proBNP 306 la forma simplă, 1.267 la cea complicată (PMID 27596535); D-dimeri 2.074 la forma severă (42919385)
+        { nume: "NT-proBNP", valori: [[80, 700], [300, 2200], [900, 6000]] },
+        { nume: "D-dimeri", valori: [[350, 1600], [800, 3000], [1500, 6000]] }
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.6, concludent: true, text: "Colecist fără calculi, cu perete subțire. Condensare la baza dreaptă, cu puțin lichid pleural." },
@@ -2725,7 +2792,9 @@ const CAZURI = [
         { nume: "Lactat", valori: [[0.6, 1.6], [1.6, 3], [4, 8]] },
         { nume: "Uree", valori: [[18, 42], [60, 110], [80, 150]] },
         { nume: "Lipază", valori: [[15, 65], [20, 80], [25, 110]] },
-        { nume: "CRP", valori: [[1, 9], [2, 15], [4, 30]] }
+        { nume: "CRP", valori: [[1, 9], [2, 15], [4, 30]] },
+        // aprobat de autor: la sângerarea din ulcer, D-dimerii sunt mici la 75% (PMID 42847958); la critic, estimare
+        { nume: "D-dimeri", valori: [[150, 700], [200, 1500], [600, 4000]] }
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.75, concludent: false, text: "Colecist fără calculi, căi biliare nedilatate. Pancreas fără modificări. Fără lichid liber." },
@@ -2819,7 +2888,9 @@ const CAZURI = [
         { nume: "Creatinină", valori: [[0.7, 1.3], [1.2, 2], [1.8, 3.4]] },
         { nume: "Leucocite în urină", valori: [[50, 200], [80, 250], [80, 250]] },
         { nume: "Hematii în urină", valori: [[3, 20], [5, 30], [5, 30]] },
-        { nume: "Nitriți în urină", valori: [[0.2, 1], [0.2, 1], [0.2, 1]] }
+        { nume: "Nitriți în urină", valori: [[0.2, 1], [0.2, 1], [0.2, 1]] },
+        // aprobat de autor: D-dimeri 1.249, cu jumătate între 777 și 1.831 (PMID 42041326)
+        { nume: "D-dimeri", valori: [[250, 1300], [500, 2200], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.7, concludent: false, text: "Rinichi drept ușor mărit, fără dilatarea căilor urinare. Colecist fără calculi, cu perete subțire. Fără lichid liber." },
@@ -2993,7 +3064,9 @@ const CAZURI = [
         { nume: "AST", valori: [[15, 38], [20, 100], [40, 240]] },
         { nume: "ALT", valori: [[12, 40], [20, 120], [40, 260]] },
         { nume: "GGT", valori: [[12, 55], [30, 200], [80, 380]] },
-        { nume: "Fosfatază alcalină", valori: [[45, 110], [60, 180], [100, 300]] }
+        { nume: "Fosfatază alcalină", valori: [[45, 110], [60, 180], [100, 300]] },
+        // aprobat de autor: după agravare, ca la colecistită (PMID 39757162)
+        { nume: "D-dimeri", valori: [[150, 700], [300, 1600], [1500, 6500]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.85, concludent: true, text: "Colecist cu calculi mobili, perete de 2 mm, fără lichid în jur, nedureros la apăsarea cu sonda. Cale biliară principală de 4 mm." },
@@ -3075,7 +3148,9 @@ const CAZURI = [
     investigatie: {
       analize: [
         { nume: "Leucocite", valori: [[5000, 9500], [9000, 14500], [16000, 25000]] },
-        { nume: "Lactat", valori: [[0.6, 1.6], [1, 2.4], [4, 8]] }
+        { nume: "Lactat", valori: [[0.6, 1.6], [1, 2.4], [4, 8]] },
+        // aprobat de autor: NT-proBNP după vârstă (PMID 41143903)
+        { nume: "NT-proBNP", valori: [[20, 300], [80, 900], [250, 4000]] }
       ],
       ecografie: [
         { stadii: [0], sansa: 0.85, concludent: true, text: "Defect de perete inghinal, prin care iese grăsime la tuse și se reduce. Fără ansă în sac. Anse de calibru normal." },
@@ -3172,7 +3247,10 @@ const CAZURI = [
         { nume: "Lactat", valori: [[0.7, 1.8], [1.6, 3], [4, 8]] },
         { nume: "AST", valori: [[15, 38], [15, 40], [20, 70]] },
         { nume: "ALT", valori: [[12, 40], [12, 42], [15, 60]] },
-        { nume: "CRP", valori: [[1, 8], [2, 15], [3, 25]] }
+        { nume: "CRP", valori: [[1, 8], [2, 15], [3, 25]] },
+        // aprobat de autor: după un traumatism, D-dimerii sunt crescuți la 80% (PMID 35775666)
+        { nume: "NT-proBNP", valori: [[15, 120], [20, 180], [30, 300]] },
+        { nume: "D-dimeri", valori: [[300, 1800], [500, 2200], [1500, 6500]] }
       ],
       ecografie: [                       // ecografia fără lichid nu exclude o leziune de organ; CT-ul lămurește cazul
         { stadii: [0], sansa: 0.7, concludent: false, text: "eFAST: fără lichid liber. Fără pneumotorax. Fără lichid în pericard." },

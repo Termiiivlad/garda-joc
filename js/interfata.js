@@ -490,15 +490,17 @@
   const cheieImagine = (p, i) => p.id + ":imagine:" + i;
   const cheieECG = (p, i) => p.id + ":ecg:" + i;
   const cheieAnalize = (p, a) => p.id + ":" + a.panou + ":" + a.gata;
+  // Doar ultima recoltare a fiecărui panou este pe ecran; cea pe care a înlocuit-o nu mai poate fi citită, deci nu mai e nouă.
+  const analizeleDeAcum = (p) => p.analize.filter((a, i) => a.sosite && !p.analize.some((b, k) => k > i && b.sosite && b.panou === a.panou));
   // Ce rezultate evidențiate are pacientul, pe nume: o linie în fișă, care duce la ele.
   function anuntaNoutatile(p) {
     const nume = p.rezultate.flatMap((x, i) => stinse.has(cheieImagine(p, i)) ? [] : [numeRezultat(x)])
-      .concat(p.ecg.flatMap((x, i) => x.sosit && !stinse.has(cheieECG(p, i)) ? ["ECG"] : []), p.analize.filter((a) => a.sosite && !stinse.has(cheieAnalize(p, a))).map((a) => a.panou));
+      .concat(p.ecg.flatMap((x, i) => x.sosit && !stinse.has(cheieECG(p, i)) ? ["ECG"] : []), analizeleDeAcum(p).filter((a) => !stinse.has(cheieAnalize(p, a))).map((a) => a.panou));
     return nume.length && !p.final ? '<button type="button" class="noutati" data-noutati data-cheie="noutati">' + pictograma("investigatii") + "<span>" + (nume.length === 1 ? "Rezultat nou: " : "Rezultate noi: ") +
       curat(nume.map((x) => x === "ECG" || x.startsWith("CT") ? x : peMic(x)).join(", ")) + "</span>" + pictograma("inainte", 20) + "</button>" : "";
   }
   const cheileRezultatelor = (p) => p.rezultate.map((x, i) => cheieImagine(p, i))
-    .concat(p.ecg.flatMap((x, i) => x.sosit ? [cheieECG(p, i)] : []), p.analize.filter((a) => a.sosite).map((a) => cheieAnalize(p, a)));
+    .concat(p.ecg.flatMap((x, i) => x.sosit ? [cheieECG(p, i)] : []), analizeleDeAcum(p).map((a) => cheieAnalize(p, a)));
   const necitite = (p) => p.final ? 0 : cheileRezultatelor(p).filter((x) => !vazute.has(x)).length;
   const areNoutati = (p) => necitite(p) > 0;
   // Pe telefon, fișa se vede doar după ce e deschisă din listă.
@@ -720,9 +722,9 @@
   // „altele”: pictograma, ce stă la dreapta, clasa, dacă se ține apăsat.
   function buton(p, ordin, titlu, detaliu, altele) {
     const x = altele || {}, motiv = refuzul(p, ordin), date = curat(JSON.stringify(ordin));
-    const [scurt, rest] = motiv ? desparte(motiv) : [detaliu, ""];
-    return '<button type="button" class="ordin ' + (x.clasa || "") + '" data-ordin="' + date + '" data-cheie="o:' + date + '"' + (x.tine ? " data-tine" : "") + (x.ascuns ? " hidden" : "") + (motiv ? " disabled" : "") + ">" +
-      (x.semn ? pictograma(x.semn, 26) : "") + "<span><b>" + curat(titlu) + "</b>" + (scurt && !x.faraDetalii ? "<small>" + curat(scurt + (rest ? " " + rest : "")) + "</small>" : "") + "</span>" + (x.dreapta && !motiv ? "<em>" + curat(x.dreapta) + "</em>" : "") + "</button>";
+    const [scurt, rest] = motiv ? desparte(motiv) : [detaliu, ""], lacat = motiv && x.lacat;
+    return '<button type="button" class="ordin ' + (x.clasa || "") + (lacat ? " blocat" : "") + '" data-ordin="' + date + '" data-cheie="o:' + date + '"' + (x.tine ? " data-tine" : "") + (x.ascuns ? " hidden" : "") + (motiv ? " disabled" : "") + ">" +
+      (x.semn ? pictograma(x.semn, 26) : "") + "<span><b>" + curat(titlu) + "</b>" + (scurt && !x.faraDetalii ? "<small>" + curat(scurt + (rest ? " " + rest : "")) + "</small>" : "") + "</span>" + (lacat ? "<em>" + pictograma("lacat", 18) + "Blocat</em>" : x.dreapta && !motiv ? "<em>" + curat(x.dreapta) + "</em>" : "") + "</button>";
   }
 
   const numeRezultat = (x) => x.tip === "rx" ? "Radiografii" : x.tip === "ctn" ? stare.reguli.aparate.ct.nativ : stare.reguli.aparate[x.tip].investigatie;
@@ -737,13 +739,14 @@
   // „inainte” este recoltarea precedentă a aceluiași panou: valoarea ei și ora, fără nicio interpretare.
   const doarCifra = (v) => v.valoare.split(" ")[0];
   function valoare(v, inainte) {
-    const x = explica() && EXPLICATII.analize[v.nume];
+    const x = EXPLICATII.analize[v.nume];
     const veche = inainte && inainte.valori.find((y) => y.nume === v.nume);
     const deDinainte = veche ? '<small class="inainte">' + curat(doarCifra(veche)) + " la " + ora(inainte.gata) + "</small>" : "";
-    const cifre = "<b>" + curat(doarCifra(v)) + "</b>" + curat(v.valoare.slice(doarCifra(v).length));
-    if (!x) return "<div><dt>" + curat(v.nume) + "</dt><dd>" + cifre + deDinainte + "</dd></div>";
     const zecimale = /,(\d+)/.exec(v.valoare);   // se compară ce se vede, nu valoarea dinainte de rotunjire
     const iesit = abaterea(x, Number(v.numar.toFixed(zecimale ? zecimale[1].length : 0)));
+    const cifre = "<b>" + curat(doarCifra(v)) + "</b>" + curat(v.valoare.slice(doarCifra(v).length));
+    // La orice nivel, ce iese din limite se vede dintr-o privire (cerut de autor); cuvintele și intervalele apar doar la Ușor.
+    if (!explica()) return "<div><dt>" + curat(v.nume) + "</dt><dd" + (iesit ? ' class="iesit"' : "") + ">" + cifre + (iesit ? '<span class="doar-auzit">, în afara limitelor normale</span>' : "") + deDinainte + "</dd></div>";
     return "<div><dt>" + butonLamurire("analiza:" + v.nume, v.nume) + '<small><span class="doar-auzit">normal </span>' + normalul(x).replace("normal ", "") + "</small></dt><dd" + (iesit ? ' class="iesit"' : "") + ">" + cifre +
       (iesit && !x.negativ ? "<small>" + iesit + "</small>" : "") + deDinainte + "</dd></div>";
   }
@@ -780,8 +783,10 @@
     if (p.stabilizatPana > stare.minut && !p.final) fapte.push(rand("Echilibrare", "Efectul ține până la " + ora(p.stabilizatPana) + (p.stabilizatFaraSange ? ", dar este mai slab: pacientul are nevoie de mai mult sânge." : ".")));
     consulturile(p).forEach(([titlu, text, m]) => fapte.push(rand(titlu, text, laOra(m))));
     const investigatii = p.rezultate.map((x, i) => [numeRezultat(x), cheieImagine(p, i), x.minut]).concat(p.ecg.flatMap((x, i) => x.sosit ? [["ECG", cheieECG(p, i), x.cerut]] : []));
-    const sosite = p.analize.filter((a) => a.sosite), ultima = sosite[sosite.length - 1];
-    if (ultima) investigatii.push(["Analize de sânge și urină", cheieAnalize(p, ultima), ultima.gata]);
+    Object.values(stare.reguli.recoltari).forEach((x) => {
+      const ultima = p.analize.filter((a) => a.sosite && x.panouri.includes(a.panou)).pop();
+      if (ultima) investigatii.push([x.nume, cheieAnalize(p, ultima), ultima.gata]);
+    });
     investigatii.sort((a, b) => b[2] - a[2]).forEach((x) => fapte.push(spre(...x)));
     return fapte.length ? '<div class="titlu"><h2>Până acum</h2></div><div class="card">' + fapte.join("") + "</div>" : "";
   }
@@ -895,7 +900,13 @@
     const imagine = (tip) => {
       const nativ = tip === "ctn", a = nativ ? "ct" : tip, nume = nativ ? r.aparate.ct.nativ : r.aparate[a].investigatie;
       return buton(p, Object.assign({ tip: "investigheaza", aparat: a }, nativ ? { nativ: true } : {}), p.rezultate.some((x) => x.tip === tip) ? "Repetă: " + (a === "ct" ? nume : peMic(nume)) : nume,
-        r.aparate[a].durata + " min" + (nativ ? ", fără să aștepți creatinina" : ""), { semn: a, dreapta: starea(a), clasa: "rand" });
+        r.aparate[a].durata + " min" + (nativ ? ", fără să aștepți creatinina" : ""), { semn: a, dreapta: starea(a), clasa: "rand", lacat: tip === "ct" });   // cel cu contrast se vede bine și cât așteaptă creatinina (cerut de autor)
+    };
+    // Trei cereri separate (cerute de autor), aceleași la orice pacient.
+    const analize = (ce, semn, detalii) => {
+      const x = r.recoltari[ce];
+      const panouri = r.panouri.filter((y) => x.panouri.includes(y.nume)), durate = panouri.map((y) => y.durata), [min, max] = [Math.min(...durate), Math.max(...durate)];
+      return buton(p, { tip: "analize", ce: ce }, p.analize.some((a) => x.panouri.includes(a.panou)) ? "Repetă: " + peMic(x.nume) : x.nume, detalii(panouri), { semn: semn, dreapta: (min === max ? "" : min + "–") + max + " min", clasa: "rand" });
     };
     const radiografii = { tip: "radiografiaza", regiuni: regiuni }, rx = refuzul(p, radiografii);
     const minuteRx = r.aparate.rx.transport + regiuni.reduce((t, x) => t + r.aparate.rx.regiuni[x], 0);
@@ -905,8 +916,10 @@
         '<div class="regiuni" role="group" aria-label="Regiunile">' + Object.keys(r.aparate.rx.regiuni).map((x) => '<button type="button" data-regiune="' + x + '" data-cheie="g:' + x + '" aria-pressed="' + regiuni.includes(x) + '">' + cuMare(x) + "</button>").join("") +
         buton(p, radiografii, "Cere, " + minuteRx + " min", "", { clasa: "actiune", faraDetalii: true }) + "</div></div></div>" : "") +
       '<h3 class="titlu-mic">La pat, fără să întrerupi altceva</h3><div class="card">' +
-      buton(p, { tip: "analize" }, p.analize.length ? "Repetă analizele" : "Analize de sânge și urină", "Recoltarea ține " + r.durataRecoltare + " min. Gazometria vine prima, în " + r.panouri[0].durata + " min", { semn: "sange", clasa: "rand" }) +
-      buton(p, { tip: "ecg" }, p.ecg.length ? "Repetă ECG" : "ECG", "Rezultatul vine în " + r.ecg.durata + " min", { semn: "ecg", clasa: "rand" }) + "</div>";
+      analize("sange", "sange", (lista) => lista.map((x, i) => i ? peMic(x.nume) : x.nume).join(", ")) +
+      analize("enzime", "inima", (lista) => lista[0].analize.map((x) => x.nume).join(", ").replace(/-/g, "\u2011")) +
+      buton(p, { tip: "ecg" }, p.ecg.length ? "Repetă ECG" : "ECG", "", { semn: "ecg", dreapta: r.ecg.durata + " min", clasa: "rand" }) +
+      analize("urina", "urina", () => "") + "</div>";
   }
 
   function foaiaConsult(p) {

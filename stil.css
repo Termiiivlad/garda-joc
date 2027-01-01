@@ -318,6 +318,7 @@ small { font-size: 1em; }
 .rezultat dd b { font: 700 1.15rem/1.1 var(--cifre); font-variant-numeric: tabular-nums; color: var(--cerneala); }
 .rezultat dd small { display: block; font-size: .82rem; }
 .rezultat .iesit b, .rezultat .iesit small:not(.inainte) { color: var(--chihlimbar); }
+.rezultat .iesit b { padding: 1px 6px; border-radius: 6px; background: var(--chihlimbar-fond); font-weight: 800; }
 .rezultat dt small { display: block; font-size: .82rem; white-space: nowrap; }
 .pe-drum { display: flex; align-items: center; gap: 12px; padding: 11px 16px; color: var(--cerneala-slaba); }
 .pe-drum b { color: var(--cerneala); }
@@ -344,6 +345,10 @@ small { font-size: 1em; }
 .ordin > .pic { color: var(--verde); }
 .ordin:disabled { color: var(--cerneala-slaba); }
 .ordin:disabled > .pic { color: var(--contur); }
+/* Blocat deocamdată, dar la fel de vizibil ca restul; motivul stă sub nume. */
+.ordin.blocat { color: var(--cerneala); }
+.ordin.blocat > .pic { color: var(--cerneala-slaba); }
+.ordin.blocat em { display: flex; align-items: center; gap: 5px; color: var(--cerneala-slaba); }
 .ordin.rand { width: 100%; min-height: 64px; padding: 10px 16px; border-radius: 0; border-top: 1px solid var(--linie); }
 .ordin.rand:first-child { border-top: 0; }
 .ordin.rand b { font-size: 1.06rem; }

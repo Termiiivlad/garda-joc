@@ -20,7 +20,7 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 <p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin toate instrumentele, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacienții care au nevoie de tine stau primii în listă, iar cei critici au un card roșu. Fișa începe cu semnele vitale, motivul prezentării și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
-  <li><b>Investighează.</b> Ceri ecografie, CT cu sau fără contrast, radiografii, analize de sânge și de urină sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi. Tu decizi ce înseamnă.</li>
+  <li><b>Investighează.</b> Ceri ecografie, CT cu sau fără contrast, radiografii, analize de sânge, enzime cardiace, sumar de urină sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi, iar analizele ieșite din limitele normale sunt evidențiate. Tu decizi ce înseamnă.</li>
   <li><b>Cere consult, dacă nu e un caz chirurgical.</b> Specialitatea potrivită preia pacientul, iar cazul e rezolvat. Cât vine consultantul, poți începe echilibrarea.</li>
   <li><b>Îndreaptă o apăsare greșită.</b> Un consult, o investigație, o echilibrare sau o internare în curs se poate opri din fișă, cu butonul „Renunță”.</li>
   <li><b>Pune diagnosticul prezumtiv.</b> Fără el nu poți opera. Îl poți schimba oricând până la operație.</li>
@@ -102,6 +102,7 @@ ${lista([
     "Dacă echipa e deja în sală, o poți împărți pentru încă o operație. O operație mare făcută cu jumătate din echipă durează mai mult și are riscuri mai mari.",
     "Există un ecograf, un CT și o sală de radiologie. Pacienții așteaptă la coadă în ordinea în care îi trimiți; orice alt ordin, în afară de analize și ECG, îi scoate de la coadă.",
     "CT-ul se poate face cu contrast sau fără. Cel fără contrast nu așteaptă nicio analiză și arată bine aerul, sângele adunat, pietrele, fracturile și intestinul umflat. Nu arată dacă un vas este astupat, dacă un organ este rupt sau dacă sângerează chiar acum.",  // aprobat de autor
+    "Analizele de sânge, enzimele cardiace și sumarul de urină se cer separat. Recoltarea ține pacientul " + (r.durataRecoltare === 1 ? "un minut" : r.durataRecoltare + " minute") + ", o singură dată dacă le ceri în același minut.",
     "Un CT fără contrast, la un caz care cerea contrast, scade punctajul cazului cu " + la100(r.scor.ctFaraContrast) + ". Dacă după el faci și CT-ul cu contrast, scade doar cu " + la100(r.scor.ctFaraContrast * r.scor.ctContrastDupa) + ".",
     "La un pacient stabil, CT-ul cu contrast se face după ce vin ureea și creatinina, iar peste " + r.aparate.ct.creatininaMaxima + " mg/dL creatinină nu se face. Nu le aștepți la un pacient instabil sau dacă suspectezi ischemie mezenterică, anevrism rupt ori traumatism abdominal.",
     "Un CT neclar, repetat curând, arată același lucru. După " + r.aparate.ct.repetaNeclar / 60 + " ore, un CT nou poate lămuri cazul.",

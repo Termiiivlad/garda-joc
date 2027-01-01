@@ -73,7 +73,7 @@ const REGULI = {
   pregatireSala: 20,                     // după fiecare operație
 
   /*
-    Analizele: cinci panouri, recoltate odată. „durata” (minute) este stabilită de autor; la urină, aprobată de autor.
+    Analizele: cinci panouri, în trei cereri separate (cerut de autor): sânge, enzime cardiace, urină. „durata” (minute) este stabilită de autor; la urină, aprobată de autor.
     Toți pacienții primesc aceleași analize, ca lista lor să nu trădeze boala.
     valori: [minim, maxim] pentru stabil, agravat, critic. Un caz le poate înlocui în cazuri.js.
     parteDin: valorile sunt o fracțiune din altă analiză (bilirubina directă, din cea totală).
@@ -96,7 +96,11 @@ const REGULI = {
     ] },
     { nume: "Enzime cardiace", durata: 10, analize: [
       { nume: "Troponină", unitate: "ng/L", pas: 1, valori: [[2, 14], [6, 35], [20, 120]] },
-      { nume: "CK-MB", unitate: "U/L", pas: 1, valori: [[5, 22], [8, 30], [12, 45]] }
+      { nume: "CK-MB", unitate: "U/L", pas: 1, valori: [[5, 22], [8, 30], [12, 45]] },
+      // Cerute de autor. La oameni sănătoși, NT-proBNP sub 145 (PMID 42070996), iar peste 70 de ani, medianele sunt 116–437 (41143903); în șocul septic, mediana 2.727 (38744896).
+      { nume: "NT-proBNP", unitate: "pg/mL", pas: 1, valori: [[20, 180], [60, 700], [250, 4000]] },                  // aprobat de autor
+      // În urgență, la pacienții fără cheaguri, mediana D-dimerilor este 450, cu jumătate dintre ei între 260 și 1.030 (PMC10988841)
+      { nume: "D-dimeri", unitate: "ng/mL", pas: 10, valori: [[150, 700], [500, 2200], [1500, 6500]] }               // aprobat de autor
     ] },
     { nume: "Biochimie", durata: 30, analize: [
       { nume: "AST", unitate: "U/L", pas: 1, valori: [[12, 40], [18, 70], [40, 220]] },
@@ -115,7 +119,7 @@ const REGULI = {
       { nume: "CRP", unitate: "mg/L", pas: 1, valori: [[2, 40], [30, 140], [80, 260]] },
       { nume: "INR", unitate: "", pas: 0.1, valori: [[0.9, 1.2], [1, 1.3], [1.1, 1.6]] }                             // aprobat de autor
     ] },
-    // Sumarul de urină (cerut de autor). Se cere odată cu analizele de sânge.
+    // Sumarul de urină (cerut de autor). Se cere separat de analizele de sânge.
     { nume: "Sumar de urină", durata: 20, analize: [                                                              // tot panoul: aprobat de autor
       { nume: "Leucocite în urină", unitate: "/câmp", pas: 1, valori: [[0, 5], [0, 8], [1, 10]] },
       { nume: "Hematii în urină", unitate: "/câmp", pas: 1, valori: [[0, 3], [0, 5], [0, 8]] },
@@ -126,6 +130,13 @@ const REGULI = {
       { nume: "Densitate urinară", unitate: "", pas: 1, valori: [[1010, 1025], [1015, 1030], [1018, 1034]] }
     ] }
   ],
+
+  // Ce se cere odată (cerut de autor). Cele cerute în același minut se recoltează împreună, deci țin pacientul un singur minut (aprobat de autor).
+  recoltari: {
+    sange: { nume: "Analize de sânge", articulat: "analizele de sânge", recoltat: "analize de sânge recoltate", panouri: ["Gazometrie", "Hemogramă", "Biochimie"] },
+    enzime: { nume: "Enzime cardiace", articulat: "enzimele cardiace", recoltat: "enzime cardiace recoltate", panouri: ["Enzime cardiace"] },
+    urina: { nume: "Sumar de urină", articulat: "sumarul de urină", recoltat: "urină recoltată pentru sumar", panouri: ["Sumar de urină"] }
+  },
 
   /*
     ECG: la pat, la cerere, oricând în afară de sală; nu blochează nimic. Se descrie traseul, nu diagnosticul.
