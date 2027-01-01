@@ -7,6 +7,7 @@ const REGULI = {
   // Garda
   oraStart: 8,
   durataGarda: 1440,                     // 24 de ore, 08:00–08:00
+  schimbDeTura: 480,                     // cerut de autor: la fiecare 8 ore, garda se oprește la un bilanț scurt, deci la 16:00 și la 00:00
   secundePerMinut: 1.25,                 // secunde reale pentru un minut de gardă (24 de ore = 30 min la 1×)
   viteze: [0.5, 1, 3, 10],               // de câte ori poate merge ceasul mai repede sau mai încet
   vitezaLaNoutati: 0.5,                  // cerută de autor: la un pacient nou sau la un rezultat nou, timpul încetinește singur

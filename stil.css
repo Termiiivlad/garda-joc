@@ -454,6 +454,20 @@ small { font-size: 1em; }
 .seed { padding: 4px 4px 0; font-size: .94rem; color: var(--cerneala-slaba); }
 .seed strong { color: var(--cerneala); user-select: all; }
 .iesire { background: var(--foaie); }
+.tura { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 0; border-radius: 24px; background: var(--foaie); color: var(--cerneala); overflow-y: auto; }
+.tura[open] { display: grid; gap: 14px; }
+.tura::backdrop { background: var(--umbra); }
+.tura h2 { font-size: 1.5rem; }
+.tura-scor { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--fond); }
+.tura-scor b { font: 800 3.4rem/.9 var(--cifre); font-variant-numeric: tabular-nums; }
+.tura ul { margin: 0; padding: 0; list-style: none; }
+.tura li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linie); }
+.tura li:first-child { border-top: 0; }
+.tura li small { color: var(--cerneala-slaba); font-size: .9em; }
+.tura li b { font-variant-numeric: tabular-nums; }
+.tura .intreg { white-space: nowrap; }
+/* Pe ecranele mici, butoanele rămân mereu la vedere. */
+.tura-butoane { position: sticky; bottom: -24px; display: grid; gap: 10px; margin-bottom: -24px; padding: 8px 0 24px; background: var(--foaie); }
 .bifa { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 2px; font-size: .95rem; cursor: pointer; }
 .bifa input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--verde); }
 .in-tutorial .bifa { display: none; }

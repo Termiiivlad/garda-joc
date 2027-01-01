@@ -2160,6 +2160,20 @@ const Motor = (function () {
     return k === salvare.ordine.length && stare.minut === salvare.minut && control(stare) === salvare.control ? stare : null;
   }
 
+  // Bilanțul de la schimbul de tură; null în restul timpului. La sfârșitul gărzii este debriefingul, deci garda scurtă nu îl are.
+  // Scorul ține doar de cazurile încheiate, iar despre celelalte nu spune nimic în plus față de listă.
+  function tura(stare) {
+    const la = stare.reguli.schimbDeTura;
+    if (!la || !stare.minut || stare.minut % la || stare.minut >= stare.reguli.durataGarda) return null;
+    const sositi = stare.pacienti.filter((p) => p.loc !== "nesosit"), gata = sositi.filter((p) => p.final), restul = sositi.filter((p) => !p.final);
+    const asteapta = restul.filter((p) => p.atentie), lucru = restul.filter((p) => !p.atentie && (p.activitate || p.paralel));
+    return {
+      numar: stare.minut / la, ora: ora(stare, stare.minut), ramase: stare.reguli.durataGarda - stare.minut,
+      incheiate: gata.length, decese: gata.filter((p) => p.loc === "decedat").length, scor: gata.length ? scor({ reguli: stare.reguli, pacienti: gata }) : null,
+      asteapta: asteapta.length, critici: asteapta.filter((p) => p.stadiu === 2).length, lucru: lucru.length, supraveghere: restul.length - asteapta.length - lucru.length
+    };
+  }
+
   // Nimeni de tratat: nimeni în UPU, nicio investigație sau operație în curs, nimeni care așteaptă o decizie.
   const nimeniDeTratat = (stare) => stare.pacienti.every((p) => p.loc === "nesosit" || p.final || (p.loc !== "upu" && !p.atentie && !p.activitate && !p.paralel));
 
@@ -2185,7 +2199,7 @@ const Motor = (function () {
     ).join("\n") + "\n";
   }
 
-  return { salveaza, reia, raport, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, executa, avanseaza, scor, debriefing };
+  return { salveaza, reia, raport, tura, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, executa, avanseaza, scor, debriefing };
 })();
 
 if (typeof module !== "undefined") module.exports = Motor;

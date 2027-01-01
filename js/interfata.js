@@ -243,6 +243,27 @@
     puneViteza(1);
     if (inPauza) puneP(true);
     salveazaPartida();
+    if (laSchimb()) deschideTura();   // cine a ieșit la schimbul de tură găsește același bilanț
+  }
+
+  // Schimbul de tură: garda se oprește la un bilanț scurt. Închis cu Escape sau cu „înapoi”, timpul rămâne pe pauză.
+  const laSchimb = () => !tutorial && Motor.tura(stare);
+  function deschideTura() {
+    const t = laSchimb(), rand = (nume, n, detalii) => n ? "<li><span>" + nume + (detalii ? " <small>" + detalii + "</small>" : "") + "</span><b>" + n + "</b></li>" : "";
+    if (!pauza) puneP(true);
+    inchideLamurirea();
+    $("tura").innerHTML = '<h2 id="t-tura">' + (["Prima tură", "A doua tură"][t.numar - 1] || "Tura a " + t.numar + "-a") + ' <span class="intreg">s-a încheiat</span></h2><p>Este ora ' + t.ora + ". Mai sunt " + cat(t.ramase / 60, "oră", "ore") + " de gardă.</p>" +
+      (t.scor === null ? '<p class="tura-scor"><span>Niciun caz încheiat până acum, deci nu ai încă un scor.</span></p>'
+        : '<p class="tura-scor"><b>' + t.scor + "</b><span>din 100, " + (t.incheiate === 1 ? "la singurul caz încheiat" : "la cele " + cat(t.incheiate, "caz încheiat", "cazuri încheiate")) + " până acum</span></p>") +
+      "<ul>" + rand("Cazuri încheiate", t.incheiate, t.decese ? "dintre care " + cat(t.decese, "deces", "decese") : "") + rand("Așteaptă decizia ta", t.asteapta, t.critici ? (t.critici === 1 ? "unul critic" : t.critici + " critici") : "") +
+      rand("În lucru", t.lucru) + rand("Sub supraveghere", t.supraveghere) + "</ul>" +
+      '<p class="nota">' + (t.incheiate && t.asteapta + t.lucru + t.supraveghere ? "Ceilalți pacienți vor intra și ei în scorul final. " : "") + "Poți face o pauză: garda se păstrează și o continui de aici când vrei.</p>" +
+      '<div class="tura-butoane"><button type="button" class="actiune mare" id="tura-continua">Continuă garda</button><button type="button" class="secundar mare" id="tura-iesi">Salvează și ieși</button></div>';
+    $("tura-continua").onclick = () => { $("tura").close(); puneP(false); };
+    $("tura-iesi").onclick = () => { $("tura").close(); laStart(); };
+    if (!$("tura").open) $("tura").showModal();
+    $("tura").scrollTop = 0;
+    salveazaPartida();
   }
 
   function alegeViteza(valoare) {
@@ -278,7 +299,7 @@
     const inainte = evenimente(), noutatiInainte = noutati();
     const deschis = fisaDeschisa(), stiute = deschis ? cheileRezultatelor(deschis) : [], scrise = stare.jurnal.length;
     let ramase = repede ? SALT_MINUTE : 1;
-    do Motor.avanseaza(stare); while (--ramase && !stare.incheiata && evenimente() === inainte);
+    do Motor.avanseaza(stare); while (--ramase && !stare.incheiata && evenimente() === inainte && !laSchimb());
     if (stare.incheiata) {
       clearInterval(ceas);
       lasaEcranulTreaz(false);
@@ -310,6 +331,7 @@
       deseneaza();
     }
     if (scris) anuntaUltimul();
+    if (laSchimb()) deschideTura();
   }
 
   function puneP(valoare) {
@@ -1390,7 +1412,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("ecran-joc").hidden) inapoiCuUnPas(true);
     else if (e.key === "Escape") inchideLamurirea();
-    if ($("ecran-joc").hidden || e.repeat || e.target.tagName === "INPUT" || e.ctrlKey || e.altKey || e.metaKey) return;
+    if ($("ecran-joc").hidden || $("tura").open || e.repeat || e.target.tagName === "INPUT" || e.ctrlKey || e.altKey || e.metaKey) return;
     const v = [...REGULI.viteze, SALT][Number(e.key) - 1];
     if (tutorial) {   // ca apăsarea pe buton, ca să fie verificată la fel
       const b = e.key.toLowerCase() === "p" ? $("pauza") : v && $("viteze").querySelector('[data-viteza="' + v + '"]');
@@ -1497,7 +1519,8 @@
 
   // Butonul „înapoi” al telefonului: închide explicația, apoi foaia, apoi fișa, apoi iese la început, cu garda salvată.
   function inapoiCuUnPas(doarCeEDeschis) {
-    if (!$("lamurire").hidden) inchideLamurirea();
+    if ($("tura").open) $("tura").close();
+    else if (!$("lamurire").hidden) inchideLamurirea();
     else if (foaie) inchideFoaia();
     else if (doarCeEDeschis) return;
     else if (vedere !== "lista" && $("vederi").offsetParent !== null || vedere === "fisa" && $("inapoi").offsetParent) puneVedere("lista");
