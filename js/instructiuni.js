@@ -115,7 +115,7 @@ ${lista([
     "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
     "La fiecare " + r.schimbDeTura / 60 + " ore din garda întreagă, timpul se oprește la un bilanț scurt: câte cazuri ai încheiat, ce scor ai la ele și câți pacienți te așteaptă. E un loc bun de pauză.",
-    "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas."
+    "Garda se păstrează singură pe acest dispozitiv: dacă închizi jocul, o continui de unde ai rămas. La întoarcere vezi cine te așteaptă și ce rezultate nu ai citit încă, iar timpul stă până îl pornești."
   ])}
 <p class="nota">Cazuri fictive. Valorile medicale sunt orientative, iar jocul nu este un ghid clinic.</p>`;
 };

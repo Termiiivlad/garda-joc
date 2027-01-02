@@ -153,7 +153,7 @@
     if (salvata) {
       const refacuta = reia(salvata);
       if (refacuta) {
-        const asteapta = refacuta.pacienti.filter((p) => p.atentie), critici = asteapta.filter((p) => p.stadiu === 2).length;
+        const asteapta = Motor.grupele(refacuta).asteapta, critici = asteapta.filter((p) => p.stadiu === 2).length;
         $("partida-salvata").innerHTML = '<button type="button" class="continua" id="continua"><span class="continua-ora">' + Motor.ora(refacuta, refacuta.minut) + "</span><span><b>Continuă garda</b><small>" +
           (asteapta.length ? cat(asteapta.length, "pacient te așteaptă", "pacienți te așteaptă") + (critici ? (critici === asteapta.length ? critici === 1 ? " și este critic" : ", toți critici" : critici === 1 ? ", unul este critic" : ", " + critici + " sunt critici") : "") : "Nu te așteaptă nimeni acum") +
           "</small><small>" + curat(cuMare(numeGarda(salvata.seed)) + cuNivel(salvata)) + "</small></span>" + pictograma("inainte") + "</button>";
@@ -252,6 +252,7 @@
     if (inPauza) puneP(true);
     salveazaPartida();
     if (laSchimb()) deschideTura();   // cine a ieșit la schimbul de tură găsește același bilanț
+    else if (inPauza && !tutorial && sositi().length) deschideReluarea();
   }
 
   // Schimbul de tură: garda se oprește la un bilanț scurt. Închis cu Escape sau cu „înapoi”, timpul rămâne pe pauză.
@@ -272,6 +273,32 @@
     $("tura-continua").onclick = () => { $("tura").close(); puneP(false); };
     $("tura-iesi").onclick = iesi;
     if (!$("tura").open) $("tura").showModal();
+    $("tura").scrollTop = 0;
+  }
+
+  // La întoarcerea într-o gardă începută: cine așteaptă, ce se făcea și ce rezultate nu au fost citite. Folosește fereastra bilanțului.
+  // Nu spune nimic în plus față de listă și de jurnal. Timpul stă până alege jucătorul; închisă altfel, rămâne pe pauză.
+  function deschideReluarea() {
+    const g = Motor.grupele(stare), ramase = stare.reguli.durataGarda - stare.minut, [h, min] = [Math.floor(ramase / 60), ramase % 60];
+    const titlu = (text, n) => "<h3>" + text + " <span>" + n + "</span></h3>";
+    const rand = (p, text, detalii) => '<li><button type="button" class="reia-rand' + (p.stadiu === 2 ? " critic" : "") + '" data-reia="' + curat(p.id) + '"><span><b>' + curat(p.nume) + "</b> " + (p.stadiu ? eticheta(p) : "") + (areNoutati(p) ? semnNou("Rezultat nou") : "") + "</span>" +
+      "<span>" + curat(text) + "</span>" + (detalii ? "<small>" + curat(detalii) + "</small>" : "") + "</button></li>";
+    // Ultima însemnare despre pacient, fără numele lui, care e deja deasupra.
+    const ultima = (p) => {
+      const e = stare.jurnal.filter((x) => x.pacient === p.id).pop();
+      return e ? "Ultima însemnare, " + ora(e.minut) + ": " + peMic(e.text.replace(p.nume, "").replace(/^(?:, \d+ (?:de )?ani,|:)?\s*/, "")) : "";
+    };
+    const noi = g.supraveghere.filter(areNoutati), altii = g.supraveghere.filter((p) => !areNoutati(p));
+    $("tura").innerHTML = '<h2 id="t-tura">Ai rămas la ora ' + ora(stare.minut) + "</h2><p>Mai " + (h === 1 || !h && min === 1 ? "este " : "sunt ") + (h ? cat(h, "oră", "ore") + (min ? " și " : "") : "") + (min ? cat(min, "minut", "minute") : "") + " de gardă. Timpul stă până îl pornești.</p>" +
+      (g.asteapta.length ? titlu("Așteaptă decizia ta", g.asteapta.length) + "<ul>" + g.asteapta.map((p) => rand(p, p.motiv, ultima(p))).join("") + "</ul>" : "<p><strong>Nu te așteaptă nimeni acum.</strong> " + urmatorul() + "</p>") +
+      (g.lucru.length ? titlu("În lucru", g.lucru.length) + "<ul>" + g.lucru.map((p) => rand(p, ceFace(p))).join("") + "</ul>" : "") +
+      (g.supraveghere.length ? titlu("Sub supraveghere", g.supraveghere.length) + (noi.length ? "<ul>" + noi.map((p) => rand(p, ceFace(p))).join("") + "</ul>" : "") +
+        (altii.length ? "<p>" + (noi.length ? "Ceilalți: " : "") + curat(altii.map((p) => p.nume).join(", ")) + "</p>" : "") : "") +
+      '<div class="tura-butoane doua"><button type="button" class="actiune mare" id="reia-timpul">Pornește timpul</button><button type="button" class="secundar mare" id="reia-pauza">Rămân pe pauză</button></div>';
+    $("tura").querySelectorAll("[data-reia]").forEach((b) => { b.onclick = () => { $("tura").close(); deschideFisa(b.dataset.reia); }; });
+    $("reia-timpul").onclick = () => { $("tura").close(); puneP(false); };
+    $("reia-pauza").onclick = () => $("tura").close();
+    $("tura").showModal();
     $("tura").scrollTop = 0;
   }
 

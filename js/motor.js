@@ -2262,17 +2262,23 @@ const Motor = (function () {
   const criticLiber = (p) => p.stadiu === 2 && p.loc === "upu" && !p.final && !p.operat && (!p.activitate || laCoada(p));
   const cereDecizie = (p) => p.atentie || criticLiber(p);
 
+  // Pacienții sosiți, după ce se întâmplă cu ei acum: pentru bilanț, pentru pagina de început și pentru ecranul de reluare. Criticii sunt primii.
+  function grupele(stare) {
+    const sositi = stare.pacienti.filter((p) => p.loc !== "nesosit").sort((a, b) => b.stadiu - a.stadiu || a.sosire - b.sosire), restul = sositi.filter((p) => !p.final);
+    const asteapta = restul.filter(cereDecizie), lucru = restul.filter((p) => !cereDecizie(p) && (p.activitate || p.paralel));
+    return { asteapta: asteapta, lucru: lucru, supraveghere: restul.filter((p) => !asteapta.includes(p) && !lucru.includes(p)), gata: sositi.filter((p) => p.final) };
+  }
+
   // Bilanțul de la schimbul de tură; null în restul timpului. La sfârșitul gărzii este debriefingul, deci garda scurtă nu îl are.
   // Scorul ține doar de cazurile încheiate, iar despre celelalte nu spune nimic în plus față de listă.
   function tura(stare) {
     const la = stare.reguli.schimbDeTura;
     if (!la || !stare.minut || stare.minut % la || stare.minut >= stare.reguli.durataGarda) return null;
-    const sositi = stare.pacienti.filter((p) => p.loc !== "nesosit"), gata = sositi.filter((p) => p.final), restul = sositi.filter((p) => !p.final);
-    const asteapta = restul.filter(cereDecizie), lucru = restul.filter((p) => !cereDecizie(p) && (p.activitate || p.paralel));
+    const { asteapta, lucru, supraveghere, gata } = grupele(stare);
     return {
       numar: stare.minut / la, ora: ora(stare, stare.minut), ramase: stare.reguli.durataGarda - stare.minut,
       incheiate: gata.length, decese: gata.filter((p) => p.loc === "decedat").length, scor: gata.length ? scor({ reguli: stare.reguli, pacienti: gata }) : null,
-      asteapta: asteapta.length, critici: asteapta.filter((p) => p.stadiu === 2).length, lucru: lucru.length, supraveghere: restul.length - asteapta.length - lucru.length
+      asteapta: asteapta.length, critici: asteapta.filter((p) => p.stadiu === 2).length, lucru: lucru.length, supraveghere: supraveghere.length
     };
   }
 
@@ -2302,7 +2308,7 @@ const Motor = (function () {
     ).join("\n") + "\n";
   }
 
-  return { salveaza, reia, raport, tura, cereDecizie, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, numeleBolii, executa, avanseaza, scor, debriefing };
+  return { salveaza, reia, raport, tura, grupele, cereDecizie, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, numeleBolii, executa, avanseaza, scor, debriefing };
 })();
 
 if (typeof module !== "undefined") module.exports = Motor;
