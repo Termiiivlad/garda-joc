@@ -103,20 +103,21 @@ const REGULI = {
       { nume: "D-dimeri", unitate: "ng/mL", pas: 10, valori: [[150, 700], [500, 2200], [1500, 6500]] }               // aprobat de autor
     ] },
     { nume: "Biochimie", durata: 30, analize: [
-      { nume: "AST", unitate: "U/L", pas: 1, valori: [[12, 40], [18, 70], [40, 220]] },
-      { nume: "ALT", unitate: "U/L", pas: 1, valori: [[10, 42], [15, 70], [35, 200]] },
+      // aprobat de autor: peOra, cu cât se poate schimba valoarea într-o oră, după ce pacientul s-a agravat sau s-a ameliorat
+      { nume: "AST", unitate: "U/L", pas: 1, peOra: 150, valori: [[12, 40], [18, 70], [40, 220]] },
+      { nume: "ALT", unitate: "U/L", pas: 1, peOra: 150, valori: [[10, 42], [15, 70], [35, 200]] },
       { nume: "GGT", unitate: "U/L", pas: 1, valori: [[10, 55], [12, 70], [20, 110]] },
       { nume: "Fosfatază alcalină", unitate: "U/L", pas: 1, valori: [[40, 120], [45, 130], [50, 160]] },
-      { nume: "Uree", unitate: "mg/dL", pas: 1, valori: [[18, 45], [30, 75], [60, 150]] },
-      { nume: "Creatinină", unitate: "mg/dL", pas: 0.1, valori: [[0.6, 1.2], [1, 1.9], [1.6, 3.4]] },
+      { nume: "Uree", unitate: "mg/dL", pas: 1, peOra: 5, valori: [[18, 45], [30, 75], [60, 150]] },
+      { nume: "Creatinină", unitate: "mg/dL", pas: 0.1, peOra: 0.1, valori: [[0.6, 1.2], [1, 1.9], [1.6, 3.4]] },
       { nume: "Sodiu", unitate: "mmol/L", pas: 1, valori: [[135, 144], [132, 143], [129, 146]] },
       { nume: "Potasiu", unitate: "mmol/L", pas: 0.1, valori: [[3.6, 4.8], [3.4, 5], [3.3, 5.8]] },
       { nume: "Clor", unitate: "mmol/L", pas: 1, sub: "Sodiu", valori: [[33, 39], [33, 39], [33, 39]] },                // legat de sodiu ca gaura anionică să cuprindă lactatul
-      { nume: "Bilirubină totală", unitate: "mg/dL", pas: 0.1, valori: [[0.3, 1.2], [0.4, 1.6], [0.6, 2.4]] },
+      { nume: "Bilirubină totală", unitate: "mg/dL", pas: 0.1, peOra: 0.3, valori: [[0.3, 1.2], [0.4, 1.6], [0.6, 2.4]] },
       { nume: "Bilirubină directă", unitate: "mg/dL", pas: 0.01, parteDin: "Bilirubină totală", valori: [[0.15, 0.35], [0.2, 0.45], [0.25, 0.55]] },
       { nume: "Amilază", unitate: "U/L", pas: 1, valori: [[30, 100], [35, 140], [45, 220]] },
       { nume: "Lipază", unitate: "U/L", pas: 1, valori: [[15, 70], [20, 120], [30, 200]] },
-      { nume: "CRP", unitate: "mg/L", pas: 1, valori: [[2, 40], [30, 140], [80, 260]] },
+      { nume: "CRP", unitate: "mg/L", pas: 1, peOra: 10, valori: [[2, 40], [30, 140], [80, 260]] },
       { nume: "INR", unitate: "", pas: 0.1, valori: [[0.9, 1.2], [1, 1.3], [1.1, 1.6]] }                             // aprobat de autor
     ] },
     // Sumarul de urină (cerut de autor). Se cere separat de analizele de sânge.
@@ -170,6 +171,7 @@ const REGULI = {
     echipa: "partiala" dacă operația pentru acest diagnostic o poate face și echipa parțială.
     sangerare: true la bolile care sângerează. Contează doar în debriefing: împărțirea echipei pentru ele nu e o greșeală. Lista: aprobată de autor.
   */
+  // „cautare”: prescurtările și cuvintele după care se mai găsește un diagnostic. Apar doar la căutare. Aprobate de autor.
   diagnostice: [
     { grup: "Generic", lista: [
       { id: "abdomen-acut", nume: "Abdomen acut", echipa: "partiala" },   // decizia autorului: poate începe; o operație mare o preia echipa completă
@@ -182,17 +184,17 @@ const REGULI = {
     ] },
     { grup: "Abdomen", lista: [
       { id: "abces", nume: "Abces perianal", echipa: "partiala" },
-      { id: "anevrism", nume: "Anevrism de aortă rupt", echipa: "completa", sangerare: true },
+      { id: "anevrism", nume: "Anevrism de aortă rupt", cautare: ["AAA"], echipa: "completa", sangerare: true },
       { id: "apendicita", nume: "Apendicită acută", echipa: "partiala" },
       { id: "colecistita", nume: "Colecistită acută", echipa: "completa" },
-      { id: "colica-biliara", nume: "Colică biliară", echipa: "completa" },
+      { id: "colica-biliara", nume: "Colică biliară", cautare: ["litiază", "calcul"], echipa: "completa" },
       { id: "hernie-reductibila", nume: "Hernie care se reduce", echipa: "partiala" },
       { id: "hernie", nume: "Hernie ireductibilă sau strangulată", echipa: "partiala" },
       { id: "ischemie", nume: "Ischemie mezenterică", echipa: "completa" },
-      { id: "ocluzie", nume: "Ocluzie intestinală", echipa: "partiala" },
+      { id: "ocluzie", nume: "Ocluzie intestinală", cautare: ["ileus"], echipa: "partiala" },
       { id: "pancreatita", nume: "Pancreatită acută", echipa: "completa" },
       { id: "stenoza", nume: "Stenoză digestivă înaltă", echipa: "completa" },
-      { id: "ulcer-perforat", nume: "Ulcer perforat", echipa: "completa" }
+      { id: "ulcer-perforat", nume: "Ulcer perforat", cautare: ["perforație"], echipa: "completa" }
     ] },
     { grup: "Traumă", lista: [
       { id: "contuzie-hepatica", nume: "Contuzie hepatică", echipa: "completa", sangerare: true },
@@ -206,14 +208,14 @@ const REGULI = {
     ] },
     { grup: "Medical", lista: [
       { id: "nechirurgical", nume: "Fără patologie chirurgicală", echipa: "completa" },
-      { id: "cetoacidoza", nume: "Cetoacidoză diabetică", echipa: "completa" },
-      { id: "cistita", nume: "Cistită", echipa: "completa" },
-      { id: "colica-renala", nume: "Colică renală", echipa: "completa" },
+      { id: "cetoacidoza", nume: "Cetoacidoză diabetică", cautare: ["CAD"], echipa: "completa" },
+      { id: "cistita", nume: "Cistită", cautare: ["ITU"], echipa: "completa" },
+      { id: "colica-renala", nume: "Colică renală", cautare: ["litiază", "calcul"], echipa: "completa" },
       { id: "enterocolita", nume: "Enterocolită infecțioasă", echipa: "completa" },
       { id: "hepatita", nume: "Hepatită acută", echipa: "completa" },
-      { id: "infarct", nume: "Infarct miocardic", echipa: "completa" },
-      { id: "insuficienta-cardiaca", nume: "Insuficiență cardiacă, ficat de stază", echipa: "completa" },
-      { id: "pielonefrita", nume: "Pielonefrită acută", echipa: "completa" },
+      { id: "infarct", nume: "Infarct miocardic", cautare: ["IMA", "STEMI", "NSTEMI", "SCA"], echipa: "completa" },
+      { id: "insuficienta-cardiaca", nume: "Insuficiență cardiacă, ficat de stază", cautare: ["ICC"], echipa: "completa" },
+      { id: "pielonefrita", nume: "Pielonefrită acută", cautare: ["PNA", "ITU"], echipa: "completa" },
       { id: "pneumonie", nume: "Pneumonie bazală", echipa: "completa" },
       { id: "ulcer-duodenal", nume: "Ulcer duodenal necomplicat", echipa: "completa" }
     ] }
@@ -265,7 +267,7 @@ const REGULI = {
   amanari: [30, 60, 120],
   // Renunțarea la un ordin în curs (cerută de autor; regula și valorile, aprobate de autor). Timpul trecut rămâne pierdut.
   anulare: {
-    gratuit: 2,                          // minute de la început: până atunci nu scade puncte, iar sângele se întoarce în stoc
+    gratuit: 2,                          // minute de la început: până atunci nu scade puncte, iar sângele pentru echilibrare nu s-a luat încă din stoc
     pleurostoma: 5                       // de la acest minut drenul e montat și nu se mai poate renunța
   },
 

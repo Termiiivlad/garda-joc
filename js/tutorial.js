@@ -1,5 +1,5 @@
 /*
-  TUTORIALUL: o gardă scurtă, cu 5 pacienți simpli, în care jucătorul încearcă pe rând toate instrumentele jocului.
+  TUTORIALUL: o gardă scurtă, cu 5 pacienți simpli, în care jucătorul încearcă pe rând principalele instrumente ale jocului.
   Cazurile sunt cele din cazuri.js, cu ore de sosire fixe. Norocul vine din „seed”, ales astfel încât povestea de mai jos să iasă
   exact așa. Dacă o schimbare de valori o strică, testul o spune, iar „node unelte/seed-tutorial.js” caută alt seed.
 
@@ -40,7 +40,7 @@ const TUTORIAL = (() => {
     },
 
     pasi: [
-      { text: "Ești chirurgul de gardă. Vei trata cinci pacienți și vei încerca pe rând toate instrumentele jocului. Fă de fiecare dată ce este conturat cu galben. Cât citești, timpul stă pe loc." },
+      { text: "Ești chirurgul de gardă. Vei trata cinci pacienți și vei încerca pe rând principalele instrumente ale jocului. Fă de fiecare dată ce este conturat cu galben. Cât citești, timpul stă pe loc." },
 
       // ---------------------------------------------------------------- 1. Fișa, analizele, ecografia, viteza
       { pacient: colica, apasa: fisa(colica), text: "A sosit primul pacient. Cei care au nevoie de tine stau mereu primii, la „Așteaptă decizia ta”. Deschide-i fișa." },

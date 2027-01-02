@@ -57,17 +57,19 @@
     descrieNivelul();
   }
   function descrieNivelul() {
-    $("nivel-descriere").textContent = Motor.nivelul(REGULI, nivel).descriere;
+    const deAcum = Motor.nivelul(REGULI, nivel);
+    $("nivel-descriere").textContent = deAcum.descriere;
+    $("ore-scurta").textContent = Motor.ora({ reguli: REGULI }, 0) + "–" + Motor.ora({ reguli: REGULI }, REGULI.gardaScurta.durataGarda) + ", nivel " + peMic(deAcum.nume);
     const g = REGULI.gardaScurta, x = g.niveluri[nivel], [min, max] = (x || g).pacientiPeGarda;
     $("despre-scurta").textContent = "Pentru când nu ai timp de o gardă întreagă: " + (min === max ? max : min + " sau " + max) + " pacienți" + (x ? ", dintre care " + Math.round(x.capcane * max) + " nu arată ca în carte" : "") +
-      ", la nivelul ales mai sus, în cam " + Math.round(g.durataGarda * REGULI.secundePerMinut / 60) + " minute la viteza 1×. Regulile sunt aceleași, dar scorul nu intră în clasament.";
+      ", la nivelul ales, în cam " + Math.round(g.durataGarda * REGULI.secundePerMinut / 60) + " minute la viteza 1×. Regulile sunt aceleași, dar scorul nu intră în clasament.";
   }
   function deseneazaGardaZilei() {
     const azi = seedulZilei();
     const jucate = (citeste(GARZI) || []).filter((g) => g.salvare.seed === azi && Motor.nivelul(REGULI, g.salvare.nivel).id === nivel);
     const activ = !!CLASAMENT.adresa, salvata = citeste(PARTIDA);
     const inLucru = aceeasi(salvata, azi, nivel), inceputa = dejaInceputa(azi, nivel), veche = jucate[jucate.length - 1];
-    $("data-zilei").textContent = numeGarda(azi).replace("garda zilei, ", "").replace(/ \d{4}$/, "");
+    $("data-zilei").textContent = numeGarda(azi).replace("garda zilei, ", "").replace(/ \d{4}$/, "") + ", nivel " + peMic(Motor.nivelul(REGULI, nivel).nume);
     $("garda-zilei").innerHTML = "<p>" +
       (veche ? "Scorul tău" + (veche.prima === false ? "" : " la prima încercare") + ", la acest nivel: <b>" + veche.scor + " din 100</b>."
         : inLucru ? "Ai început-o deja și o poți continua." + (activ && salvata.prima !== false ? " Dacă o iei de la capăt, nu mai intră în clasament." : "")
@@ -94,8 +96,6 @@
     [["la-tutorial", "porneste", "Tutorial"], ["la-instructiuni", "carte", "Instrucțiuni"], ["alta-garda", "cod", "Altă gardă"], ["garzile-tale", "istoric", "Gărzile tale"]].forEach(([id, semn, nume]) => { $(id).innerHTML = pictograma(semn, 23) + nume; });
     const pastrat = citeste(NIVEL);
     if (REGULI.niveluri.some((x) => x.id === pastrat)) nivel = pastrat;
-    const g = REGULI.gardaScurta;
-    $("ore-scurta").textContent = Motor.ora({ reguli: REGULI }, 0) + "–" + Motor.ora({ reguli: REGULI }, g.durataGarda);
     punTema();
     deseneazaNivelurile();
     deseneazaStartul();
@@ -191,6 +191,13 @@
     deseneazaStartul();
   }
 
+  // Singura ieșire din gardă, de oriunde ar fi cerută: dacă browserul nu o poate păstra, se întreabă întâi.
+  function iesi() {
+    if (!salveazaPartida() && !confirm("Garda nu poate fi păstrată pe acest dispozitiv. Dacă ieși, se pierde. Ieși oricum?")) return;
+    if ($("tura").open) $("tura").close();
+    laStart();
+  }
+
   // Ecranul telefonului nu se stinge cât merge garda. Nu orice browser permite asta.
   let treaz = null;
   function lasaEcranulTreaz(da) {
@@ -232,6 +239,7 @@
     vazute = new Set(stare.pacienti.flatMap(cheileRezultatelor).filter((x) => !(ramase || []).includes(x)));
     stinse = new Set(vazute);
     locuri = {};
+    partiVazute.clear();
     $("nesalvat").hidden = true;
     $("anunt").textContent = "";
     $("seed-curent").textContent = stare.seed;
@@ -252,18 +260,19 @@
     const t = laSchimb(), rand = (nume, n, detalii) => n ? "<li><span>" + nume + (detalii ? " <small>" + detalii + "</small>" : "") + "</span><b>" + n + "</b></li>" : "";
     if (!pauza) puneP(true);
     inchideLamurirea();
+    const pastrata = salveazaPartida();
     $("tura").innerHTML = '<h2 id="t-tura">' + (["Prima tură", "A doua tură"][t.numar - 1] || "Tura a " + t.numar + "-a") + ' <span class="intreg">s-a încheiat</span></h2><p>Este ora ' + t.ora + ". Mai sunt " + cat(t.ramase / 60, "oră", "ore") + " de gardă.</p>" +
       (t.scor === null ? '<p class="tura-scor"><span>Niciun caz încheiat până acum, deci nu ai încă un scor.</span></p>'
         : '<p class="tura-scor"><b>' + t.scor + "</b><span>din 100, " + (t.incheiate === 1 ? "la singurul caz încheiat" : "la cele " + cat(t.incheiate, "caz încheiat", "cazuri încheiate")) + " până acum</span></p>") +
       "<ul>" + rand("Cazuri încheiate", t.incheiate, t.decese ? "dintre care " + cat(t.decese, "deces", "decese") : "") + rand("Așteaptă decizia ta", t.asteapta, t.critici ? (t.critici === 1 ? "unul critic" : t.critici + " critici") : "") +
       rand("În lucru", t.lucru) + rand("Sub supraveghere", t.supraveghere) + "</ul>" +
-      '<p class="nota">' + (t.incheiate && t.asteapta + t.lucru + t.supraveghere ? "Ceilalți pacienți vor intra și ei în scorul final. " : "") + "Poți face o pauză: garda se păstrează și o continui de aici când vrei.</p>" +
+      (pastrata ? "" : '<p class="nesalvat">' + $("nesalvat").textContent + "</p>") +
+      (pastrata ? '<p class="nota">' + (t.incheiate && t.asteapta + t.lucru + t.supraveghere ? "Ceilalți pacienți vor intra și ei în scorul final. " : "") + "Poți face o pauză: garda se păstrează și o continui de aici când vrei.</p>" : "") +
       '<div class="tura-butoane"><button type="button" class="actiune mare" id="tura-continua">Continuă garda</button><button type="button" class="secundar mare" id="tura-iesi">Salvează și ieși</button></div>';
     $("tura-continua").onclick = () => { $("tura").close(); puneP(false); };
-    $("tura-iesi").onclick = () => { $("tura").close(); laStart(); };
+    $("tura-iesi").onclick = iesi;
     if (!$("tura").open) $("tura").showModal();
     $("tura").scrollTop = 0;
-    salveazaPartida();
   }
 
   function alegeViteza(valoare) {
@@ -293,7 +302,8 @@
       pornesteCeasul();
       if (!repede) { deseneaza(); return; }
     }
-    const evenimente = () => stare.jurnal.length + stare.pacienti.filter((p) => p.atentie).length;
+    // Sângele dat la echilibrare se scrie în jurnal, dar nu oprește timpul: ține de un ordin deja dat.
+    const evenimente = () => stare.jurnal.filter((e) => e.fel !== "ordin").length + stare.pacienti.filter((p) => p.atentie).length;
     // Un pacient nou sau un rezultat nou: imagini, analize, ECG.
     const noutati = () => stare.jurnal.filter((e) => e.fel === "sosire" || e.fel === "analize").length + stare.pacienti.reduce((t, p) => t + p.rezultate.length, 0);
     const inainte = evenimente(), noutatiInainte = noutati();
@@ -510,17 +520,23 @@
     const p = fisaDeschisa();
     if (p) cheileRezultatelor(p).filter((x) => vazute.has(x)).forEach((x) => stinse.add(x));
   }
-  // Un rezultat este citit după ce a stat pe ecran, în partea care se derulează, la două verificări la rând.
-  const PRIVESTE_MS = 600;
-  let peEcran = new Set();
+  // Un rezultat este citit după ce fiecare parte a lui a stat pe ecran la două verificări la rând, chiar dacă nu toate odată.
+  const PRIVESTE_MS = 600, PARTI = 20;
+  let peEcran = new Map();          // ce părți se vedeau la verificarea dinainte
+  const partiVazute = new Map();    // ce părți s-au văzut destul, de când a sosit rezultatul
   function urmaresteCititul() {
-    if (!stare || document.hidden || foaie || !$("lamurire").hidden || !fisaDeschisa()) { peEcran = new Set(); return; }
+    if (!stare || document.hidden || foaie || $("tura").open || !$("lamurire").hidden || !fisaDeschisa()) { peEcran = new Map(); return; }
     const { top: sus, bottom: jos } = $("f-corp").getBoundingClientRect();
-    const acum = new Set(Array.from($("f-rezultate").querySelectorAll(".proaspat[data-rezultat]")).filter((e) => {
-      const r = e.getBoundingClientRect(), seVede = Math.min(r.bottom, jos) - Math.max(r.top, sus);
-      return r.height && seVede >= Math.min(r.height, jos - sus) * .6;
-    }).map((e) => e.dataset.rezultat));
-    const noi = Array.from(acum).filter((x) => peEcran.has(x) && !vazute.has(x));
+    const acum = new Map(Array.from($("f-rezultate").querySelectorAll(".proaspat[data-rezultat]")).map((e) => {
+      const r = e.getBoundingClientRect(), mijloc = (i) => r.top + (i + .5) * r.height / PARTI;
+      return [e.dataset.rezultat, Array.from({ length: PARTI }, (_, i) => i).filter((i) => r.height && mijloc(i) >= sus && mijloc(i) <= jos)];
+    }));
+    const noi = Array.from(acum.keys()).filter((x) => {
+      const stiute = partiVazute.get(x) || new Set(), inainte = peEcran.get(x) || [];
+      acum.get(x).filter((i) => inainte.includes(i)).forEach((i) => stiute.add(i));
+      partiVazute.set(x, stiute);
+      return stiute.size === PARTI && !vazute.has(x);
+    });
     peEcran = acum;
     if (!noi.length) return;
     noi.forEach((x) => vazute.add(x));
@@ -542,10 +558,10 @@
       return "La coadă la " + nume + ", locul " + (Motor.coada(stare, p.activitate.aparat).indexOf(p) + 1);
     }
     if (p.activitate) {
-      const siLichide = p.paralel ? ", stabilizare până la " + ora(p.paralel.pana) : "";
+      const siLichide = p.paralel ? ", echilibrare până la " + ora(p.paralel.pana) : "";
       const pana = " până la " + ora(sfarsitul(p));
       return {
-        stabilizeaza: "Stabilizare" + pana,
+        stabilizeaza: "Echilibrare" + pana,
         consult: "Consult de " + peMic(REGULI.consulturi[p.activitate.specialitate] || " ") + pana,
         dreneaza: "Pleurostomă" + pana,
         sonda: (stare.reguli.sonde[p.activitate.fel] || {}).nume + pana,
@@ -558,10 +574,13 @@
     if (p.atentie) return loc + ": așteaptă decizia ta";
     if (Motor.eMonitorizat(p)) return loc + ", monitorizare până la " + ora(p.reevaluare);
     if (p.reevaluare !== null) return loc + ", reevaluare la " + ora(p.reevaluare);
+    const vin = p.analize.filter((a) => !a.sosite).concat(p.ecg.filter((x) => !x.sosit)).map((x) => x.gata);
+    if (p.loc === "upu" && vin.length) return loc + ", primul rezultat la " + ora(Math.min(...vin));
     return loc + ", fără operație";
   }
   const LOCURI = { upu: "UPU", pat: "Secție", ati: "ATI" };
   const sfarsitul = (p) => p.activitate.estimat || p.activitate.pana;
+  const orelePeRand = (lista) => lista.map(sfarsitul).sort((a, b) => a - b).map(ora);   // după minute, nu după text: 23:50 este înainte de 00:20
 
   // ---------------------------------------------------------------- Lista
 
@@ -583,7 +602,7 @@
     const s = Motor.tablou(stare, p).semne, deCand = stare.minut - p.sosire;
     return butonPacient(p, "critic atentie", numele(p) + eticheta(p) + '<span class="pacient-motiv">' + curat(p.motiv) + "</span>" +
       '<span class="pacient-valori">' + [[s.TA, "TA"], [s.AV, "AV"], [s.SpO2 + "%", "SpO2"]].map(([a, b]) => "<span><b>" + a + "</b> " + b + "</span>").join("") + "</span>" +
-      '<span class="pacient-stare">' + (p.loc === "upu" ? "În UPU de " + (deCand < 60 ? deCand + " min" : Math.floor(deCand / 60) + " h " + deCand % 60 + " min") : p.loc === "ati" ? "La ATI" : "Pe secție") + "</span>" + (areNoutati(p) ? semnNou("Rezultat nou") : ""));
+      '<span class="pacient-stare">' + (p.loc === "upu" ? "În UPU de " + (deCand < 60 ? deCand + " min" : Math.floor(deCand / 60) + " h " + deCand % 60 + " min") + (p.atentie ? "" : ". " + curat(ceFace(p).replace(/^UPU, ./, (x) => x.slice(5).toUpperCase()))) : p.loc === "ati" ? "La ATI" : "Pe secție") + "</span>" + (areNoutati(p) ? semnNou("Rezultat nou") : ""));
   }
   function randLucru(p) {
     const laCoada = p.activitate.faza === "coada", text = ceFace(p);
@@ -602,7 +621,7 @@
 
   function deseneazaLista() {
     const toti = sositi().sort((a, b) => b.stadiu - a.stadiu || a.sosire - b.sosire);
-    const asteapta = toti.filter((p) => p.atentie), restul = toti.filter((p) => !p.atentie);
+    const asteapta = toti.filter(Motor.cereDecizie), restul = toti.filter((p) => !Motor.cereDecizie(p));
     const lucru = restul.filter((p) => !p.final && p.activitate).sort((a, b) => (a.activitate.faza === "coada") - (b.activitate.faza === "coada") || sfarsitul(a) - sfarsitul(b));
     const linistiti = restul.filter((p) => !p.final && !p.activitate), gata = restul.filter((p) => p.final).sort((a, b) => b.final.minut - a.final.minut);
     const titlu = (text, n) => '<div class="titlu"><h2>' + text + "</h2><span>" + n + "</span></div>";
@@ -644,11 +663,11 @@
     $("ramas").textContent = pauza ? "timpul stă" : repede ? "timpul sare înainte" : "mai sunt " + (ramase >= 60 ? Math.floor(ramase / 60) + " h" + (ramase % 60 ? " " + ramase % 60 + " min" : "") : ramase + " min");
     $("ziua").setAttribute("aria-label", "Progresul gărzii: " + Math.round(100 * stare.minut / total) + "%");
     pune($("ziua"), (total > 720 ? '<i class="noaptea" style="left:' + loc(720) + '"></i>' : "") + '<i class="trecut" style="width:' + loc(stare.minut) + '"></i>' +
-      sositi().map((p) => '<i class="sosire' + (p.atentie ? " asteapta" : "") + '" style="left:' + loc(p.sosire) + '"></i>').join("") + '<i class="acum" style="left:' + loc(stare.minut) + '"></i>');
+      sositi().map((p) => '<i class="sosire' + (Motor.cereDecizie(p) ? " asteapta" : "") + '" style="left:' + loc(p.sosire) + '"></i>').join("") + '<i class="acum" style="left:' + loc(stare.minut) + '"></i>');
   }
 
   function deseneazaVederile() {
-    const asteapta = stare.pacienti.filter((p) => p.atentie).length;
+    const asteapta = stare.pacienti.filter(Motor.cereDecizie).length;
     const cati = asteapta ? '<b class="cati" aria-label="' + asteapta + ' așteaptă o decizie">' + asteapta + "</b>" : "";
     $("ecran-joc").dataset.vedere = vedere;
     pune($("vederi"), [["lista", "Pacienți", "pacienti"], ["resurse", "Spital", "spital"], ["jurnal", "Jurnal", "jurnal"]].map(([id, nume, semn]) =>
@@ -663,7 +682,7 @@
       pune($("ultimul"), "<time>" + ora(e.minut) + "</time> <span>" + curat(e.text) + "</span>");
     }
     // Pacienții critici care așteaptă o decizie rămân anunțați, orice s-ar întâmpla între timp. În listă sunt deja primii, iar cel cu fișa deschisă are antetul lui.
-    const critici = stare.pacienti.filter((p) => p.atentie && p.stadiu === 2 && !(vedere === "fisa" && p.id === ales));
+    const critici = stare.pacienti.filter((p) => Motor.cereDecizie(p) && p.stadiu === 2 && !(vedere === "fisa" && p.id === ales));
     [["critici", vedere === "resurse" || vedere === "jurnal"], ["f-critici", vedere === "fisa"]].forEach(([id, aici]) => {
       $(id).hidden = !critici.length || !aici;
       if (!critici.length) return;
@@ -777,7 +796,7 @@
     const agravat = p.prezumtiv && !p.activitate && p.agravari.some((a) => a.minut >= p.prezumtiv.minut);
     if (sePoate || dg) fapte.push(rand("Diagnostic prezumtiv", dg ? curat(dg) + ", la " + ora(p.prezumtiv.minut) + "." + (sePoate && agravat ? " De atunci s-a agravat: poți schimba diagnosticul, repeta investigațiile sau opera." : "") : "Nu l-ai ales încă",
       sePoate ? '<button type="button" class="legatura" data-rubrica="diagnostic" data-cheie="f:diagnostic">' + (dg ? "Schimbă" : "Alege") + "</button>" : ""));
-    if (p.diagnosticat) fapte.push(rand("Diagnostic la operație: " + peMic(p.caz.diagnostic), curat(p.operatie.op.nume) + "."));
+    if (p.diagnosticat) fapte.push(rand("Diagnostic la operație: " + peMic(Motor.numeleBolii(p)), curat(p.operatie.op.nume) + "."));
     if (p.dren !== null) fapte.push(rand("Pleurostomă", cuTermeni(p.evacuat || "Nu se evacuează aer sau sânge în cantitate semnificativă."), laOra(p.dren)));
     Object.keys(p.sonde).forEach((fel) => fapte.push(rand(stare.reguli.sonde[fel].nume, cuTermeni(p.sonde[fel].rezultat), laOra(p.sonde[fel].minut))));
     if (p.stabilizatPana > stare.minut && !p.final) fapte.push(rand("Echilibrare", "Efectul ține până la " + ora(p.stabilizatPana) + (p.stabilizatFaraSange ? ", dar este mai slab: pacientul are nevoie de mai mult sânge." : ".")));
@@ -791,7 +810,7 @@
     return fapte.length ? '<div class="titlu"><h2>Până acum</h2></div><div class="card">' + fapte.join("") + "</div>" : "";
   }
   const consulturile = (p) => p.consulturi.slice().reverse().map((x) => ["Consult, " + peMic(REGULI.consulturi[x.specialitate]),
-    curat(x.preluat ? "Pacient preluat. Diagnostic: " + peMic(p.caz.diagnostic) + "." : x.raspuns || "Nu este un caz pentru această specialitate. Pacientul rămâne în grija ta."), x.minut]);
+    curat(x.preluat ? "Pacient preluat. Diagnostic: " + peMic(Motor.numeleBolii(p)) + "." : x.raspuns || "Nu este un caz pentru această specialitate. Pacientul rămâne în grija ta."), x.minut]);
 
   // Cât pacientul e la o investigație, la consult sau în sală: ce se întâmplă și cât mai ține.
   // Fiecare ordin care se mai poate opri are butonul lui, și în foi, ca o apăsare greșită să se îndrepte pe loc. În tutorial lipsește.
@@ -802,7 +821,7 @@
   // Întrebarea dinainte spune ce se pierde.
   const intrebareaAnularii = (x) => "Renunți la " + x.nume + "? " + (x.coada ? "Pacientul își pierde locul la coadă. Nu scade puncte."
     : (x.minute ? (x.minute === 1 ? "Minutul trecut rămâne pierdut." : "Cele " + cat(x.minute, "minut", "minute") + " trecute rămân pierdute.") + " " : "") +
-      (x.sange ? "Sângele cerut (" + x.sange + " U) " + (x.gratuit ? "se întoarce în stoc. " : "este pierdut. ") : "") +
+      (x.sange ? "Sângele dat (" + x.sange + " U) este pierdut. " : "") +
       (x.gratuit ? "Nu scade puncte." : "Scade " + Math.round(100 * REGULI.scor.anulare) + "% din punctele cazului."));
   const inCurs = (p) => '<div class="card in-curs"><b>' + curat(ceFace(p)) + "</b>" + (p.activitate.faza === "coada" ? "<p>Orice alt ordin, în afară de analize și ECG, îl scoate de la coadă.</p>" : progres(p.activitate.start, sfarsitul(p))) + renunta(p) + "</div>";
 
@@ -861,6 +880,7 @@
       pune($("r-" + id).querySelector(".ajutor"), listaLamuriri(id, nume));
     });
     $("fundal").hidden = !foaie;
+    ["f-file", "f-corp", "f-actiuni"].forEach((x) => { $(x).inert = !!foaie; });   // ce e sub foaie nu se atinge nici cu tasta Tab
     if (foaie) $("fisa").style.setProperty("--sub-semne", $("f-cap").offsetHeight + $("f-critici").offsetHeight + "px");   // foaia se oprește sub semnele vitale
     if (p) filtreazaDiagnosticele();
   }
@@ -941,12 +961,13 @@
       '<p class="gol" hidden>Niciun diagnostic nu se potrivește.</p>';
   }
   const simplu = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const prescurtarile = (id) => stare.reguli.diagnostice.flatMap((g) => g.lista).find((x) => x.id === id).cautare || [];
   function filtreazaDiagnosticele() {
     const cauta = simplu($("cauta").value.trim());
     let vazut = 0;
     $("c-diagnostic").querySelectorAll("[data-din]").forEach((g) => {
       let aici = 0;
-      g.querySelectorAll("[data-diagnostic]").forEach((b) => { b.hidden = cauta ? !simplu(b.textContent).includes(cauta) : !!grupAles && g.dataset.din !== grupAles; if (!b.hidden) aici++; });
+      g.querySelectorAll("[data-diagnostic]").forEach((b) => { b.hidden = cauta ? !simplu(b.textContent).includes(cauta) && !prescurtarile(b.dataset.diagnostic).some((x) => simplu(x).startsWith(cauta)) : !!grupAles && g.dataset.din !== grupAles; if (!b.hidden) aici++; });
       g.hidden = !aici;
       vazut += aici;
     });
@@ -975,11 +996,12 @@
       notita("Se fac la pat, fără sală și fără echipă.");
   }
 
+  const dupaGarda = (minute) => stare.minut + minute >= stare.reguli.durataGarda;
   function foaiaDecizie(p) {
     const r = stare.reguli, res = Motor.resurse(stare), inSala = Motor.operatiiInCurs(stare);
     if (!liber(p)) return ocupat(p, "Decizia se poate lua după ce termină." + (inTimpul(p, "consult") ? " Până atunci, poți începe echilibrarea, din Manevre." : ""));
     const dg = Motor.diagnosticul(stare, p);
-    const ocupata = inSala.map((x) => ora(sfarsitul(x))).sort();
+    const ocupata = orelePeRand(inSala);
     const echipa = inSala.length === 2 ? "Echipa: în sală, împărțită, până la " + ocupata[0] + " și " + ocupata[1] + "." : inSala.length ? "Echipa: în sală până la " + ocupata[0] + "." : "Echipa este liberă.";
     const operatie = (x, detaliu) => buton(p, { tip: "opereaza", echipa: x }, "Intervenție chirurgicală – echipa " + (x === "completa" ? "completă" : "parțială"), detaliu, { semn: "decizie", clasa: "rand", tine: true });
     const locuri = (n) => n ? cat(n, "loc liber", "locuri libere") : "niciun loc liber";
@@ -990,9 +1012,11 @@
       '<div class="card">' + operatie("completa", p.rezultate.length || p.stadiu > 0 ? "Poate face orice operație." : "Fără imagistică, riscul este mai mare, dacă nu e un caz evident clinic.") + operatie("partiala", detaliuPartiala(p)) +
         buton(p, { tip: "interneaza", loc: "ati" }, "Internare ATI", "Fără operație, " + r.durataInternare + " min. " + cuMare(locuri(res.atiLibere)), { semn: "ati", clasa: "rand" }) +
         buton(p, { tip: "interneaza", loc: "pat" }, "Internare secție", "Fără operație, " + r.durataInternare + " min. " + cuMare(locuri(res.paturiLibere)), { semn: "pat", clasa: "rand" }) +
-        buton(p, { tip: "monitorizeaza" }, "Monitorizare " + r.monitorizare / 60 + " ore în UPU", "Te cheamă la " + ora(stare.minut + r.monitorizare) + " sau mai devreme, la un rezultat nou ori dacă starea se schimbă", { semn: "istoric", clasa: "rand" }) +
+        buton(p, { tip: "monitorizeaza" }, "Monitorizare " + r.monitorizare / 60 + " ore în UPU", dupaGarda(r.monitorizare) ? "Garda ta se termină la " + ora(r.durataGarda) + ", înainte de reevaluarea de la " + ora(stare.minut + r.monitorizare) + ". Dacă nu hotărăști altceva până atunci, pacientul rămâne în UPU"
+          : "Te cheamă la " + ora(stare.minut + r.monitorizare) + " sau mai devreme, la un rezultat nou ori dacă starea se schimbă", { semn: "istoric", clasa: "rand" }) +
         buton(p, { tip: "externeaza" }, "Externare", "Pleacă acasă, fără internare și fără consult. Nu mai poate fi adus înapoi", { semn: "casa", clasa: "rand externare" }) + "</div>" +
-      '<div class="amanari"><h3>Amintește-mi în</h3>' + r.amanari.map((m) => buton(p, { tip: "amana", minute: m }, m + " min", "", { clasa: "scurt", faraDetalii: true })).join("") + "</div>";
+      '<div class="amanari"><h3>Amintește-mi în</h3>' + r.amanari.map((m) => buton(p, { tip: "amana", minute: m }, m + " min", "", { clasa: "scurt", faraDetalii: true })).join("") + "</div>" +
+      (r.amanari.some(dupaGarda) ? notita("Garda se termină la " + ora(r.durataGarda) + ". O amintire de după această oră nu mai ajunge la tine.") : "");
   }
 
   // ---------------------------------------------------------------- Spitalul și jurnalul
@@ -1002,7 +1026,7 @@
     $("echipa").textContent = {
       0: () => "Echipa este liberă",
       1: () => (inSala[0].operatie.mod === "completa" ? "Echipa: în sală până la " : "Jumătate din echipă: în sală până la ") + sfarsit(inSala[0]),
-      2: () => "Echipa e împărțită, până la " + inSala.map(sfarsit).sort().join(" și ")
+      2: () => "Echipa e împărțită, până la " + orelePeRand(inSala).join(" și ")
     }[inSala.length]();
     const semne = (plin, total, clasa) => '<span class="semne-stoc ' + clasa + '" aria-hidden="true">' + Array.from({ length: total }, (_, i) => "<i" + (i < plin ? ' class="plin"' : "") + "></i>").join("") + "</span>";
     const stoc = (nume, plin, total, clasa) => '<div class="stocul' + (plin ? "" : " epuizat") + '"><span>' + nume + "</span><span><b>" + plin + "</b> din " + total + "</span>" + semne(plin, total, clasa) + "</div>";
@@ -1313,12 +1337,13 @@
 
     const pacientul = (p) => '<details class="card dosar" id="dosar-' + curat(p.id) + '"><summary><span><b>' + curat(p.nume) + "</b><small>" + curat(p.diagnostic) + '</small></span><span class="puncte-caz">' + puncte(p) + "</span>" + pictograma("mai", 20) + "</summary>" +
       '<div class="dosar-corp"><p><b>' + curat(p.rezultat) + "</b></p>" +
+      '<p><b>La sosire.</b> ' + cuTermeni(p.laSosire.motiv) + " " + cuTermeni(p.laSosire.examen) + " " + p.laSosire.semne + ".</p>" +
       '<p class="lectie">' + cuTermeni(p.lectie) + "</p>" + (explica() ? "<p>" + curat(EXPLICATII.diagnostice[p.id]) + "</p>" : "") + sursele(p) +
       "<dl><div><dt>Pacient</dt><dd>" + p.varsta + " ani, sosire la " + p.sosire + "</dd></div>" +
       "<div><dt>Diagnostic prezumtiv</dt><dd>" + (p.prezumtive.length ? p.prezumtive.map((x) => curat(x.nume) + " (" + x.ora + ")").join(", apoi ") +
           { corect: ", corect", incomplet: ", incomplet", gresit: ", greșit" }[p.nivelDiagnostic] : "nestabilit") + "</dd></div>" +
       (p.risc ? "<div><dt>Risc asumat</dt><dd>Deces " + p.risc.deces + ", complicații " + p.risc.complicatii + ". Minimul cazului: " + p.risc.decesMinim + ", " + p.risc.complicatiiMinim + ".</dd></div>" : "") +
-      "<div><dt>Evoluție</dt><dd>" + (p.agravari.map((a) => a.ora + " " + a.stadiu.toLowerCase() + " (risc " + Math.round(a.sansa * 100) + "% în " + REGULI.intervalEvolutie + " min)").join("; ") || "Fără agravare") + "</dd></div>" +
+      "<div><dt>Evoluție</dt><dd>" + (p.agravari.map((a) => a.ora + " " + a.stadiu.toLowerCase() + " (risc " + a.risc + " în " + REGULI.intervalEvolutie + " min)").join("; ") || "Fără agravare") + "</dd></div>" +
       p.consulturi.map((x) => "<div><dt>Consult " + peMic(x.nume) + ", " + x.ora + "</dt><dd>" + (x.preluat ? "Preluat" : "Nu preia") + "</dd></div>").join("") +
       p.rezultate.map((x) => "<div><dt>" + numeRezultat(x) + ", " + Motor.ora(stare, x.minut) + "</dt><dd>" + cuTermeni(x.imagine) + (x.concludent ? "" : " (neconcludent)") + "</dd></div>").join("") +
       p.ecg.map((x) => "<div><dt>ECG, " + Motor.ora(stare, x.cerut) + "</dt><dd>" + cuTermeni(x.text) + "</dd></div>").join("") + "</dl>" + recoltarile(p) + "</div></details>";
@@ -1555,9 +1580,7 @@
   });
   ["critici", "f-critici"].forEach((id) => $(id).addEventListener("click", () => deschideFisa($(id).dataset.pacient)));
   window.addEventListener("resize", () => { if (stare && !$("ecran-joc").hidden) deseneaza(); });
-  $("iesire").addEventListener("click", () => {
-    if (salveazaPartida() || confirm("Garda nu poate fi păstrată pe acest dispozitiv. Dacă ieși, se pierde. Ieși oricum?")) laStart();
-  });
+  $("iesire").addEventListener("click", iesi);
   ["la-tutorial", "la-tutorial-intai"].forEach((id) => $(id).addEventListener("click", pornesteTutorialul));
   ["alta-garda", "garzile-tale"].forEach((id) => $(id).addEventListener("click", () => desface(id, $(id).getAttribute("aria-expanded") !== "true")));
   $("tema").addEventListener("click", () => {

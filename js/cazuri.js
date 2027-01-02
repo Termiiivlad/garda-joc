@@ -56,9 +56,12 @@
     cu dupaDren: true;
   - sonde: ce iese pe sonda nazogastrică și pe cea urinară („nazogastrica”, „urinara”), când diferă de textele din reguli.js. „rezultat” este
     un text sau trei, după stadiul în care se montează. Opțional: „indicata: true”, dacă pacientul are nevoie de ea; atunci „deCe” spune
-    motivul, în indiciu și în debriefing, iar „factor” (una sau trei valori) înmulțește șansa de agravare după montare;
+    motivul, în indiciu și în debriefing, iar „factor” (una sau trei valori) înmulțește șansa de agravare după montare.
+    Unde sonda schimbă imaginile, ecografia, CT-ul și radiografiile au variante cu dupaSonda: true (sonda nazogastrică);
   - sex: "F" sau "M", doar dacă boala apare așa numai la un sex. Altfel, textele se potrivesc la amândouă;
   - lamuritDe: panoul de analize care pune singur diagnosticul, fără imagini. Externarea după el nu mai e socotită neclară;
+  - motivClar: la ce variante de „motiv” (0 = prima) ajung motivul și examenul, fără nicio investigație, ca pacientul să plece acasă;
+  - diagnosticAgravat: numele bolii după ce pacientul s-a agravat, dacă devine alta. Apare la preluare, la operație și în debriefing;
   - consultAgravat: la tratament "externare", specialitățile care pot prelua pacientul după ce s-a agravat;
   - evidentClinic: true dacă examenul clinic ajunge pentru indicația de operație;
   - scor: valori proprii acestui caz, în locul celor din reguli.js. O valoare sau trei, pe stadii.
@@ -97,7 +100,7 @@
     semnul lipsește și rămân valorile generale, toată garda.
     Trei intervale [minim, maxim]: stabil, agravat, critic;
   - indiciu: doar pentru nivelul Ușor, pe înțelesul unui nespecialist.
-      intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”, „ctn” = CT fără contrast); listă goală dacă ajunge examenul clinic
+      intai: investigațiile, în ordinea în care le recomandă indiciul („analize”, „ecg”, „rx”, „eco”, „ct”, „ctn” = CT fără contrast, „sonda” = sonda indicată); listă goală dacă ajunge examenul clinic
       rx: ce se radiografiază; ajung: panoul de analize care lămurește singur cazul; enzime: true dacă se cer și enzimele cardiace, pentru că bănuiala este la inimă; loc: „ati” dacă supravegherea se face de la început la ATI
       context: ce spun semnele acestui pacient, fără să numească boala. Apare și la explicațiile cuvintelor.
       arata (opțional): la bolile altor specialități, ce analize din panoul „ajung” arată boala. Înlocuiește „Rezultatele se potrivesc cu …”
@@ -915,7 +918,7 @@ const CAZURI = [
         stadii: [
           { semne: { TA: "115/70", AV: 113, temp: 38.1, SpO2: 93 }, examen: "Durere și apărare în tot etajul abdominal superior. Abdomen destins, fără zgomote intestinale. Respirație rapidă." },  // aprobat de autor
           null,
-          { examen: "Abdomen în tensiune, foarte destins. Presiunea din abdomen, măsurată prin sonda urinară, rămâne la 26 mmHg. Dispnee severă, oligurie." }  // presiunea: aprobată de autor (peste 20, cu suferință de organ, înseamnă sindrom de compartiment)
+          { examen: "Abdomen în tensiune, foarte destins. Presiunea din abdomen, măsurată acum prin vezica urinară, este de 26 mmHg. Dispnee severă, oligurie." }  // textul și presiunea: aprobate de autor (peste 20, cu suferință de organ, înseamnă sindrom de compartiment)
         ],
         sansaAgravare: [0.056, 0.075, 0.049],  // aprobat de autor: la ATI, critică la 13% dintre cei internați până la 18:00 (ținta autorului), la 3% dintre cei sosiți la 02:00
         analize: [                       // aprobat de autor
@@ -1155,7 +1158,7 @@ const CAZURI = [
   {
     id: "stenoza",
     indiciu: {
-      intai: ["analize", "ct"], doar: true,
+      intai: ["sonda", "analize", "ct"], doar: true,   // aprobat de autor: sonda înaintea imaginilor
       neclar: "CT-ul nu a lămurit de tot cazul, dar vărsăturile cu mâncare veche arată că stomacul nu se mai golește.",
       context: "Pacientul varsă mâncare înghițită cu multe ore înainte, iar stomacul este plin și pe nemâncate. Conținutul stomacului nu mai trece în intestin.",
       tratament: {
@@ -1208,24 +1211,34 @@ const CAZURI = [
       ],
       ecografie: [
         { stadii: [0, 1, 2], sansa: 0.65, concludent: true, text: "Stomac mult destins, plin cu lichid și resturi alimentare. Anse intestinale nedestinse. Fără lichid liber." },
-        { stadii: [0, 1, 2], sansa: 0.35, concludent: false, text: "Examinare limitată de gaze. Stomac destins. Fără lichid liber vizibil." }
+        { stadii: [0, 1, 2], sansa: 0.35, concludent: false, text: "Examinare limitată de gaze. Stomac destins. Fără lichid liber vizibil." },
+        // aprobat de autor: textele și șansele de după sondă, la toate investigațiile
+        { stadii: [0, 1, 2], dupaSonda: true, sansa: 0.65, concludent: false, text: "Stomac golit în parte prin sondă, cu resturi alimentare. Anse intestinale nedestinse. Fără lichid liber." },
+        { stadii: [0, 1, 2], dupaSonda: true, sansa: 0.35, concludent: false, text: "Examinare limitată de gaze. Sondă în stomac. Fără lichid liber vizibil." }
       ],
       ct: [
         { stadii: [0], sansa: 0.9, concludent: true, text: "Stomac mult destins, cu resturi alimentare, până la pilor, care are peretele îngroșat. Duoden și anse colabate. Fără gaz liber." },
         { stadii: [0], sansa: 0.1, concludent: false, text: "Stomac destins, cu lichid. Nu se vede clar un obstacol. Fără gaz liber." },
         { stadii: [1], sansa: 1, concludent: true, text: "Stomac care coboară până în pelvis, plin cu resturi alimentare. Pilor cu perete îngroșat, anse colabate. Fără gaz liber." },
-        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0], dupaSonda: true, sansa: 0.9, concludent: true, text: "Sondă în stomac, care este golit în parte și mai conține resturi alimentare. Pilor cu perete îngroșat. Duoden și anse colabate. Fără gaz liber." },
+        { stadii: [0], dupaSonda: true, sansa: 0.1, concludent: false, text: "Sondă în stomac, care este aproape gol. Nu se vede clar un obstacol. Fără gaz liber." },
+        { stadii: [1], dupaSonda: true, sansa: 1, concludent: true, text: "Sondă în stomac, care este golit în parte, dar coboară încă mult în abdomen. Pilor cu perete îngroșat, anse colabate. Fără gaz liber." }
       ],
       ctNativ: [   // aprobat de autor
         { stadii: [0], sansa: 0.85, concludent: true, text: "Stomac mult destins, cu resturi alimentare, până la pilor, care pare îngroșat. Duoden și anse colabate. Fără gaz liber." },
         { stadii: [0], sansa: 0.15, concludent: false, text: "Stomac destins, cu lichid. Nu se vede clar un obstacol. Fără gaz liber." },
         { stadii: [1], sansa: 1, concludent: true, text: "Stomac care coboară până în pelvis, plin cu resturi alimentare, până la pilor, care pare îngroșat. Anse colabate. Fără gaz liber." },
-        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+        { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." },
+        { stadii: [0], dupaSonda: true, sansa: 0.85, concludent: true, text: "Sondă în stomac, care este golit în parte și mai conține resturi alimentare. Pilorul pare îngroșat. Duoden și anse colabate. Fără gaz liber." },
+        { stadii: [0], dupaSonda: true, sansa: 0.15, concludent: false, text: "Sondă în stomac, care este aproape gol. Nu se vede clar un obstacol. Fără gaz liber." },
+        { stadii: [1], dupaSonda: true, sansa: 1, concludent: true, text: "Sondă în stomac, care este golit în parte, dar coboară încă mult în abdomen. Pilorul pare îngroșat. Anse colabate. Fără gaz liber." }
       ]
     },
     radiografii: {
       abdomen: [
-        { stadii: [0, 1, 2], sansa: 1, concludent: false, text: "Un singur nivel hidroaeric mare, în stomac. Foarte puțin gaz în intestin. Fără gaz liber." }
+        { stadii: [0, 1, 2], sansa: 1, concludent: false, text: "Un singur nivel hidroaeric mare, în stomac. Foarte puțin gaz în intestin. Fără gaz liber." },
+        { stadii: [0, 1, 2], dupaSonda: true, sansa: 1, concludent: false, text: "Sondă în stomac, care este mai puțin destins. Foarte puțin gaz în intestin. Fără gaz liber." }
       ]
     },
     sonde: {
@@ -1238,7 +1251,7 @@ const CAZURI = [
           "Se evacuează 3.000 ml de lichid gastric, cu resturi alimentare vechi, fără bilă."
         ]
       },
-      urinara: { rezultat: ["Urină concentrată, cam 25 ml pe oră.", "Urină foarte concentrată, cam 15 ml pe oră.", "Aproape fără urină: 10 ml în prima oră."] }
+      urinara: { rezultat: ["Urină concentrată, cam 25 ml pe oră.", "Urină foarte concentrată, cam 15 ml pe oră.", "Aproape fără urină, sub 10 ml pe oră."] }   // aprobat de autor: ultimul text
     },
     diagnostic: "Stenoză digestivă înaltă, la nivelul pilorului",
     prezumtiv: { corect: "stenoza", acceptabil: ["abdomen-acut", "ocluzie"] },
@@ -1260,7 +1273,7 @@ const CAZURI = [
       riscDeces: 0.08,
       postoperator: "ati"
     },
-    lectie: "Vărsăturile cu mâncare veche, fără bilă, și clapotajul pe nemâncate arată că stomacul nu se golește. Sonda scoate 2–3 litri, iar analizele arată alcaloză, cu clor și potasiu mici. Întâi se golește stomacul și se corectează apa și sărurile, cu ser fiziologic și potasiu. Endoscopia arată apoi dacă este vorba de un ulcer vechi sau de o tumoră, iar operația se face programat."
+    lectie: "Vărsăturile cu mâncare veche, fără bilă, și clapotajul pe nemâncate arată că stomacul nu se golește. Sonda scoate 2–3 litri, iar analizele arată alcaloză, cu clor și potasiu mici. Întâi se golește stomacul și se corectează apa și sărurile, cu ser fiziologic și potasiu. Endoscopia, cu biopsie, arată apoi dacă este vorba de un ulcer vechi sau de o tumoră, iar tratamentul depinde de cauză: medicamente, lărgirea îngustării prin endoscopie sau operație." // aprobat de autor: ultima frază
   },
 
   {
@@ -2661,6 +2674,7 @@ const CAZURI = [
       context: "Albul ochilor este galben, iar ficatul este mărit. Culoarea este dată de bilirubină, care se acumulează fie pentru că ficatul este bolnav, fie pentru că bila nu se poate scurge.",
       tratament: {
         supraveghere: "Este o infecție a ficatului, care nu se operează. Pacientul trebuie preluat de medicul de boli infecțioase.",
+        agravat: "Când pielea este galbenă, somnolența poate fi primul semn că ficatul nu mai face față. Cheamă medicul de boli infecțioase: pacientul are nevoie de supraveghere la terapie intensivă și de legătura cu un centru de transplant.",   // aprobat de autor
         critic: "Ficatul nu mai face față, de aceea pacientul este confuz și are echimoze. Cheamă medicul de boli infecțioase: pacientul are nevoie de terapie intensivă și de legătura cu un centru de transplant."   // aprobat de autor
       }
     },
@@ -2823,6 +2837,7 @@ const CAZURI = [
       ] }
     },
     diagnostic: "Ulcer duodenal, necomplicat la sosire",
+    diagnosticAgravat: "Ulcer duodenal cu hemoragie digestivă superioară",   // aprobat de autor
     prezumtiv: { corect: "ulcer-duodenal", acceptabil: ["abdomen-acut", "nechirurgical"] },
     stabilizare: { sange: [0, 1, 2] },
     internare: { pat: 0.8, ati: 0.6 },   // pe chirurgie, fără tratamentul bolii
@@ -2842,7 +2857,7 @@ const CAZURI = [
       critic: { nume: "Laparotomie cu hemostază, pentru ulcerul care sângerează" }
     },
     riscDecesStadiu: [0, 0.03, 0.28],    // cu riscul de bază, 30% la critic
-    lectie: "Durerea de noapte sau pe nemâncate, care cedează după masă, cu abdomen suplu, sugerează un ulcer necomplicat. Nu se operează: se tratează cu medicamente care scad acidul, se caută Helicobacter pylori și se opresc antiinflamatoarele. Endoscopia pune diagnosticul. Apărarea, durerea bruscă, scaunul negru sau vărsăturile repetate arată o complicație. La orice durere epigastrică, exclude și infarctul, cu un ECG."
+    lectie: "Durerea de noapte sau pe nemâncate, care cedează după masă, cu abdomen suplu, sugerează un ulcer necomplicat. Nu se operează: se tratează cu medicamente care scad acidul, se caută Helicobacter pylori și se opresc antiinflamatoarele. Endoscopia pune diagnosticul. Apărarea, durerea bruscă, scaunul negru sau vărsăturile repetate arată o complicație. Scaunul negru și vărsătura cu sânge înseamnă hemoragie digestivă: pacientul primește lichide și, la nevoie, sânge, iar endoscopia caută ulcerul și oprește sângerarea. Dacă ea nu reușește, urmează embolizarea sau, unde nu există, ca în acest spital, operația. Durerea epigastrică poate veni și de la un infarct: cere ECG și troponină. Un prim ECG normal nu îl exclude." // aprobat de autor: de la „Scaunul negru și vărsătura cu sânge”
   },
 
   // Cerut de autor: pielonefrita, care trebuie deosebită de colecistită și de apendicită. Cine o preia și restul cazului, aprobate de autor.
@@ -2897,13 +2912,16 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.3, concludent: false, text: "Căi urinare nedilatate. Colecist fără calculi. Fosa iliacă dreaptă, acoperită de gaze." }
       ],
       ct: [
-        { stadii: [0, 1], sansa: 1, concludent: true, text: "Rinichi drept mărit, cu zone care captează slab contrastul și grăsime infiltrată în jur. Căi urinare nedilatate. Colecist cu perete subțire, apendice de calibru normal." },
+        // aprobat de autor: varianta fără modificări, 20%. În studiu, CT-ul cu contrast a fost normal la 22,8% dintre pacienți (PMID 30224907)
+        { stadii: [0, 1], sansa: 0.8, concludent: true, text: "Rinichi drept mărit, cu zone care captează slab contrastul și grăsime infiltrată în jur. Căi urinare nedilatate. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [0, 1], sansa: 0.2, concludent: false, text: "Rinichi drept ușor mărit, care captează contrastul uniform. Căi urinare nedilatate. Colecist cu perete subțire, apendice de calibru normal." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ],
-      ctNativ: [   // aprobat de autor
-        { stadii: [0], sansa: 0.56, concludent: true, text: "Rinichi drept ușor mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+      // aprobat de autor: „Aspect nespecific” și niciun rezultat concludent. Grăsimea infiltrată apare și la 39% dintre cei fără pielonefrită (PMID 28507449)
+      ctNativ: [   // restul, aprobat de autor
+        { stadii: [0], sansa: 0.56, concludent: false, text: "Rinichi drept ușor mărit, cu grăsime infiltrată în jur, aspect nespecific. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
         { stadii: [0], sansa: 0.44, concludent: false, text: "Rinichi drept ușor mărit, de densitate omogenă. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
-        { stadii: [1], sansa: 0.7, concludent: true, text: "Rinichi drept mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
+        { stadii: [1], sansa: 0.7, concludent: false, text: "Rinichi drept mărit, cu grăsime infiltrată în jur, aspect nespecific. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
         { stadii: [1], sansa: 0.3, concludent: false, text: "Rinichi drept ușor mărit, de densitate omogenă. Căi urinare nedilatate, fără calculi. Colecist cu perete subțire, apendice de calibru normal." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ]
@@ -2927,7 +2945,7 @@ const CAZURI = [
       riscDeces: 0.03,
       postoperator: "pat"
     },
-    lectie: "Pielonefrita dreaptă poate semăna cu o colecistită sau cu o apendicită. O deosebesc frisoanele, durerea la lovirea lombei, abdomenul suplu și sumarul de urină cu multe leucocite. Câteva leucocite sau hematii în urină apar însă și în apendicită, când apendicele atinge ureterul. Ecografia exclude un blocaj: o infecție cu uretero-hidronefroză cere drenaj de urgență."
+    lectie: "Pielonefrita dreaptă poate semăna cu o colecistită sau cu o apendicită. O deosebesc frisoanele, durerea la lovirea lombei, abdomenul suplu și sumarul de urină cu multe leucocite. Câteva leucocite sau hematii în urină apar însă și în apendicită, când apendicele atinge ureterul. Ecografia caută un blocaj al urinei: o infecție cu uretero-hidronefroză cere drenaj de urgență. Dacă pacientul se agravează, o ecografie normală nu ajunge și este nevoie de CT. Înainte de antibiotic se recoltează urocultura." // aprobat de autor: ultimele trei fraze
   },
 
   // Cerut de autor: colica renală cu uretero-hidronefroză. Urologia a fost adăugată la consulturi tot de autor. Restul cazului, aprobat de autor.
@@ -2997,7 +3015,7 @@ const CAZURI = [
         { stadii: [0, 1, 2], sansa: 0.5, concludent: false, text: "Fără niveluri hidroaerice, fără gaz liber." }
       ]
     },
-    sonde: { urinara: { rezultat: ["Urină roz, cam 50 ml pe oră.", "Urină tulbure, cam 25 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },
+    sonde: { urinara: { rezultat: ["Urină clară, cam 50 ml pe oră.", "Urină tulbure, cam 25 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },   // aprobat de autor: primul text; sângele din urină se vede de obicei doar la microscop
     diagnostic: "Colică renală dreaptă, cu uretero-hidronefroză",
     prezumtiv: { corect: "colica-renala", acceptabil: ["abdomen-acut", "nechirurgical", "pielonefrita"] },
     stabilizare: { sange: 0 },
@@ -3091,6 +3109,7 @@ const CAZURI = [
       ]
     },
     diagnostic: "Colică biliară necomplicată",
+    diagnosticAgravat: "Colică biliară complicată cu colecistită acută",   // aprobat de autor
     prezumtiv: { corect: "colica-biliara", acceptabil: ["abdomen-acut", "nechirurgical"],
       agravat: { corect: "colecistita", acceptabil: ["abdomen-acut", "peritonita", "colica-biliara"] } },  // aprobat de autor
     stabilizare: { sange: 0 },
@@ -3176,6 +3195,7 @@ const CAZURI = [
       ]
     },
     diagnostic: "Hernie inghinală reductibilă",
+    diagnosticAgravat: "Hernie inghinală strangulată",   // aprobat de autor
     prezumtiv: { corect: "hernie-reductibila", acceptabil: ["nechirurgical"],
       agravat: { corect: "hernie", acceptabil: ["abdomen-acut", "ocluzie", "hernie-reductibila"] } },  // aprobat de autor
     evidentClinic: true,                 // se poate externa fără imagistică
@@ -3305,11 +3325,12 @@ const CAZURI = [
     gravitate: 1,
     tratament: "externare",
     lamuritDe: "Sumar de urină",
+    motivClar: [0],                      // aprobat de autor: la simptome tipice, fără secreții vaginale, diagnosticul se poate pune fără teste (PMID 38393801)
     consultUtil: ["urologie"],
     consultAgravat: ["urologie", "infectioase", "interne"],
     raspunsConsult: { urologie: "Cistită simplă. Nu trebuie internată la urologie: poate pleca acasă, cu antibiotic." },
     motiv: [
-      "Durere în partea de jos a abdomenului de o zi. Urinează des și puțin, cu usturime.",
+      "Durere în partea de jos a abdomenului de o zi. Urinează des și puțin, cu usturime. Fără secreții vaginale.",   // aprobat de autor: ultima frază
       "Usturime la urinat de două zile, iar de azi și durere deasupra pubisului, mai mult spre dreapta."
     ],
     stadii: [
@@ -3343,13 +3364,14 @@ const CAZURI = [
         { stadii: [0], sansa: 0.3, concludent: false, text: "Vezică urinară aproape goală, greu de evaluat. Rinichi fără dilatare. Fără lichid liber." },
         { stadii: [1, 2], sansa: 1, concludent: false, text: "Rinichi drept ușor mărit, fără dilatarea căilor urinare. Fără lichid liber." }
       ],
+      // aprobat de autor: la pacienta stabilă, CT-ul nu lămurește cistita, nici cu contrast, nici fără; o confirmă urina
       ct: [
-        { stadii: [0], sansa: 1, concludent: true, text: "Vezică urinară cu perete ușor îngroșat. Rinichi și căi urinare fără modificări. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [0], sansa: 1, concludent: false, text: "Vezică urinară cu perete ușor îngroșat. Rinichi și căi urinare fără modificări. Apendice de calibru normal. Fără lichid liber." },
         { stadii: [1], sansa: 1, concludent: true, text: "Rinichi drept mărit, cu zone care captează slab contrastul. Căi urinare nedilatate. Apendice de calibru normal." },
         { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
       ],
       ctNativ: [   // aprobat de autor
-        { stadii: [0], sansa: 0.6, concludent: true, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără calculi, căi urinare nedilatate. Apendice de calibru normal. Fără lichid liber." },
+        { stadii: [0], sansa: 0.6, concludent: false, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără calculi, căi urinare nedilatate. Apendice de calibru normal. Fără lichid liber." },
         { stadii: [0], sansa: 0.2, concludent: false, text: "Vezică urinară aproape goală, cu perete greu de apreciat. Rinichi fără calculi, căi urinare nedilatate. Apendice de calibru normal. Fără lichid liber." },
         { stadii: [0], sansa: 0.2, concludent: false, text: "Vezică urinară cu perete ușor îngroșat. Rinichi fără calculi. Apendicele se vede doar parțial, fără grăsime infiltrată în jur. Fără lichid liber." },
         { stadii: [1], sansa: 0.56, concludent: true, text: "Rinichi drept ușor mărit, cu grăsime infiltrată în jur. Căi urinare nedilatate, fără calculi. Apendice de calibru normal." },
@@ -3359,6 +3381,7 @@ const CAZURI = [
     },
     sonde: { urinara: { rezultat: ["Urină tulbure, cam 60 ml pe oră.", "Urină tulbure, cam 40 ml pe oră.", "Urină tulbure, sub 10 ml pe oră."] } },
     diagnostic: "Cistită acută necomplicată",
+    diagnosticAgravat: "Cistită complicată cu pielonefrită acută",   // aprobat de autor
     prezumtiv: { corect: "cistita", acceptabil: ["abdomen-acut", "nechirurgical"],
       agravat: { corect: "pielonefrita", acceptabil: ["abdomen-acut", "nechirurgical", "cistita"] } },
     stabilizare: { sange: 0 },
@@ -3376,7 +3399,7 @@ const CAZURI = [
       riscDeces: 0.01,
       postoperator: "pat"
     },
-    lectie: "Usturime la urinat și urinări dese, fără febră și fără durere în lombă: cistită simplă. Sumarul de urină confirmă, iar imaginile nu sunt necesare. Pleacă acasă cu antibiotic și cu semnele care cer revenirea: febră, frisoane, vărsături, durere în spate. Dacă durerea se mută în fosa iliacă dreaptă, gândește-te la apendicită, chiar dacă urina nu este curată."
+    lectie: "Usturime la urinat și urinări dese, fără febră și fără durere în lombă: cistită simplă. Când semnele sunt tipice și nu există secreții vaginale, diagnosticul se poate pune și fără analize. Dacă durerea este mai mult într-o parte, sumarul de urină îl confirmă. Imaginile nu sunt necesare. Pleacă acasă cu antibiotic și cu semnele care cer revenirea: febră, frisoane, vărsături, durere în spate. Dacă durerea se mută în fosa iliacă dreaptă, gândește-te la apendicită, chiar dacă urina nu este curată." // aprobat de autor: frazele despre diagnosticul fără analize
   }
 ];
 

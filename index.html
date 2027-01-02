@@ -38,19 +38,22 @@
     <div class="start-corp">
       <section id="partida-salvata" hidden></section>
       <section class="card invitatie" id="invita-tutorial" hidden>
-        <p><strong>Joci prima dată?</strong> Tutorialul te trece în câteva minute prin toate instrumentele jocului, cu cinci pacienți simpli.</p>
+        <p><strong>Joci prima dată?</strong> Tutorialul te trece în câteva minute prin principalele instrumente ale jocului, cu cinci pacienți simpli.</p>
         <button class="principal" type="button" id="la-tutorial-intai">Începe tutorialul</button>
       </section>
-      <section class="card zilei" aria-labelledby="t-zilei">
-        <div class="zilei-cap"><h2 id="t-zilei">Garda zilei</h2><span id="data-zilei"></span></div>
+      <section class="card zilei" aria-labelledby="t-nivel">
+        <div class="zilei-cap"><h2 id="t-nivel">Nivelul</h2><span>pentru orice gardă</span></div>
         <fieldset class="niveluri" id="niveluri"></fieldset>
         <p class="nota" id="nivel-descriere" aria-live="polite"></p>
-        <div id="garda-zilei"></div>
       </section>
       <section class="card zilei" aria-labelledby="t-scurta">
         <div class="zilei-cap"><h2 id="t-scurta">Garda scurtă</h2><span id="ore-scurta"></span></div>
         <p id="despre-scurta"></p>
         <button type="button" class="secundar mare" id="joaca-scurta">Începe garda scurtă</button>
+      </section>
+      <section class="card zilei" aria-labelledby="t-zilei">
+        <div class="zilei-cap"><h2 id="t-zilei">Garda zilei</h2><span id="data-zilei"></span></div>
+        <div id="garda-zilei"></div>
       </section>
       <nav class="scurtaturi" aria-label="Alte lucruri de făcut">
         <button type="button" id="la-tutorial"></button>

@@ -17,7 +17,7 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 <p class="start-intro">Conduci o gardă de chirurgie de ${r.durataGarda / 60} de ore sau una scurtă, de ${r.gardaScurta.durataGarda / 60} ore. Fiecare pacient trebuie să ajungă la tratamentul potrivit înainte să se agraveze.</p>
 
 <h2>Prima gardă, pas cu pas</h2>
-<p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin toate instrumentele, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
+<p>Cel mai repede înveți din tutorial: îl găsești pe pagina de început și te trece prin principalele instrumente, cu cinci pacienți simpli. Pe scurt, o gardă arată așa:</p>
 <ol class="pasi">
   <li><b>Citește fișa.</b> Pacienții care au nevoie de tine stau primii în listă, iar cei critici au un card roșu. Fișa începe cu semnele vitale, motivul prezentării și examenul clinic. Dacă vrei timp de gândire, apasă Pauză; poți da ordine și atunci.</li>
   <li><b>Investighează.</b> Ceri ecografie, CT cu sau fără contrast, radiografii, analize de sânge, enzime cardiace, sumar de urină sau ECG. Primești rezultatul, nu diagnosticul. Rezultatele se strâng separat în fișă, cele mai noi întâi, iar analizele ieșite din limitele normale sunt evidențiate. Tu decizi ce înseamnă.</li>
@@ -91,7 +91,7 @@ ${lista([
   </tbody>
 </table></div>
 <p>Riscul de complicații este pentru pacienții care supraviețuiesc operației. Procentele sunt reguli ale jocului, nu cifre pentru un pacient real.</p>
-<p>Scorul judecă riscul pe care l-ai acceptat, nu norocul. O decizie bună își păstrează punctele și dacă apare o complicație. Investigațiile în plus nu scad puncte, dar costă timp.</p>
+<p>Scorul judecă riscul pe care l-ai acceptat, nu norocul. O decizie bună își păstrează punctele și dacă apare o complicație. În general, investigațiile în plus nu scad puncte, dar costă timp. Excepția este un CT fără contrast făcut acolo unde era nevoie de contrast.</p>
 
 <h2>Regulile spitalului</h2>
 ${lista([
@@ -111,7 +111,7 @@ ${lista([
     "ECG-ul se face la pat, oricând în afară de sală, și vine în " + r.ecg.durata + " minute. Nu ține loc de imagistică.",
     "Pleurostoma și sondele se montează în UPU, fără sală și fără echipă. O sondă care nu era necesară nu scade puncte, dar ocupă pacientul " + r.sonde.nazogastrica.durata + " minute la stomac și " + r.sonde.urinara.durata + " la vezică.",
     "Un pacient monitorizat rămâne în UPU, netratat. Jocul te cheamă înapoi la el după " + r.monitorizare / 60 + " ore sau mai devreme, la un rezultat nou ori dacă starea i se schimbă.",
-    "Un ordin în curs se poate opri, dar timpul trecut rămâne pierdut. Sângele cerut la echilibrare se întoarce în stoc doar în primele " + r.anulare.gratuit + " minute. La pleurostomă poți renunța în primele " + r.anulare.pleurostoma + " minute, cât drenul nu e montat; la o operație începută, deloc.",
+    "Un ordin în curs se poate opri, dar timpul trecut rămâne pierdut. Sângele pentru echilibrare se ia din stoc abia după primele " + r.anulare.gratuit + " minute; dacă renunți mai târziu, este pierdut. La pleurostomă poți renunța în primele " + r.anulare.pleurostoma + " minute, cât drenul nu e montat; la o operație începută, deloc.",
     "Externarea se face doar din UPU și e definitivă. Unii pacienți chiar pot pleca acasă; la ceilalți, e cea mai scumpă greșeală.",
     "Un minut de joc înseamnă cam " + Math.round(60 / r.secundePerMinut) + " de minute de gardă, la viteza 1×.",
     "La fiecare " + r.schimbDeTura / 60 + " ore din garda întreagă, timpul se oprește la un bilanț scurt: câte cazuri ai încheiat, ce scor ai la ele și câți pacienți te așteaptă. E un loc bun de pauză.",

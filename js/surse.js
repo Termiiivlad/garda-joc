@@ -89,6 +89,8 @@ const SURSE = {
     // Lucrările pentru cazurile cerute de autor la 01.01.2027. Claude a citit doar rezumatele. Alegerea și frazele „pentru”: aprobate de autor
     "statpearls-stenoza": { autori: "Goosenberg E, Annamaraju P", titlu: "Gastric Outlet Obstruction", unde: "StatPearls", an: 2025, link: "https://www.ncbi.nlm.nih.gov/books/NBK557826/", liber: true },
     "potasiu-stenoza": { autori: "Aduroja A, Kejeh KT", titlu: "Profound Hypokalaemia and Functional Weakness Secondary to Gastric Outlet Obstruction: A Rare Case", unde: "Cureus", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/41209920/", liber: true },
+    "esge-hemoragie": { autori: "Gralnek IM și colab.", titlu: "Endoscopic diagnosis and management of peptic ulcer bleeding: ESGE Guideline – Update 2026", unde: "Endoscopy", an: 2026, link: "https://pubmed.ncbi.nlm.nih.gov/42127996/" },
+    "ecg-normal": { autori: "Welch RD și colab.", titlu: "Prognostic value of a normal or nonspecific initial electrocardiogram in acute myocardial infarction", unde: "JAMA", an: 2001, link: "https://pubmed.ncbi.nlm.nih.gov/11667934/" },
     "jama-ulcer": { autori: "Vakil N", titlu: "Peptic Ulcer Disease: A Review", unde: "JAMA", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/39466269/" },
     "statpearls-duodenal": { autori: "Ocasio Quinones GA, Woolf A", titlu: "Duodenal Ulcer", unde: "StatPearls", an: 2023, link: "https://www.ncbi.nlm.nih.gov/books/NBK557390/", liber: true },
     "afp-cistita": { autori: "Kurotschka PK și colab.", titlu: "Acute Uncomplicated UTIs in Adults: Rapid Evidence Review", unde: "Am Fam Physician", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/38393801/" },
@@ -115,7 +117,10 @@ const SURSE = {
     ],
     "ulcer-duodenal": [
       { lucrare: "jama-ulcer", pentru: "Medicamentele care scad acidul vindecă 80–100% dintre ulcere în 4 săptămâni. Helicobacter pylori și antiinflamatoarele sunt cauzele principale, iar endoscopia pune diagnosticul." },
-      { lucrare: "statpearls-duodenal", pentru: "Conduita depinde de prezentare: de la dispepsie la sângerare, stenoză sau perforație. Orice pacient se testează pentru Helicobacter pylori." }
+      { lucrare: "statpearls-duodenal", pentru: "Conduita depinde de prezentare: de la dispepsie la sângerare, stenoză sau perforație. Orice pacient se testează pentru Helicobacter pylori." },
+      // aprobat de autor: cele două surse de mai jos, citite în rezumat
+      { lucrare: "esge-hemoragie", pentru: "Dacă ulcerul sângerează, se oprește sângerarea prin endoscopie. Endoscopia în primele 12 ore se face doar dacă pacientul rămâne instabil după resuscitare. Când nu reușește, urmează embolizarea, iar unde ea nu se poate face, operația." },
+      { lucrare: "ecg-normal", pentru: "Din aproape 400.000 de infarcte, primul ECG a fost normal la 8% și nespecific la 35%." }
     ],
     "pielonefrita": [
       { lucrare: "afp-pielonefrita", pentru: "Se suspectează la durere în flanc, cu semne de infecție în urină. Cei internați primesc antibiotic în venă, iar blocajul căilor urinare cere drenaj de urgență. Formele ușoare se pot trata și acasă." },

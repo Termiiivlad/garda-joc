@@ -45,6 +45,9 @@ const Motor = (function () {
     return /^.[a-zăâîșț]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
   }
 
+  // Boala, cu numele ei de acum: unele devin altceva după agravare (diagnosticAgravat, în cazuri.js).
+  const numeleBolii = (p) => (p.agravari.length && p.caz.diagnosticAgravat) || p.caz.diagnostic;
+
   function gaseste(stare, id) {
     return stare.pacienti.find((p) => p.id === id);
   }
@@ -58,8 +61,10 @@ const Motor = (function () {
     return eActiv(p) && p.loc !== "sala" && !p.operat;
   }
 
+  // Cât pacientul e mutat între ATI și secție, își păstrează și locul de unde pleacă: dacă mutarea se oprește, are unde rămâne.
+  const ocupaLoc = (p, fel) => p.rezervat === fel || (p.loc === fel && !!p.activitate && p.activitate.tip === "interneaza");
   function locuriOcupate(stare, fel) {
-    return stare.pacienti.filter((p) => p.rezervat === fel).length;
+    return stare.pacienti.filter((p) => ocupaLoc(p, fel)).length;
   }
 
   function resurse(stare) {
@@ -224,8 +229,10 @@ const Motor = (function () {
         cere(x.factor === undefined || unaSauTrei(x.factor, proc), "sonde." + fel + ": factor între 0 și 1, unul sau trei, pe stadii");
         cere(!x.indicata || typeof x.deCe === "string" && x.deCe, "sonde." + fel + ": unde e indicată, „deCe” spune motivul");
       });
+      cere(!((c.indiciu || {}).intai || []).includes("sonda") || Object.values(c.sonde || {}).some((x) => x.indicata), "indiciu.intai: „sonda” cere o sondă indicată");
       cere([undefined, "F", "M"].includes(c.sex), "sex poate fi doar \"F\" sau \"M\"");
       cere(c.lamuritDe === undefined || !reguli || reguli.panouri.some((x) => x.nume === c.lamuritDe), "lamuritDe: panoul nu există în reguli.js");
+      cere(c.motivClar === undefined || (Array.isArray(c.motivClar) && c.motivClar.every((i) => [].concat(c.motiv)[i])), "motivClar: numerele variantelor de motiv, de la 0");
       cere((c.consultAgravat || []).every((x) => !reguli || x in reguli.consulturi), "consultAgravat: trebuie să conțină specialități din reguli.js");
       const pz = c.prezumtiv || {};
       cere((c.consultUtil || []).every((x) => !reguli || x in reguli.consulturi), "consultUtil: trebuie să conțină specialități din reguli.js");
@@ -263,7 +270,7 @@ const Motor = (function () {
         imagini.forEach((v, k) => cere(v.text && v.sansa > 0 && typeof v.concludent === "boolean" && Array.isArray(v.stadii),
           tip + ", varianta " + (k + 1) + ": sunt necesare text, sansa, concludent și stadii"));
         (dren ? [false, true] : [false]).forEach((cuDren) => [0, 1, 2].forEach((k) =>
-          cere(imagini.some((v) => Array.isArray(v.stadii) && v.stadii.includes(k) && !!v.dupaDren === cuDren),
+          cere(imagini.some((v) => Array.isArray(v.stadii) && v.stadii.includes(k) && !!v.dupaDren === cuDren && !v.dupaSonda),
             tip + ": nicio variantă pentru stadiul " + k + (cuDren ? " după dren" : ""))));
       });
       if (inv.ecg) {
@@ -415,7 +422,7 @@ const Motor = (function () {
         dren: null,           // minutul în care pleurostoma a fost gata
         evacuat: null,        // ce s-a evacuat pe dren, la montare
         sonde: {},            // pe fel: { minut, rezultat }, după ce s-a montat
-        monitorizare: null,   // până când e urmărit în UPU, dacă reevaluarea vine din monitorizare
+        monitorizat: false,   // reevaluarea vine din monitorizare, nu din amânare
         riscDupaDren: null,   // dacă a decedat la pleurostomă: riscurile operației care ar fi urmat
         riscDren: null,       // { stadiu, complicatii }, riscul asumat la pleurostoma din UPU
         complicatiiDren: false,
@@ -630,7 +637,7 @@ const Motor = (function () {
   }[a.tip] || (() => "operație"))();
   /*
     Ce înseamnă renunțarea la un ordin în curs: { nume, minute, coada, gratuit, sange, refuz } sau null, dacă nu e în curs.
-    La coadă nu costă niciodată. „sange”: unitățile date la echilibrare, care se întorc în stoc doar cât renunțarea e gratuită.
+    La coadă nu costă niciodată. „sange”: unitățile date deja la echilibrare, care se pierd. Cât renunțarea e gratuită, nu s-a dat niciuna.
   */
   function anularea(stare, p, ce) {
     const a = ordinulInCurs(p, ce), r = stare.reguli.anulare;
@@ -745,7 +752,13 @@ const Motor = (function () {
   }
 
   // Urmărit în UPU, cu semnele vitale la vedere. Orice alt ordin sau o agravare o încheie, ca la amânare.
-  const eMonitorizat = (p) => p.reevaluare !== null && p.reevaluare === p.monitorizare;
+  const eMonitorizat = (p) => p.reevaluare !== null && p.monitorizat;
+  // Un rezultat nou îl aduce din nou în atenție. Monitorizarea se încheie atunci, deci se poate cere iar; amânarea rămâne până la ora ei.
+  function anuntaRezultatul(p) {
+    if (p.activitate || p.loc !== "upu" || (p.reevaluare !== null && !eMonitorizat(p))) return;
+    p.reevaluare = null;
+    p.atentie = true;
+  }
 
   // ---------------------------------------------------------------- Diagnosticul prezumtiv
 
@@ -783,7 +796,10 @@ const Motor = (function () {
   }
 
   // La externare contează la fel: fără investigații, cu un rezultat neconcludent sau lămurit (null).
+  // Unde motivul și examenul pun singure diagnosticul (motivClar), nu mai este nevoie de nicio investigație.
+  const motivClar = (p) => (p.caz.motivClar || []).includes([].concat(p.caz.motiv).indexOf(p.motiv));
   function neclaritateExternare(stare, p) {
+    if (!p.stadiu && motivClar(p)) return null;
     const x = neclaritate(stare, p);
     return x && (x === stare.reguli.operatie.faraInvestigatii ? "faraInvestigatii" : "neconcludent");
   }
@@ -861,6 +877,8 @@ const Motor = (function () {
     const ordin = (tip, extra) => Object.assign({ tip: tip, pacient: p.id }, extra);
     const refuz = (o) => motivRefuz(stare, o);
     const propozitii = (...lista) => lista.filter(Boolean).join(" ");
+    const sondaIndicata = () => Object.keys(p.caz.sonde || {}).find((fel) => p.caz.sonde[fel].indicata && !refuz(ordin("sonda", { fel: fel })));
+    const sondaDe = (fel) => initialaMica(r.sonde[fel].nume).replace(/^sondă/, "sonda");
     const numele = (id) => "„" + toateDiagnosticele(r).find((d) => d.id === id).nume + "”";
     const pune = (id) => p.prezumtiv && p.prezumtiv.id === id ? [] : [ordin("diagnostic", { diagnostic: id })];
     const areAnalize = p.analize.length > 0;
@@ -905,7 +923,10 @@ const Motor = (function () {
       const sange = deCerut.map((ce) => ordin("analize", { ce: ce }));
       const cuSange = cateAnalize.length ? (cateAnalize.length > 1 ? ", " : " și ") + analizele : "";
       for (const tip of x.intai.concat(x.doar ? [] : ["eco", "ct"].filter((t) => !x.intai.includes(t)))) {
-        if (tip === "analize") {
+        if (tip === "sonda") {
+          const s = sondaIndicata();
+          if (s) return { text: propozitii(inceput, p.caz.sonde[s].deCe, "Pasul următor: montează " + sondaDe(s) + (cateAnalize.length ? " și cere " + analizele : "") + "."), ordine: [ordin("sonda", { fel: s })].concat(sange) };
+        } else if (tip === "analize") {
           if (x.ajung ? !recoltat(x.ajung) : !cerut("sange")) return cere(analizele, sange);
           const vine = p.analize.find((a) => a.panou === x.ajung && !a.sosite);
           if (vine) return { asteapta: "Așteaptă analizele: vin la " + ora(stare, vine.gata) + "." };
@@ -943,8 +964,8 @@ const Motor = (function () {
     }
 
     // Sonda de care are nevoie pacientul se montează înainte de internare. Cel care merge la operație nu o așteaptă aici.
-    const sonda = opereaza ? undefined : Object.keys(p.caz.sonde || {}).find((fel) => p.caz.sonde[fel].indicata && !refuz(ordin("sonda", { fel: fel })));
-    if (sonda) return { text: propozitii(p.caz.sonde[sonda].deCe, "Pasul următor: montează " + initialaMica(r.sonde[sonda].nume).replace(/^sondă/, "sonda") + "."), ordine: [ordin("sonda", { fel: sonda })] };
+    const sonda = opereaza ? undefined : sondaIndicata();
+    if (sonda) return { text: propozitii(p.caz.sonde[sonda].deCe, "Pasul următor: montează " + sondaDe(sonda) + "."), ordine: [ordin("sonda", { fel: sonda })] };
 
     // De aici, tratamentul. La pacientul instabil fără nicio imagine, un diagnostic generic ajunge.
     const corect = instabil && !lamurit ? pz.acceptabil[0] : pz.corect;
@@ -1034,9 +1055,10 @@ const Motor = (function () {
       const a = p.activitate, impreuna = p.recoltat === stare.minut;   // cerute în același minut, se iau odată
       p.recoltat = stare.minut;
       if (a && !laCoada(p)) {
-        if (!impreuna) a.pana += r.durataRecoltare;
+        if (!impreuna) [a, p.paralel].filter(Boolean).forEach((x) => { x.pana += r.durataRecoltare; });
         if (a.faza === "aparat") stare.aparate[a.aparat][a.bucata] = a.pana;
-      } else p.recoltarePana = stare.minut + r.durataRecoltare;
+      }
+      p.recoltarePana = stare.minut + r.durataRecoltare;   // și dacă ce se face acum se oprește: minutul rămâne pentru ce urmează
       p.atentie = false;
       noteaza(stare, p, "ordin", nume + ": " + (ordin.ce ? r.recoltari[ordin.ce].recoltat : "analize recoltate") + ".");
       return { ok: true };
@@ -1072,15 +1094,11 @@ const Motor = (function () {
 
       case "stabilizeaza": {
         const primit = sePoateCompleta(stare, p) ? p.sangeDat : 0;   // după agravare se dă doar ce lipsește
-        const cerut = sangeCerut(p) - primit;
-        const dat = Math.min(cerut, stare.sange);
-        stare.sange -= dat;
         const consultul = p.activitate;   // în curs, dacă există
-        incepe("stabilizeaza", r.durataStabilizare, { sange: primit + dat, dat: dat });
+        incepe("stabilizeaza", r.durataStabilizare, { sange: primit });   // sângele, după minutele gratuite: daSangele
         const pana = p.activitate.pana;
         if (consultul) { p.paralel = p.activitate; p.activitate = consultul; }
-        noteaza(stare, p, "ordin", nume + ": stabilizare până la " + ora(stare, pana) +
-          (dat ? ", " + dat + " U sânge" : "") + (cerut > dat ? ". Sânge insuficient" : "") + ".");
+        noteaza(stare, p, "ordin", nume + ": echilibrare până la " + ora(stare, pana) + ".");
         break;
       }
 
@@ -1088,7 +1106,7 @@ const Motor = (function () {
         p.paralel = p.activitate;   // echilibrarea începută continuă
         incepe("consult", r.durataConsult, {
           specialitate: ordin.specialitate,
-          risc: 1 - Math.pow(1 - sansaAgravare(stare, p), r.durataConsult / r.intervalEvolutie)
+          faraRisc: 1                     // șansa să nu se agraveze cât ține consultul, adunată minut cu minut în evolueaza
         });
         noteaza(stare, p, "ordin", nume + ": consult de " + initialaMica(r.consulturi[ordin.specialitate]) + ", până la " + ora(stare, p.activitate.pana) + ".");
         break;
@@ -1158,12 +1176,14 @@ const Motor = (function () {
         break;
 
       case "monitorizeaza":
-        p.reevaluare = p.monitorizare = stare.minut + r.monitorizare;
+        p.reevaluare = stare.minut + r.monitorizare;
+        p.monitorizat = true;
         noteaza(stare, p, "ordin", nume + ": monitorizare în UPU, reevaluare la " + ora(stare, p.reevaluare) + ".");
         break;
 
       case "amana":
         p.reevaluare = stare.minut + ordin.minute;
+        p.monitorizat = false;
         noteaza(stare, p, "ordin", nume + ": amânare, reevaluare la " + ora(stare, p.reevaluare) + ".");
         break;
     }
@@ -1180,11 +1200,10 @@ const Motor = (function () {
     }
     if (a.faza === "aparat") stare.aparate[a.aparat][a.bucata] = stare.minut;
     if (ce === "interneaza") p.rezervat = p.loc === "upu" ? null : p.loc;
-    if (x.gratuit) stare.sange += x.sange;
     p.atentie = !p.activitate;
     p.anulari.push({ nume: x.nume, minut: stare.minut, minute: x.minute, gratuit: x.gratuit });
     noteaza(stare, p, "ordin", p.nume + ": ai renunțat la " + x.nume + (x.coada ? ", cât era la coadă" : x.minute ? ", după " + x.minute + " min" : "") +
-      (x.sange ? ". " + x.sange + " U sânge " + (x.gratuit ? "înapoi în stoc" : "pierdute") : "") + ".");
+      (x.sange ? ". " + x.sange + " U sânge pierdute" : "") + ".");
     cheamaDinCoada(stare);
   }
 
@@ -1225,27 +1244,45 @@ const Motor = (function () {
     return min + (a.invers ? 1 - loc : loc) * (max - min);
   }
 
+  // Analizele lente (peOra) nu ajung imediat la valorile stadiului nou: de la ultima recoltare se pot muta doar cu atât pe oră.
+  function treptat(stare, p, panou, a, x) {
+    const ultima = a.peOra && p.analize.filter((y) => y.panou === panou.nume).pop();
+    if (!ultima) return { x: x, inDrum: false };
+    const veche = ultima.valori.find((v) => v.nume === a.nume), cat = a.peOra * (stare.minut - ultima.cerut) / 60;
+    if (ultima.stadiu === p.stadiu && !veche.inDrum) return { x: x, inDrum: false };
+    const limitata = Math.min(veche.precis + cat, Math.max(veche.precis - cat, x));
+    return { x: limitata, inDrum: limitata !== x };
+  }
+
   const deCateOri = (p, panou) => p.analize.filter((a) => a.panou === panou.nume).length;
   // Cât ar fi acum o analiză nerecoltată sau ce a dat ultima recoltare; pentru ECG și pentru urina cerută fără sânge.
   function valoareaAcum(stare, p, nume) {
     const panou = stare.reguli.panouri.find((x) => x.analize.some((a) => a.nume === nume)), a = panou && panou.analize.find((y) => y.nume === nume);
-    return a && Math.round(trageAnaliza(stare, p, a, Math.max(1, deCateOri(p, panou))) / a.pas) * a.pas;
+    return a && Math.round(treptat(stare, p, panou, a, trageAnaliza(stare, p, a, Math.max(1, deCateOri(p, panou)))).x / a.pas) * a.pas;
+  }
+
+  // Valorile unui panou, la a câta recoltare este. Unele urmează o valoare din sânge („urmeaza”): cea de acum sau ultima știută.
+  function valorilePanoului(stare, p, panou, nr) {
+    const proprii = p.caz.investigatie.analize || [], numere = {};
+    return panou.analize.map((a) => {
+      const propriu = proprii.find((x) => x.nume === a.nume);
+      const tras = trageAnaliza(stare, p, a, nr);
+      const { x, inDrum } = treptat(stare, p, panou, a, a.sub && !propriu ? numere[a.sub] - tras : tras * (a.parteDin ? numere[a.parteDin] : 1));
+      numere[a.nume] = Math.round(x / a.pas) * a.pas;
+      if (a.urmeaza && valoareaAcum(stare, p, a.urmeaza.analiza) > a.urmeaza.peste) numere[a.nume] = Math.max(1, numere[a.nume]);
+      return { nume: a.nume, numar: numere[a.nume], valoare: a.trepte ? a.trepte[numere[a.nume]] : (formatNumar(numere[a.nume], a.pas) + " " + a.unitate).trim(), precis: x, inDrum: inDrum };
+    });
   }
 
   function recolteaza(stare, p, ce) {
-    const proprii = p.caz.investigatie.analize || [];
-    const numere = {}, cerute = panourile(stare.reguli, ce);
+    const cerute = panourile(stare.reguli, ce);
     stare.reguli.panouri.filter((panou) => cerute.includes(panou.nume)).forEach((panou) => {
-      const nr = deCateOri(p, panou) + 1;
-      const valori = panou.analize.map((a) => {
-        const propriu = proprii.find((x) => x.nume === a.nume);
-        const tras = trageAnaliza(stare, p, a, nr);
-        const x = a.sub && !propriu ? numere[a.sub] - tras : tras * (a.parteDin ? numere[a.parteDin] : 1);
-        numere[a.nume] = Math.round(x / a.pas) * a.pas;
-        if (a.urmeaza && (a.urmeaza.analiza in numere ? numere[a.urmeaza.analiza] : valoareaAcum(stare, p, a.urmeaza.analiza)) > a.urmeaza.peste) numere[a.nume] = Math.max(1, numere[a.nume]);
-        return { nume: a.nume, numar: numere[a.nume], valoare: a.trepte ? a.trepte[numere[a.nume]] : (formatNumar(numere[a.nume], a.pas) + " " + a.unitate).trim() };
-      });
-      p.analize.push({ panou: panou.nume, gata: stare.minut + panou.durata, sosite: false, valori: valori });
+      p.analize.push({ panou: panou.nume, cerut: stare.minut, stadiu: p.stadiu, gata: stare.minut + panou.durata, sosite: false, valori: valorilePanoului(stare, p, panou, deCateOri(p, panou) + 1) });
+    });
+    // Cerute în același minut, analizele sunt o singură recoltare, în orice ordine: urina urmează sângele luat odată cu ea.
+    stare.reguli.panouri.filter((panou) => panou.analize.some((a) => a.urmeaza)).forEach((panou) => {
+      const luat = p.analize.find((a) => a.panou === panou.nume && a.cerut === stare.minut);
+      if (luat) luat.valori = valorilePanoului(stare, p, panou, deCateOri(p, panou));
     });
     p.ecg.filter((x) => !x.sosit && x.cerut === stare.minut).forEach((x) => { x.text = x.traseu + undele(stare, p); });   // același moment, același potasiu
   }
@@ -1255,7 +1292,7 @@ const Motor = (function () {
       const noi = p.analize.filter((a) => !a.sosite && a.gata <= stare.minut);
       noi.forEach((a) => { a.sosite = true; });
       if (!noi.length || !eNetratat(p)) return;
-      if (!p.activitate && (p.reevaluare === null || eMonitorizat(p)) && p.loc === "upu") p.atentie = true;
+      anuntaRezultatul(p);
       noteaza(stare, p, "analize", p.nume + ": au sosit analizele (" + noi.map((a) => initialaMica(a.panou)).join(", ") + ").");
     });
   }
@@ -1293,14 +1330,14 @@ const Motor = (function () {
       if (!nou) return;
       nou.sosit = true;
       if (!eNetratat(p)) return;
-      if (!p.activitate && (p.reevaluare === null || eMonitorizat(p)) && p.loc === "upu") p.atentie = true;
+      anuntaRezultatul(p);
       noteaza(stare, p, "analize", p.nume + ": a sosit ECG-ul.");
     });
   }
 
   /*
     Trage la sorți una dintre variantele potrivite stadiului de acum. Întoarce null dacă nu există.
-    Un rezultat concludent se păstrează la repetare, cât timp pacientul nu și-a schimbat stadiul și nu a primit dren.
+    Un rezultat concludent se păstrează la repetare, cât timp pacientul nu și-a schimbat stadiul și nu a primit dren sau sonda care îi schimbă imaginile (dupaSonda).
     La radiografie se păstrează orice rezultat. O ecografie neconcludentă se trage din nou: a doua examinare poate lămuri cazul. Un CT neconcludent,
     abia după aparate.ct.repetaNeclar minute.
     La cazurile cu radiografiiLegate, radiografiile și primul CT folosesc același zar, ca să nu se contrazică.
@@ -1308,11 +1345,12 @@ const Motor = (function () {
   const ZAR_LEGAT = "imagini";
   function alegeImaginea(stare, p, variante, eticheta, zarComun) {
     const cuDren = !!p.caz.pleurostomie && p.dren !== null;
+    const cuSonda = !!p.sonde.nazogastrica && (variante || []).some((v) => v.dupaSonda && v.stadii.includes(p.stadiu));   // stomacul golit arată altfel
     const fel = eticheta.slice(0, eticheta.lastIndexOf(":"));
-    const cheie = fel + ":" + p.stadiu + ":" + cuDren;
+    const cheie = fel + ":" + p.stadiu + ":" + cuDren + (cuSonda ? ":sonda" : "");
     const neclar = { ct: "ctNeclar", ctn: "ctNativNeclar" }[fel];   // unde se ține minte CT-ul care nu a lămurit cazul
     if (p.imagini[cheie] && !(neclar && p[neclar] && p[neclar].cheie === cheie && ctDeRepetat(stare, p, neclar))) return p.imagini[cheie];
-    const posibile = (variante || []).filter((v) => v.stadii.includes(p.stadiu) && !!v.dupaDren === cuDren);
+    const posibile = (variante || []).filter((v) => v.stadii.includes(p.stadiu) && !!v.dupaDren === cuDren && !!v.dupaSonda === cuSonda);
     let z = zar(samanta(stare), p.id + ":" + (zarComun || eticheta)) * posibile.reduce((s, v) => s + v.sansa, 0);
     const aleasa = posibile.find((v) => (z -= v.sansa) < 0) || posibile[posibile.length - 1] || null;
     if (aleasa && (aleasa.concludent || neclar || fel.startsWith("rx:"))) p.imagini[cheie] = aleasa;
@@ -1322,11 +1360,16 @@ const Motor = (function () {
   // A trecut destul de la CT-ul neconcludent ca altul să poată da un rezultat nou?
   const ctDeRepetat = (stare, p, care) => { const x = p[care || "ctNeclar"]; return !!x && x.stadiu === p.stadiu && stare.minut - x.minut >= stare.reguli.aparate.ct.repetaNeclar; };
 
+  // Un CT cerut la un pacient prea instabil ocupă aparatul, dar nu s-a făcut: nu ține loc de CT.
+  const nuSaPutut = (text) => /^CT-ul nu s-a putut face/.test(text);
+  const areCT = (p) => ctFacute(p).length > 0;
+  const ctFacute = (p) => p.rezultate.filter((x) => x.tip === "ct" && !nuSaPutut(x.imagine));   // cu contrast
+
   // Un CT fără contrast la un caz care cerea contrast. Nu se judecă dacă cel cu contrast era deja făcut, nu s-ar fi putut face sau nici el nu ar fi arătat boala.
   // Nici un CT fără contrast care a lămurit totuși cazul (gazul de la o perforație, sângele de la pacientul agravat) sau care nu s-a putut face.
   function contrastulLipsea(stare, p, imagine) {
-    if (imagine.concludent || /^CT-ul nu s-a putut face/.test(imagine.text)) return false;
-    if (!p.caz.contrastNecesar || p.rezultate.some((x) => x.tip === "ct")) return false;
+    if (imagine.concludent || nuSaPutut(imagine.text)) return false;
+    if (!p.caz.contrastNecesar || areCT(p)) return false;
     const creatinina = p.analize.filter((a) => a.sosite).flatMap((a) => a.valori).filter((v) => v.nume === "Creatinină").pop();
     if (p.stadiu === 0 && !suspectUrgent(stare, p) && creatinina && creatinina.numar > stare.reguli.aparate.ct.creatininaMaxima) return false;
     return p.caz.investigatie.ct.some((v) => v.concludent && v.stadii.includes(p.stadiu));
@@ -1348,16 +1391,17 @@ const Motor = (function () {
     p.activitate = { tip: "opereaza", start: la, pana: la };
     const singura = operatiiInCurs(stare).length < 2;
     schimbaEchipa(stare, p, singura ? "completa" : "partiala", la);
-    noteaza(stare, p, "agravare", p.nume + ": operație mare (" + initialaMica(p.caz.diagnostic) + "). " +
+    noteaza(stare, p, "agravare", p.nume + ": operație mare (" + initialaMica(numeleBolii(p)) + "). " +
       (singura ? "O preia echipa completă" : "Continuă cu echipa parțială cât durează cealaltă operație") + ", până la " + ora(stare, o.pana) + ".");
   }
 
   // Unele specialități răspund abia după o ecografie sau un CT care lămurește cazul (raspunsFaraImagine), la orice pacient.
   const areImagine = (p) => p.rezultate.some((x) => x.tip !== "rx" && x.concludent);
   const cereImagine = (stare, p, specialitate) => specialitate in stare.reguli.raspunsFaraImagine && !areImagine(p);
-  // Se recheamă după orice ecografie sau CT nou, fie și neconcludent: altfel, butonul ar trăda dacă imaginea lămurește cazul.
+  // Orice specialitate se recheamă după ce pacientul s-a agravat, oricare ar fi boala. Cea care aștepta o imagine, și
+  // după orice ecografie sau CT nou, fie și neconcludent: altfel, butonul ar trăda dacă imaginea lămurește cazul.
   const sePoateRechema = (stare, p, specialitate) => p.consulturi.filter((x) => x.specialitate === specialitate)
-    .every((x) => x.asteaptaImagine && p.rezultate.some((y) => y.tip !== "rx" && y.minut >= x.minut));
+    .every((x) => p.stadiu > x.stadiu || (x.asteaptaImagine && p.rezultate.some((y) => y.tip !== "rx" && y.minut >= x.minut)));
 
   // null = răspunsul obișnuit. Răspunsul propriu cazului se dă doar după imagine sau, la celelalte
   // specialități, dacă jucătorul a pus deja diagnosticul, ca să nu îl trădeze.
@@ -1371,11 +1415,25 @@ const Motor = (function () {
     return (specialitate === "ginecologie" && p.triaj ? r.testSarcina.laConsult + " " : "") + general;
   }
 
+  /*
+    Sângele pentru echilibrare se ia din stoc după minutele în care se poate renunța gratuit. Altfel, un ordin dat și oprit
+    pe loc ar arăta fără niciun cost câte unități cere boala. Necesarul este cel din acel minut.
+  */
+  function daSangele(stare, p, a) {
+    if (a.dat !== undefined) return;
+    const cerut = Math.max(0, sangeCerut(p) - a.sange);
+    a.dat = Math.min(cerut, stare.sange);
+    a.sange += a.dat;
+    stare.sange -= a.dat;
+    if (cerut) noteaza(stare, p, cerut > a.dat ? "rezultat" : "ordin", p.nume + ": " + (a.dat ? a.dat + " U sânge la echilibrare" : "echilibrare fără sânge") + (cerut > a.dat ? ". Sânge insuficient" : "") + ".");
+  }
+
   function incheieEchilibrarea(stare, p, a) {
+    daSangele(stare, p, a);
     p.stabilizatPana = stare.minut + stare.reguli.efectStabilizare;
     p.sangeDat = a.sange;
     p.stabilizatFaraSange = a.sange < sangeCerut(p);   // putea să se agraveze între timp
-    noteaza(stare, p, "rezultat", p.nume + ": stabilizare încheiată, efect până la " + ora(stare, p.stabilizatPana) + ".");
+    noteaza(stare, p, "rezultat", p.nume + ": echilibrare încheiată, efect până la " + ora(stare, p.stabilizatPana) + ".");
   }
 
   function terminaActivitatea(stare, p) {
@@ -1418,13 +1476,13 @@ const Motor = (function () {
         const preluat = preiaCazul(p, a.specialitate);
         const util = !preluat && (p.caz.consultUtil || []).includes(a.specialitate);
         p.consulturi.push({
-          specialitate: a.specialitate, cerut: a.start, minut: stare.minut, preluat: preluat, util: util, risc: a.risc,
+          specialitate: a.specialitate, cerut: a.start, minut: stare.minut, preluat: preluat, util: util, risc: 1 - a.faraRisc, stadiu: p.stadiu,
           raspuns: preluat ? null : raspunsul(stare, p, a.specialitate),
           asteaptaImagine: !preluat && cereImagine(stare, p, a.specialitate)
         });
         if (preluat) {
           iese(stare, p, "preluat");
-          noteaza(stare, p, "rezultat", nume + ": preluat de " + specialitate + " (" + initialaMica(p.caz.diagnostic) + ").");
+          noteaza(stare, p, "rezultat", nume + ": preluat de " + specialitate + " (" + initialaMica(numeleBolii(p)) + ").");
         } else {
           p.activitate = p.paralel;   // echilibrarea, dacă nu s-a terminat încă
           p.paralel = null;
@@ -1482,7 +1540,7 @@ const Motor = (function () {
         p.complicatii = zar(samanta(stare), p.id + ":complicatii") < risc.complicatii;
         p.final = { fel: p.complicatii ? "operatCuComplicatii" : "operat", minut: stare.minut, stadiu: p.stadiu };
         noteaza(stare, p, p.complicatii ? "agravare" : "rezultat",
-          nume + ": operație încheiată (" + initialaMica(p.caz.diagnostic) + ")" + (p.complicatii ? ", cu complicații" : "") + ". " +
+          nume + ": operație încheiată (" + initialaMica(numeleBolii(p)) + ")" + (p.complicatii ? ", cu complicații" : "") + ". " +
           (p.loc === "ati" ? "Merge la ATI." : "Merge pe secție."));
         break;
       }
@@ -1606,6 +1664,7 @@ const Motor = (function () {
     const sansaInterval = sansaAgravare(stare, p);
     const sansa = 1 - Math.pow(1 - sansaInterval, 1 / stare.reguli.intervalEvolutie);
     const parte = (minute) => Math.pow(1 - sansa, minute);
+    if (p.activitate && p.activitate.tip === "consult") p.activitate.faraRisc *= 1 - sansa;
     if (p.caz.pleurostomie && p.dren === null) p.asteptare.faraRiscDren *= 1 - sansa;
     p.asteptare.faraRiscEvitabil *= parte(p.interval.evitabil);
     Object.keys(p.interval.blocat).forEach((id) => {
@@ -1632,7 +1691,13 @@ const Motor = (function () {
     } else {
       p.stadiu++;
       if (eEchilibrat(stare, p)) p.stabilizatFaraSange = p.sangeDat < sangeCerut(p);
-      noteaza(stare, p, "agravare", p.nume + (p.stadiu === 2 ? " este în stare critică." : " s-a agravat."));
+      const ramane = p.loc === "ati" && p.activitate && p.activitate.tip === "interneaza";   // pleca pe secție, unde pacientul instabil nu se mută
+      if (ramane) {
+        p.activitate = null;
+        p.rezervat = "ati";
+        p.atentie = true;
+      }
+      noteaza(stare, p, "agravare", p.nume + (p.stadiu === 2 ? " este în stare critică." : " s-a agravat.") + (ramane ? " Mutarea pe secție s-a oprit: rămâne la ATI." : ""));
     }
   }
 
@@ -1646,6 +1711,8 @@ const Motor = (function () {
     sosesc(stare);
     const ocupati = stare.pacienti.filter((p) => p.activitate && !laCoada(p));   // în minutul care tocmai a trecut
     stare.pacienti.forEach((p) => {
+      const lichide = ordinulInCurs(p, "stabilizeaza");
+      if (lichide && stare.minut - lichide.start > stare.reguli.anulare.gratuit) daSangele(stare, p, lichide);
       if (p.paralel && p.paralel.pana <= stare.minut) {
         const a = p.paralel;
         p.paralel = null;
@@ -1701,15 +1768,13 @@ const Motor = (function () {
 
   // Supraveghere după un CT care nu a arătat forma bolii: se judecă după ce se știa atunci, cu aceleași condiții ca indiciul (indiciu.ctNeclar).
   function supraveghereDupaCT(p) {
-    const ct = p.rezultate.filter((x) => x.tip === "ct"), sfat = (p.caz.indiciu || {}).ctNeclar;
+    const ct = ctFacute(p), sfat = (p.caz.indiciu || {}).ctNeclar;
     if (!sfat || !ct.length || ct.some((x) => x.concludent)) return false;
     if (p.caz.indiciu.loc === "ati" && p.loc !== "ati") return false;
     return !sfat.lactat || lactatul(p) <= sfat.lactat + 1e-9;
   }
   // Ultimul lactat sosit, sau undefined.
   const lactatul = (p) => p.analize.filter((a) => a.sosite).flatMap((a) => a.valori).filter((v) => v.nume === "Lactat").map((v) => v.numar).pop();
-
-  const areCT = (p) => p.rezultate.some((x) => x.tip === "ct");
 
   // Valoarea unui final: a cazului, dacă are una proprie, altfel cea generală.
   function valoare(reguli, p, fel, stadiu) {
@@ -1765,7 +1830,8 @@ const Motor = (function () {
 
   // Un singur consult, ca să excluzi altă patologie, nu costă puncte. De la al doilea nenecesar, se scade tot mai mult.
   // O specialitate rechemată cu rezultatul se numără o singură dată.
-  const consulturiInutile = (p) => new Set(p.consulturi.filter((x) => !x.preluat && !x.util).map((x) => x.specialitate)).size;
+  const consulturiInutile = (p) => new Set(p.consulturi.filter((x) => !x.preluat && !x.util).map((x) => x.specialitate)
+    .filter((de) => !p.consulturi.some((y) => y.preluat && y.specialitate === de))).size;   // rechemată după agravare, l-a preluat
   const penalizareConsulturi = (reguli, p) => {
     const lista = reguli.scor.consultInutil;
     let total = 0;
@@ -1774,7 +1840,7 @@ const Motor = (function () {
   };
 
   // CT-ul fără contrast unde contrastul era necesar: se numără o dată, iar CT-ul cu contrast făcut după el înjumătățește ce se pierde.
-  const contrastDupaNativ = (p) => p.rezultate.slice(p.rezultate.findIndex((x) => x.faraContrast)).some((x) => x.tip === "ct");
+  const contrastDupaNativ = (p) => ctFacute(p).some((x) => p.rezultate.indexOf(x) > p.rezultate.findIndex((y) => y.faraContrast));
   // Externarea după un rezultat neclar are deja punctele ei scăzute (externatNeclar): aceeași greșeală nu se plătește de două ori.
   const penalizareNativ = (reguli, p) => !p.externareNeclara && p.rezultate.some((x) => x.faraContrast) ? reguli.scor.ctFaraContrast * (contrastDupaNativ(p) ? reguli.scor.ctContrastDupa : 1) : 0;
 
@@ -1935,20 +2001,20 @@ const Motor = (function () {
       const de = initialaMica(r.consulturi[x.specialitate]);
       if (x.preluat) {
         adauga("buna", 0.1, "Caz al altei specialități recunoscut: consult de " + de + " la " + (x.cerut - p.sosire) + " min de la sosire",
-          "Era: " + initialaMica(p.caz.diagnostic) + ". Pacientul a fost preluat de specialitatea potrivită." + (p.final.stadiu === 2 && p.caz.preluatCritic ? " " + p.caz.preluatCritic : ""),
+          "Era: " + initialaMica(numeleBolii(p)) + ". Pacientul a fost preluat de specialitatea potrivită." + (p.final.stadiu === 2 && p.caz.preluatCritic ? " " + p.caz.preluatCritic : ""),
           sAAgravat ? "S-a agravat până la preluare." : "Nu s-a agravat.");
       } else if (x.util) {
         adauga("buna", 0.05, "Consult justificat de " + de, "Nu scade puncte, dar nu ține loc de imagistică.");
       } else {
         adauga(!altaSpecialitate && x.risc >= r.pragRiscNotabil ? "riscanta" : "neutra", Math.max(x.risc, 0.02), "Consult de " + de + " fără rezultat",
-          (altaSpecialitate ? "Cazul ținea de altă specialitate: trebuia consult de " + specialitati + "." : "Era: " + initialaMica(p.caz.diagnostic) + ", un caz al chirurgiei.") +
+          (altaSpecialitate ? "Cazul ținea de altă specialitate: trebuia consult de " + specialitati + "." : "Era: " + initialaMica(numeleBolii(p)) + ", un caz al chirurgiei.") +
           " Risc de agravare în acest timp: " + procent(x.risc) + ".");
       }
     });
 
     if (p.decesConsult) {
       adauga("buna", 0.1, "Caz al altei specialități recunoscut: consult de " + initialaMica(r.consulturi[p.decesConsult.specialitate]) + " la " + (p.decesConsult.cerut - p.sosire) + " min de la sosire",
-        "Era: " + initialaMica(p.caz.diagnostic) + ". Specialitatea potrivită era pe drum.",
+        "Era: " + initialaMica(numeleBolii(p)) + ". Specialitatea potrivită era pe drum.",
         "Boala a fost mai rapidă decât consultul: pacientul a decedat înainte să fie preluat. Punctajul nu scade pentru asta.");
     }
 
@@ -1988,7 +2054,7 @@ const Motor = (function () {
     // Diagnosticul prezumtiv
     const nivel = p.final.fel === "preluat" || externat ? "corect" : nivelDiagnostic(p);
     const cereaOperatie = cereOperatie(r, p, stadiulDeciziei(p));
-    const era = "Era: " + initialaMica(p.caz.diagnostic) + ". ";
+    const era = "Era: " + initialaMica(numeleBolii(p)) + ". ";
     if (nivel === "lipsa") {
       if (p.final.fel !== "decedat") {
         adauga("neutra", r.scor.diagnosticGresit, "Fără diagnostic prezumtiv", era + "Un diagnostic generic era suficient pentru început.");
@@ -2054,7 +2120,7 @@ const Motor = (function () {
       if (neclar === "faraInvestigatii") {
         adauga("riscanta", pierdut, "Externat fără " + (p.caz.lamuritDe ? initialaMica(p.caz.lamuritDe) : "ecografie sau CT") + ", la " + dupa, era + "Putea pleca acasă, dar " + (p.caz.lamuritDe ? "nimic nu confirma încă boala, deci nu se putea exclude una gravă." : "fără imagistică nu se putea exclude o boală gravă."), "Ai avut noroc: nu ascundea nimic grav.");
       } else if (neclar) {
-        adauga("neutra", pierdut, "Externat după un rezultat neconcludent, la " + dupa, era + "Putea pleca acasă, dar cazul nu era încă lămurit.", "Nu ascundea nimic grav.");
+        adauga("neutra", pierdut, "Externat după un rezultat neconcludent, la " + dupa, era + (p.caz.lamuritDe ? "Putea pleca acasă, dar imaginile nu confirmă boala. Pentru asta este nevoie de " + initialaMica(p.caz.lamuritDe) + "." : "Putea pleca acasă, dar cazul nu era încă lămurit."), "Nu ascundea nimic grav.");
       } else {
         adauga("buna", 0.1, "Externare corectă, la " + dupa, era + "Nu avea nevoie de internare, iar locul a rămas liber.");
         const panou = (p.caz.indiciu || {}).inainteDeExternare;
@@ -2076,6 +2142,10 @@ const Motor = (function () {
       const v = valoare(r, p, p.final.fel, p.final.stadiu);
       if (altaSpecialitate) {
         adauga("riscanta", 1 - v, "Fără consult potrivit " + panaCand, "Trebuia consult de " + specialitati + ". Internarea pe chirurgie nu tratează boala.");
+      } else if (!inUPU && p.final.stadiu > 0 && p.caz.consultAgravat) {
+        const lista = p.caz.consultAgravat.map((x) => initialaMica(r.consulturi[x]));
+        adauga("neutra", valoare(r, p, "preluat", p.final.stadiu) - v, "Internare pe chirurgie, deși după agravare cazul ținea de altă specialitate",
+          era + "Internarea a permis supravegherea, dar trebuia cerut un consult de " + lista.slice(0, -1).join(", ") + " sau " + lista[lista.length - 1] + ", ca pacientul să fie preluat.", "S-a agravat pe parcursul gărzii.");
       } else if (!inUPU && cereInternare(r, p, p.final.stadiu)) {
         const laATI = valoare(r, Object.assign({}, p, { loc: "ati" }), p.final.fel, p.final.stadiu);
         if ("internatFaraCT" in (p.caz.scor || {}) && p.final.stadiu === 0 && !areCT(p)) {
@@ -2116,6 +2186,13 @@ const Motor = (function () {
     return numarat(pacienti.length, "pacient", "pacienți") + ": " + parti.concat(numarat(cati("decedat"), "deces", "decese")).join(", ") + ".";
   }
 
+  // Cum arăta pacientul când a venit: fără asta, lecția despre o prezentare înșelătoare nu se poate verifica.
+  function laSosire(stare, p) {
+    const t = tablou(stare, Object.assign({}, p, { stadiu: 0, dren: null }));
+    return { motiv: p.motiv + (p.triaj ? " " + p.triaj : ""), examen: t.examen,
+      semne: "TA " + t.semne.TA + ", AV " + t.semne.AV + ", temperatură " + String(t.semne.temp).replace(".", ",") + " °C, SpO2 " + t.semne.SpO2 + "%" };
+  }
+
   function debriefing(stare) {
     const decizii = [];
     const pacienti = stare.pacienti.filter((p) => p.final).map((p) => {
@@ -2134,9 +2211,10 @@ const Motor = (function () {
         prezumtive: p.prezumtive.map((x) => ({ ora: ora(stare, x.minut), nume: toateDiagnosticele(stare.reguli).find((y) => y.id === x.id).nume })),
         nivelDiagnostic: nivelDiagnostic(p),
         consulturi: p.consulturi.map((x) => ({ ora: ora(stare, x.minut), nume: stare.reguli.consulturi[x.specialitate], preluat: x.preluat })),
-        diagnostic: p.caz.diagnostic,
+        diagnostic: numeleBolii(p),
         gravitate: p.caz.gravitate,
         sosire: ora(stare, p.sosire),
+        laSosire: laSosire(stare, p),
         rezultat: textFinal(stare, p),
         fel: p.final.fel,
         puncte: valoareFinal(stare.reguli, p),
@@ -2144,7 +2222,7 @@ const Motor = (function () {
           deces: procent(p.operatie.risc.deces), decesMinim: procent(p.caz.operatie.riscDeces),
           complicatii: procent(p.operatie.risc.complicatii), complicatiiMinim: procent(p.caz.operatie.riscComplicatii)
         } : null,
-        agravari: p.agravari.map((a) => ({ ora: ora(stare, a.minut), stadiu: STADII[a.din + 1], sansa: a.sansa })),
+        agravari: p.agravari.map((a) => ({ ora: ora(stare, a.minut), stadiu: STADII[a.din + 1], sansa: a.sansa, risc: procent(a.sansa) })),
         lectie: (p.caz.nota ? "Prezentare mai puțin tipică. " + p.caz.nota + " " : "") + p.caz.lectie
       };
     });
@@ -2155,7 +2233,8 @@ const Motor = (function () {
   // ---------------------------------------------------------------- Salvarea și raportul de partidă
 
   // O amprentă a jurnalului: dacă după reluare diferă, regulile sau cazurile s-au schimbat între timp.
-  const control = (stare) => Math.floor(zar("control", JSON.stringify(stare.jurnal)) * 4294967296);
+  const control = (stare) => Math.floor(zar("control", JSON.stringify(stare.jurnal)
+    .replace(/: echilibrare (până la|încheiată)/g, ": stabilizare $1")) * 4294967296);
 
   // Partida se reface din seed și din ordine, deci ajunge să fie păstrate ele.
   function salveaza(stare) {
@@ -2179,13 +2258,17 @@ const Motor = (function () {
     return k === salvare.ordine.length && stare.minut === salvare.minut && control(stare) === salvare.control ? stare : null;
   }
 
+  // Un pacient critic din UPU de care nu se ocupă nimeni acum: cât vin analizele, cât e la coadă sau sub supraveghere, tot așteaptă o decizie.
+  const criticLiber = (p) => p.stadiu === 2 && p.loc === "upu" && !p.final && !p.operat && (!p.activitate || laCoada(p));
+  const cereDecizie = (p) => p.atentie || criticLiber(p);
+
   // Bilanțul de la schimbul de tură; null în restul timpului. La sfârșitul gărzii este debriefingul, deci garda scurtă nu îl are.
   // Scorul ține doar de cazurile încheiate, iar despre celelalte nu spune nimic în plus față de listă.
   function tura(stare) {
     const la = stare.reguli.schimbDeTura;
     if (!la || !stare.minut || stare.minut % la || stare.minut >= stare.reguli.durataGarda) return null;
     const sositi = stare.pacienti.filter((p) => p.loc !== "nesosit"), gata = sositi.filter((p) => p.final), restul = sositi.filter((p) => !p.final);
-    const asteapta = restul.filter((p) => p.atentie), lucru = restul.filter((p) => !p.atentie && (p.activitate || p.paralel));
+    const asteapta = restul.filter(cereDecizie), lucru = restul.filter((p) => !cereDecizie(p) && (p.activitate || p.paralel));
     return {
       numar: stare.minut / la, ora: ora(stare, stare.minut), ramase: stare.reguli.durataGarda - stare.minut,
       incheiate: gata.length, decese: gata.filter((p) => p.loc === "decedat").length, scor: gata.length ? scor({ reguli: stare.reguli, pacienti: gata }) : null,
@@ -2211,14 +2294,15 @@ const Motor = (function () {
     ].concat(...d.pacienti.map((p) => [
       "",
       p.nume + ", " + p.varsta + " ani. " + p.diagnostic + ". Puncte: " + puncte(p.puncte * p.gravitate) + " din " + p.gravitate + ".",
-      "Diagnostic prezumtiv: " + (p.prezumtive.length ? p.prezumtive[p.prezumtive.length - 1].nume + " (" + nivel[p.nivelDiagnostic] + ")" : "nestabilit") + ". Rezultat: " + p.rezultat + "."
+      "Diagnostic prezumtiv: " + (p.prezumtive.length ? p.prezumtive[p.prezumtive.length - 1].nume + " (" + nivel[p.nivelDiagnostic] + ")" : "nestabilit") + ". Rezultat: " + p.rezultat + ".",
+      "La sosire: " + p.laSosire.motiv + " Examen clinic: " + p.laSosire.examen + " " + p.laSosire.semne + "."
     ].concat(stare.jurnal.filter((e) => e.pacient === p.id).map((e) => "  " + ora(stare, e.minut) + "  " + e.text))),
       ["", "DECIZIILE CARE AU CONTAT"],
       ...d.decizii.map((x) => ["", { buna: "[Bună] ", riscanta: "[Riscantă] ", neutra: "[De știut] " }[x.verdict] + x.nume + ": " + x.titlu, "  " + x.text])
     ).join("\n") + "\n";
   }
 
-  return { salveaza, reia, raport, tura, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, executa, avanseaza, scor, debriefing };
+  return { salveaza, reia, raport, tura, cereDecizie, nimeniDeTratat, eScurta, STADII, zar, ora, gaseste, tablou, resurse, coada, operatiiInCurs, diagnosticul, formele, prezentarile, nivelul, verificaCazuri, creeaza, pasul, indiciuValabil, motivRefuz, anularea, eMonitorizat, numeleBolii, executa, avanseaza, scor, debriefing };
 })();
 
 if (typeof module !== "undefined") module.exports = Motor;
