@@ -86,11 +86,15 @@
     · operatie: doar ce diferă de operația cazului (nume, durata, riscuri);
     · motivOperatie: motivul operației din indiciu, după ce CT-ul a arătat forma;
     · motiv, varsta, indiciu (doar ce diferă), stadii (examen și semne, pe stadii, sau null): doar unde forma se poate vedea și fără CT, ca la pancreatită.
-  - prezentari: capcanele, adică alte feluri în care aceeași boală arată la sosire. Apar doar la nivelul Dificil; câți pacienți
+  - prezentari: capcanele, adică alte feluri în care aceeași boală arată la sosire. Apar doar la Dificil și la Foarte dificil; câți pacienți
     au una scrie în reguli.js, la niveluri. Fiecare are id, motiv și nota (ce apare în debriefing),
     plus stadii: pentru fiecare stadiu, doar ce diferă (examen, semne), sau null. ecg (opțional) înlocuiește traseele cazului.
     evidentClinic: false dacă boala nu se mai vede la examen, deci operația fără imagistică are risc în plus.
-    Boala, investigațiile, tratamentul și punctele nu se pot schimba aici;
+    Boala, tratamentul, riscurile și punctele nu se pot schimba aici;
+  - perechile (PERECHI, mai jos): două boli care arată la fel la sosire, dar cer hotărâri opuse. Textul comun se scrie o singură dată,
+    iar fiecare boală îl ia cu perecheDe(…), care primește: perechea, diagnosticul cu care se confundă, nota din debriefing și ce mai diferă
+    (stadiile următoare, forma, diagnosticul cu partea corpului, analizele și imaginile, care le înlocuiesc pe ale cazului).
+    „despart” apare în debriefing: ce investigație le deosebește;
 
   Investigațiile dau rezultate, nu diagnosticul:
   - ecografie și ct: investigații separate, fiecare cu variantele ei de rezultat.
@@ -126,6 +130,52 @@
 
   După modificări rulează:  npm test
 */
+
+// Perechile (aprobate de autor, cu tot cu texte, valori și surse, pe 02.01.2027).
+const PERECHI = {
+  ulcerPancreatita: {
+    varsta: [38, 70],   // aprobat de autor: vârsta comună celor două cazuri
+    motiv: "Durere violentă în epigastru, instalată brusc acum 5 ore, cu o vărsătură. Ia antiinflamatoare de o săptămână.",
+    semne: { TA: "125/75", AV: 106, temp: 37.5, SpO2: 96 },
+    examen: "Durere și apărare în etajul abdominal superior. Abdomen moderat destins, zgomote intestinale rare.",
+    despart: "Gazul liber arată perforația. Dacă lipsește la radiografie, hotărăște CT-ul. Lipaza de peste trei ori normalul, fără gaz liber, susține pancreatita."   // aprobat de autor
+  },
+  colicaInfarct: {
+    varsta: [52, 65],
+    motiv: "Durere în epigastru și sub coastele drepte, de 3 ore, după masă, cu greață, acum mult mai slabă. Are pietre la vezica biliară.",   // aprobat de autor: „acum mult mai slabă”, ca externarea colicii să fie corectă
+    semne: { TA: "125/75", AV: 78, temp: 36.7, SpO2: 97 },
+    examen: "Epigastru și hipocondru drept discret sensibile, fără apărare. Inspirul profund nu este oprit de durere.",
+    despart: "ECG-ul și troponina arată infarctul. Ecografia nu le desparte: pietrele din vezica biliară se văd la amândoi."   // aprobat de autor
+  },
+  anevrismColica: {
+    varsta: [64, 75],
+    motiv: "Durere violentă în flancul stâng, de 3 ore, care coboară spre zona inghinală. Greață. A mai avut pietre la rinichi.",
+    semne: { TA: "125/75", AV: 102, temp: 36.6, SpO2: 97 },
+    examen: "Durere la palpare în flancul stâng și la lovirea ușoară a lombei stângi. Abdomen greu de palpat din cauza obezității, fără apărare.",
+    despart: "Aorta, la ecografie sau la CT. Sângele în urină nu le desparte: apare și la cei mai mulți pacienți cu anevrism rupt."   // aprobat de autor
+  },
+  ischemieEnterocolita: {
+    varsta: [62, 75],
+    motiv: "Dureri abdominale difuze, puternice, de 8 ore, cu două vărsături și două scaune moi. Tratament pentru hipertensiune.",
+    semne: { TA: "130/80", AV: 106, temp: 37.3, SpO2: 97 },
+    examen: "Abdomen suplu, sensibil difuz, fără apărare. Puls regulat.",
+    despart: "CT-ul cu contrast, care arată dacă artera intestinului este deschisă. CT-ul fără contrast nu ajunge, iar lactatul poate fi normal la început."   // aprobat de autor
+  },
+  apendicitaPielonefrita: {
+    varsta: [20, 45],
+    sex: "F",   // pielonefrita din joc vine doar la femei, deci altfel sexul ar trăda boala
+    motiv: "Durere în flancul drept și în spate, de o zi, cu greață și febră.",
+    semne: { TA: "120/75", AV: 98, temp: 38.2, SpO2: 98 },
+    examen: "Durere la palpare în flancul drept și la lovirea ușoară a lombei drepte. Abdomen suplu, fără apărare.",
+    despart: "Sumarul de urină, cu multe leucocite și nitriți în pielonefrită, și CT-ul. Câteva leucocite sau hematii în urină nu exclud apendicita."   // aprobat de autor
+  }
+};
+function perecheDe(p, cu, nota, restul) {
+  const { stadii, ...altele } = restul || {};
+  return Object.assign({ id: "pereche", motiv: p.motiv, varsta: p.varsta, nota: nota, pereche: { cu: cu, despart: p.despart },
+    stadii: [{ semne: p.semne, examen: p.examen }].concat(stadii || []) }, p.sex && { sex: p.sex }, altele);
+}
+
 const CAZURI = [
   {
     id: "apendicita",
@@ -158,12 +208,9 @@ const CAZURI = [
       }
     ],
     prezentari: [
-      {
-        id: "retrocecala",
-        motiv: "Durere în flancul drept și în spate, de o zi. Greață, fără vărsături.",
-        stadii: [{ examen: "Durere la palpare în flancul drept, mai mare la extensia coapsei. Abdomen suplu, fără apărare." }],
-        nota: "Apendicele retrocecal doare în flanc, iar abdomenul poate fi suplu. Dacă ecografia nu îl vede, CT-ul îl arată."
-      }
+      perecheDe(PERECHI.apendicitaPielonefrita, "pielonefrita",
+        "Apendicele retrocecal doare în flanc, iar abdomenul poate fi suplu. Dacă ecografia nu îl vede, CT-ul îl arată.",
+        { stadii: [{ semne: { TA: "105/65" } }] })   // aprobat de autor: după agravare, în loc de 115/70, ca scăderea tensiunii să se vadă
     ],
     investigatie: {
       analize: [
@@ -257,7 +304,9 @@ const CAZURI = [
         motiv: "Durere epigastrică puternică, instalată brusc acum 6 ore, acum mai slabă.",
         stadii: [{ examen: "Epigastru sensibil, cu apărare discretă. Restul abdomenului este suplu." }],
         nota: "O perforație acoperită poate durea mai puțin după câteva ore. Debutul brusc rămâne semnul de alarmă."
-      }
+      },
+      perecheDe(PERECHI.ulcerPancreatita, "pancreatita",
+        "O perforație fără contractură poate arăta ca o pancreatită. Lipaza puțin crescută nu înseamnă pancreatită: crește și la ulcerul perforat.")   // aprobat de autor
     ],
     investigatie: {
       analize: [
@@ -809,6 +858,12 @@ const CAZURI = [
         sansaAgravare: 0.049
       }
     ],
+    prezentari: [
+      // Doar forma edematoasă: celelalte două se văd deja din semnele vitale.
+      perecheDe(PERECHI.ulcerPancreatita, "ulcer-perforat",
+        "Durerea bruscă și apărarea pot arăta ca un ulcer perforat, mai ales după antiinflamatoare. Înainte de operație, caută gazul liber și cere lipaza.",   // aprobat de autor
+        { forma: "edematoasa" })
+    ],
     investigatie: {
       analize: [
         { nume: "Leucocite", valori: [[10500, 16500], [14000, 21000], [17000, 27000]] },
@@ -1308,17 +1363,15 @@ const CAZURI = [
       }
     ],
     prezentari: [
-      {
-        id: "fara-aritmie",
-        motiv: "Dureri abdominale difuze de 5 ore, două vărsături și scaune moi. Palpitații în ultimele săptămâni.",
-        stadii: [{ examen: "Abdomen suplu, sensibil difuz, fără apărare. Puls regulat." }],
-        // Fibrilația este intermitentă: lipsește la sosire și reapare după agravare.
-        ecg: [
-          { stadii: [0], sansa: 1, text: "Fără modificări de ST." },
-          { stadii: [1, 2], sansa: 1, ritm: "Fibrilație atrială", text: "Fără supradenivelare de ST." }
-        ],
-        nota: "Pulsul regulat nu exclude embolia: fibrilația atrială poate fi intermitentă. Palpitațiile recente sunt indiciul."
-      }
+      perecheDe(PERECHI.ischemieEnterocolita, "enterocolita",
+        "Scaunele moi nu înseamnă mereu o infecție, iar pulsul regulat nu exclude embolia: fibrilația atrială poate fi intermitentă. La un vârstnic cu durere puternică și abdomen suplu, întâi se exclude ischemia.",   // aprobat de autor
+        {
+          // Fibrilația este intermitentă: lipsește la sosire și reapare după agravare.
+          ecg: [
+            { stadii: [0], sansa: 1, text: "Fără modificări de ST." },
+            { stadii: [1, 2], sansa: 1, ritm: "Fibrilație atrială", text: "Fără supradenivelare de ST." }
+          ]
+        })
     ],
     investigatie: {
       analize: [
@@ -1426,15 +1479,13 @@ const CAZURI = [
       }
     ],
     prezentari: [
-      {
-        id: "fara-masa",
-        motiv: "Durere lombară stângă de 3 ore, care coboară spre zona inghinală. A mai avut pietre la rinichi.",
-        stadii: [
-          { examen: "Durere la palpare în flancul stâng. Abdomen greu de palpat din cauza obezității, fără apărare." },
-          { examen: "Abdomen destins, greu de palpat din cauza obezității. Paloare, transpirații reci." }
-        ],
-        nota: "La pacientul obez, masa pulsatilă se simte greu, iar lipsa ei nu exclude anevrismul. După 60 de ani, o durere de colică renală cere o imagine a aortei."  // aprobat de autor
-      }
+      perecheDe(PERECHI.anevrismColica, "colica-renala",
+        "La pacientul obez, masa pulsatilă se simte greu, iar lipsa ei nu exclude anevrismul. După 60 de ani, o durere de colică renală cere o imagine a aortei.",  // aprobat de autor
+        {
+          stadii: [{ examen: "Abdomen destins, greu de palpat din cauza obezității. Paloare, transpirații reci." }],
+          // aprobat de autor: sânge în urină la 85% dintre pacienți; într-o serie de 30 de anevrisme rupte, la 87% (PMID 8775616). Aceleași valori ca la colica renală.
+          analize: [{ nume: "Hematii în urină", lipsa: 0.15, valori: [[20, 150], [20, 150], [20, 150]] }]
+        })
     ],
     investigatie: {
       analize: [
@@ -2225,12 +2276,16 @@ const CAZURI = [
       }
     ],
     prezentari: [
-      {
-        id: "durere-dreapta",
-        motiv: "Durere în hipocondrul drept și greață, de 4 ore, după masă. Are litiază veziculară cunoscută.",
-        stadii: [{ semne: { AV: 76 }, examen: "Hipocondru drept discret sensibil, fără apărare." }],
-        nota: "Infarctul inferior poate durea în dreapta sus, iar litiaza cunoscută abate atenția. ECG-ul îl arată, de obicei, în câteva minute. Dacă traseul nu este clar, suspiciunea rămâne: se repetă ECG-ul și se urmărește troponina."
-      }
+      perecheDe(PERECHI.colicaInfarct, "colica-biliara",
+        "Infarctul inferior poate durea în dreapta sus, iar litiaza cunoscută abate atenția. ECG-ul îl arată, de obicei, în câteva minute. Dacă traseul nu este clar, suspiciunea rămâne: se repetă ECG-ul și se urmărește troponina.",
+        {
+          // aprobat de autor: pietrele despre care știe pacientul se văd mereu, ca la colică; imaginea nu arată boala.
+          ecografie: [
+            { stadii: [0], sansa: 0.85, concludent: false, text: "Colecist cu calculi mobili, perete de 2 mm, fără lichid în jur, nedureros la apăsarea cu sonda. Cale biliară principală de 4 mm." },
+            { stadii: [0], sansa: 0.15, concludent: false, text: "Calculi veziculari. Peretele colecistului și calea biliară se văd parțial, din cauza gazelor." },
+            { stadii: [1, 2], sansa: 1, concludent: false, text: "Calculi veziculari, perete subțire. Fără lichid în abdomen. Vena cavă inferioară dilatată." }
+          ]
+        })
     ],
     investigatie: {
       analize: [
@@ -2612,7 +2667,18 @@ const CAZURI = [
         motiv: "Durere pornită din jurul ombilicului ieri, coborâtă în dreapta jos. Greață și febră.",
         stadii: [{ examen: "Durere și apărare discretă în fosa iliacă dreaptă. Restul abdomenului este suplu." }],
         nota: "Ileita infecțioasă poate imita apendicita, înainte să apară diareea. Apendicele normal la ecografie sau la CT schimbă decizia."
-      }
+      },
+      perecheDe(PERECHI.ischemieEnterocolita, "ischemie",
+        "La un vârstnic cu durere puternică și abdomen suplu, enterocolita se acceptă abia după ce CT-ul cu contrast arată că arterele intestinului sunt deschise.",   // aprobat de autor
+        {
+          // aprobat de autor: după doar 8 ore, CRP-ul este încă mic; valorile obișnuite ale cazului ar trăda perechea.
+          analize: [{ nume: "CRP", valori: [[5, 60], [80, 240], [150, 340]] }],
+          // aprobat de autor: aceleași imagini, cu arterele descrise
+          ct: [
+            { stadii: [0, 1], sansa: 1, concludent: true, text: "Perete îngroșat la ileonul terminal și colonul drept. Arterele mezenterice se opacifiază normal. Apendice de calibru normal. Fără gaz liber, fără colecții." },
+            { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+          ]
+        })
     ],
     investigatie: {
       analize: [
@@ -2895,6 +2961,10 @@ const CAZURI = [
         sansaAgravare: 0.062             // 40% în 4 ore
       }
     ],
+    prezentari: [
+      perecheDe(PERECHI.apendicitaPielonefrita, "apendicita",
+        "Fără frisoane și fără usturime la urinat, o pielonefrită dreaptă poate arăta ca o apendicită cu apendicele așezat în spatele cecului. Sumarul de urină și imaginile le deosebesc.")   // aprobat de autor
+    ],
     investigatie: {
       analize: [
         { nume: "Leucocite", valori: [[13000, 20000], [16000, 25000], [18000, 30000]] },
@@ -2983,6 +3053,36 @@ const CAZURI = [
         examen: "Confuzie, extremități marmorate, oligurie. Abdomen suplu, lomba dreaptă foarte dureroasă.",
         sansaAgravare: 0.07              // 44% în 4 ore
       }
+    ],
+    prezentari: [
+      // aprobat de autor: colica pe stânga, ca anevrismul; aceleași texte ca pe dreapta, cu aorta descrisă în locul apendicelui
+      perecheDe(PERECHI.anevrismColica, "anevrism",
+        "După 60 de ani, o durere de colică renală cere o imagine a aortei, chiar și la cine a mai avut pietre. Aici aorta era normală, iar ureterul era blocat de un calcul.",
+        {
+          diagnostic: "Colică renală stângă, cu uretero-hidronefroză",
+          stadii: [
+            { examen: "Frison, tegumente calde. Lomba stângă foarte dureroasă la lovirea ușoară. Abdomen suplu." },
+            { examen: "Confuzie, extremități marmorate, oligurie. Abdomen suplu, lomba stângă foarte dureroasă." }
+          ],
+          ecografie: [
+            { stadii: [0, 1, 2], sansa: 0.85, concludent: true, text: "Uretero-hidronefroză stângă: bazinetul și ureterul sunt dilatate. Aortă de calibru normal. Fără lichid liber." },
+            { stadii: [0, 1, 2], sansa: 0.15, concludent: false, text: "Rinichi stâng acoperit de gaze. Aorta nu se vede din cauza gazelor. Fără lichid liber." }
+          ],
+          ct: [
+            { stadii: [0], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul stâng, cu uretero-hidronefroză deasupra. Aortă de calibru normal." },
+            { stadii: [1], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul stâng, cu uretero-hidronefroză și grăsime infiltrată în jurul rinichiului. Aortă de calibru normal." },
+            { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+          ],
+          ctNativ: [
+            { stadii: [0], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul stâng, cu uretero-hidronefroză deasupra. Fără alți calculi. Aortă de calibru normal." },
+            { stadii: [1], sansa: 1, concludent: true, text: "Calcul de 7 mm în ureterul stâng, cu uretero-hidronefroză și grăsime infiltrată în jurul rinichiului. Fără gaz în rinichi. Aortă de calibru normal." },
+            { stadii: [2], sansa: 1, concludent: false, text: "CT-ul nu s-a putut face: pacientul este prea instabil." }
+          ],
+          radiografii: { abdomen: [
+            { stadii: [0, 1, 2], sansa: 0.5, concludent: false, text: "Mică opacitate în dreptul ureterului stâng. Fără niveluri hidroaerice, fără gaz liber." },
+            { stadii: [0, 1, 2], sansa: 0.5, concludent: false, text: "Fără niveluri hidroaerice, fără gaz liber." }
+          ] }
+        })
     ],
     investigatie: {
       analize: [
@@ -3073,6 +3173,10 @@ const CAZURI = [
         examen: "Contractură în jumătatea dreaptă a abdomenului, extremități reci, confuzie.",
         sansaAgravare: 0.033
       }
+    ],
+    prezentari: [
+      perecheDe(PERECHI.colicaInfarct, "infarct",
+        "După 50 de ani, o durere în epigastru cere întâi un ECG, chiar și la cine are pietre cunoscute. Aici inima nu avea nimic, iar durerea venea de la vezica biliară.")   // aprobat de autor
     ],
     investigatie: {
       analize: [

@@ -1364,7 +1364,9 @@
 
     const pacientul = (p) => '<details class="card dosar" id="dosar-' + curat(p.id) + '"><summary><span><b>' + curat(p.nume) + "</b><small>" + curat(p.diagnostic) + '</small></span><span class="puncte-caz">' + puncte(p) + "</span>" + pictograma("mai", 20) + "</summary>" +
       '<div class="dosar-corp"><p><b>' + curat(p.rezultat) + "</b></p>" +
+      '<ul class="judecata">' + p.judecata.map((x) => '<li class="' + x.fel + '"><b>' + curat(x.ce) + ":</b> " + curat(x.text) + ".</li>").join("") + "</ul>" +
       '<p><b>La sosire.</b> ' + cuTermeni(p.laSosire.motiv) + " " + cuTermeni(p.laSosire.examen) + " " + p.laSosire.semne + ".</p>" +
+      (p.pereche ? '<p class="pereche"><b>Se putea confunda cu: ' + curat(peMic(p.pereche.nume)) + ".</b> " + cuTermeni(p.pereche.despart) + "</p>" : "") +
       '<p class="lectie">' + cuTermeni(p.lectie) + "</p>" + (explica() ? "<p>" + curat(EXPLICATII.diagnostice[p.id]) + "</p>" : "") + sursele(p) +
       "<dl><div><dt>Pacient</dt><dd>" + p.varsta + " ani, sosire la " + p.sosire + "</dd></div>" +
       "<div><dt>Diagnostic prezumtiv</dt><dd>" + (p.prezumtive.length ? p.prezumtive.map((x) => curat(x.nume) + " (" + x.ora + ")").join(", apoi ") +

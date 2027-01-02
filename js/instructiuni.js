@@ -35,7 +35,7 @@ const INSTRUCTIUNI = (r, cazuri, cuClasament) => {
 
 <h2>Nivelurile</h2>
 ${lista(r.niveluri.map((x) => "<b>" + x.nume + ".</b> " + x.descriere))}
-<p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil și la Foarte dificil, jocul nu îți spune care pacient e o capcană; afli în debriefing. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
+<p class="nota">Bolile, riscurile și punctajul sunt aceleași la toate nivelurile. La Dificil și la Foarte dificil, unii pacienți arată altfel decât de obicei, iar alții seamănă atât de bine cu o altă boală încât doar investigațiile le deosebesc. Jocul nu îți spune care sunt; afli în debriefing, împreună cu boala cu care se puteau confunda. La Ușor, atinge un cuvânt subliniat cu puncte ca să vezi ce înseamnă; timpul se oprește cât citești. Tot la Ușor, poți cere ${r.niveluri[0].indicii} indicii pe gardă: fiecare îți spune care ar fi pasul următor la pacientul deschis și de ce. Indiciile nu scad punctajul.</p>
 
 ${cuClasament ? `<h2>Clasamentul zilei</h2>
 <p>În fiecare zi, toți cei care joacă garda zilei la același nivel primesc aceiași pacienți. Fiecare nivel are clasamentul lui.</p>

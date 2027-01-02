@@ -4,7 +4,8 @@
   lucrari: autorii, titlul, revista, anul și linkul. „liber: true” înseamnă că textul integral se citește fără abonament.
            Datele vin din PubMed. Claude a citit rezumatele și, la ghidurile cu acces liber, pasajele folosite, nu toate lucrările integral.
   cazuri:  ce surse are fiecare lecție și ce găsește cititorul în fiecare („pentru”).
-           Cheia este id-ul cazului. La cazurile cu forme: „caz/forma”. Pentru capcane: „caz/prezentare”, care se adaugă la celelalte.
+           Cheia este id-ul cazului. La cazurile cu forme: „caz/forma”. Pentru capcane: „caz/prezentare”, care se adaugă la celelalte;
+           pentru perechile de boli care arată la fel la sosire: „caz/pereche”.
   Alegerea surselor și frazele „pentru” sunt propuse de Claude și aprobate de autor (31.12.2026). Ce se adaugă de acum primește DE_VALIDAT.
 */
 const SURSE = {
@@ -42,6 +43,13 @@ const SURSE = {
     "wses-ischemie": { autori: "Bala M și colab.", titlu: "Acute mesenteric ischemia: updated guidelines of the World Society of Emergency Surgery", unde: "World J Emerg Surg", an: 2022, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9580452/", liber: true },
     "lactat-ischemie": { autori: "Nuzzo A și colab.", titlu: "Normal Lactate and Unenhanced CT-Scan Result in Delayed Diagnosis of Acute Mesenteric Ischemia", unde: "Am J Gastroenterol", an: 2020, link: "https://pubmed.ncbi.nlm.nih.gov/33156109/" },
     "esc-fa": { autori: "Van Gelder IC și colab.", titlu: "2024 ESC Guidelines for the management of atrial fibrillation developed in collaboration with the European Association for Cardio-Thoracic Surgery (EACTS)", unde: "Eur Heart J", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/39210723/" },
+    "anevrism-litiaza": { autori: "Borrero E, Queral LA", titlu: "Symptomatic abdominal aortic aneurysm misdiagnosed as nephroureterolithiasis", unde: "Ann Vasc Surg", an: 1988, link: "https://pubmed.ncbi.nlm.nih.gov/3196649/" },  // aprobat de autor
+    "anevrism-hematurie": { autori: "Pomper SR și colab.", titlu: "Hematuria associated with ruptured abdominal aortic aneurysms", unde: "Int Surg", an: 1995, link: "https://pubmed.ncbi.nlm.nih.gov/8775616/" },  // aprobat de autor
+    "retrocecal-sus": { autori: "Ong EM, Venkatesh SK", titlu: "Ascending retrocecal appendicitis presenting with right upper abdominal pain: utility of computed tomography", unde: "World J Gastroenterol", an: 2009, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2715990/", liber: true },  // aprobat de autor
+    "ulcer-sau-pancreatita": { autori: "Shikata J și colab.", titlu: "Statistical analysis in the differentiation between cases of serious acute pancreatitis and generalized peritonitis due to a perforated peptic ulcer", unde: "Int Surg", an: 1981, link: "https://pubmed.ncbi.nlm.nih.gov/7345042/" },  // aprobat de autor
+    "ecg-abdomen": { autori: "Oguzturk H și colab.", titlu: "The evaluation of electrocardiogram findings in acute abdominal pain patients admitted to the emergency department", unde: "J Prim Care Community Health", an: 2011, link: "https://pubmed.ncbi.nlm.nih.gov/23804796/" },  // aprobat de autor
+    "ischemie-gastroenterita": { autori: "Morbi AH, Nordon IM", titlu: "Emergency revascularisation in a patient with acute mesenteric ischaemia: the role of open revascularisation and compensatory blood flow", unde: "Acta Chir Belg", an: 2016, link: "https://pubmed.ncbi.nlm.nih.gov/27426671/" },  // aprobat de autor
+    "crp-diaree": { autori: "Cho H și colab.", titlu: "Procalcitonin and C-Reactive Protein as Diagnostic Biomarkers for Bacterial Gastroenteritis: A Retrospective Analysis", unde: "J Clin Med", an: 2025, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11989930/", liber: true },  // aprobat de autor
     "anevrism-confundat": { autori: "Azhar B și colab.", titlu: "Misdiagnosis of ruptured abdominal aortic aneurysm: systematic review and meta-analysis", unde: "J Endovasc Ther", an: 2014, link: "https://pubmed.ncbi.nlm.nih.gov/25101588/" },
     "anevrism-examen": { autori: "Fink HA și colab.", titlu: "The accuracy of physical examination to detect abdominal aortic aneurysm", unde: "Arch Intern Med", an: 2000, link: "https://pubmed.ncbi.nlm.nih.gov/10737283/" },
     "anevrism-lichide": { autori: "Moreno DH și colab.", titlu: "Controlled hypotension versus normotensive resuscitation strategy for people with ruptured abdominal aortic aneurysm", unde: "Cochrane Database Syst Rev", an: 2018, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6513606/", liber: true },
@@ -127,10 +135,16 @@ const SURSE = {
       { lucrare: "urina-apendicita", pentru: "Leucocitele și hematiile în urină apar și în apendicită, mai ales când apendicele este retrocecal." },
       { lucrare: "nativ-pielonefrita", pentru: "La 149 de pacienți examinați în ambele feluri, CT-ul fără contrast a fost normal la o treime, iar cel cu contrast, la aproape un sfert." }   // aprobat de autor
     ],
+    "pielonefrita/pereche": [
+      { lucrare: "retrocecal-sus", pentru: "Patru apendicite retrocecale cu durere în dreapta sus: una a fost luată întâi drept pielonefrită. CT-ul a lămurit cazurile." }  // aprobat de autor
+    ],
     "colica-renala": [
       { lucrare: "eau-litiaza", pentru: "Ecografia este prima investigație, iar CT-ul cu doză mică, cea de ales în colica acută. Calculii sub 6 mm se pot elimina singuri. Durerea se tratează imediat." },
       { lucrare: "drenaj-rinichi", pentru: "La infecția deasupra unui calcul, întârzierea drenajului crește mortalitatea, oricare ar fi metoda." },
       { lucrare: "acr-flanc", pentru: "CT-ul fără contrast este prima alegere la durerea bruscă de flanc, când se bănuiește un calcul." }   // aprobat de autor
+    ],
+    "colica-renala/pereche": [
+      { lucrare: "anevrism-litiaza", pentru: "Din 134 de pacienți cu anevrism dureros, 24 au primit întâi diagnosticul de pietre la rinichi, de aceea se privește și aorta." }  // aprobat de autor
     ],
     "cistita": [
       { lucrare: "afp-cistita", pentru: "La o femeie cu simptome tipice, fără semne de boală generală, diagnosticul este clinic, chiar și fără sumar de urină. Se tratează acasă, cu un antibiotic de scurtă durată." },
@@ -143,8 +157,10 @@ const SURSE = {
       { lucrare: "durere-pelvina", pentru: "Ce boli ginecologice intră în discuție la o femeie cu durere acută în abdomenul inferior și de ce se începe cu testul de sarcină." },
       { lucrare: "nativ-apendicita", pentru: "CT-ul găsește apendicita la 96 din 100 de bolnavi cu contrast și la 91 din 100 fără." }   // aprobat de autor
     ],
-    "apendicita/prezentare": [
-      { lucrare: "retrocecal-ct", pentru: "Peste jumătate dintre pacienții cu apendice retrocecal ascendent au avut semne atipice; cum arată la CT." }
+    "apendicita/pereche": [
+      { lucrare: "retrocecal-ct", pentru: "Peste jumătate dintre pacienții cu apendice retrocecal ascendent au avut semne atipice; cum arată la CT." },
+      { lucrare: "retrocecal-sus", pentru: "Patru apendicite retrocecale cu durere în dreapta sus: una a fost luată întâi drept pielonefrită, alta drept colică renală. CT-ul le-a lămurit." },  // aprobat de autor
+      { lucrare: "urina-apendicita", pentru: "Leucocitele și hematiile în urină apar și în apendicită, mai ales când apendicele este retrocecal." }  // aprobat de autor
     ],
     "ulcer-perforat": [
       { lucrare: "intarziere-ulcer", pentru: "Fiecare oră de întârziere până la operație a scăzut șansa de supraviețuire cu 2,4%." },
@@ -154,6 +170,9 @@ const SURSE = {
     ],
     "ulcer-perforat/prezentare": [
       { lucrare: "wses-ulcer", pentru: "La o perforație acoperită, semnele de peritonită pot fi slabe sau pot lipsi." }
+    ],
+    "ulcer-perforat/pereche": [
+      { lucrare: "ulcer-sau-pancreatita", pentru: "Autorii au căutat semne care să deosebească pancreatita gravă de perforație și fără gaz liber sau amilază, pentru că cele două se confundă." }  // aprobat de autor
     ],
     "splina/fara-extravazare": [
       { lucrare: "wses-splina", pentru: "Tratamentul conservator este contraindicat la pacientul instabil, cu peritonită sau cu alte leziuni care cer operație. Fără embolizare la îndemână, leziunile moderate și severe se operează și la pacientul stabil." },
@@ -201,6 +220,9 @@ const SURSE = {
       { lucrare: "lipaza", pentru: "Gravitatea nu depinde de cât de mult cresc amilaza și lipaza la internare." },
       { lucrare: "acg-pancreatita", pentru: "Cum se dau lichidele și cum se reevaluează pacientul în primele ore." }
     ],
+    "pancreatita/pereche": [
+      { lucrare: "ulcer-sau-pancreatita", pentru: "Autorii au căutat semne care să deosebească pancreatita gravă de perforație și fără gaz liber sau amilază, pentru că cele două se confundă." }  // aprobat de autor
+    ],
     "pancreatita/severa": [
       { lucrare: "atlanta", pentru: "Forma severă este definită de insuficiența de organ care persistă peste 48 de ore." },
       { lucrare: "wses-pancreatita", pentru: "Indicațiile de operație: sindromul de compartiment abdominal, sângerarea care nu se oprește endovascular, ischemia intestinală. La sindromul de compartiment se încearcă întâi măsurile fără operație." },  // aprobat de autor
@@ -228,18 +250,21 @@ const SURSE = {
       { lucrare: "wses-ischemie", pentru: "Durerea disproporționată față de examen este ischemie până la proba contrarie. Angio-CT-ul se face fără întârziere, chiar și cu rinichii afectați. Heparina, revascularizarea și reevaluarea intestinului. Unde există experiență, prima alegere la artera astupată este tratamentul endovascular." },  // aprobat de autor
       { lucrare: "lactat-ischemie", pentru: "Un lactat normal nu exclude ischemia: a întârziat diagnosticul." }
     ],
-    "ischemie/prezentare": [
+    "ischemie/pereche": [
       { lucrare: "wses-ischemie", pentru: "Jumătate dintre ischemiile acute sunt date de embolii, de multe ori din fibrilația atrială." },
-      { lucrare: "esc-fa", pentru: "Fibrilația atrială poate fi paroxistică, adică apare și dispare." }
+      { lucrare: "esc-fa", pentru: "Fibrilația atrială poate fi paroxistică, adică apare și dispare." },
+      { lucrare: "ischemie-gastroenterita", pentru: "O pacientă tratată întâi pentru gastroenterită virală; CT-ul, făcut mai târziu, a arătat artera astupată." }  // aprobat de autor
     ],
     "anevrism": [
       { lucrare: "anevrism-confundat", pentru: "Cele mai frecvente confuzii sunt colica renală și infarctul. Masa pulsatilă a apărut la 45% dintre pacienți." },
       { lucrare: "nice-aorta", pentru: "Ecografie imediată la pat. Chirurgul vascular se anunță imediat dacă se vede anevrismul, dar și dacă ecografia nu este clară și suspiciunea rămâne. Lichidele se dau cu reținere." },
       { lucrare: "anevrism-lichide", pentru: "Nu există studii randomizate despre hipotensiunea permisivă în anevrismul rupt, deci recomandarea se bazează pe consensul experților." }
     ],
-    "anevrism/prezentare": [
+    "anevrism/pereche": [
       { lucrare: "anevrism-examen", pentru: "Palparea a găsit 91% dintre anevrisme la o talie sub 100 cm, dar doar 53% la o talie mai mare." },
-      { lucrare: "nice-aorta", pentru: "Ruptura este mai probabilă după 60 de ani, la fumători și la hipertensivi." }
+      { lucrare: "nice-aorta", pentru: "Ruptura este mai probabilă după 60 de ani, la fumători și la hipertensivi." },
+      { lucrare: "anevrism-litiaza", pentru: "Din 134 de pacienți cu anevrism dureros, 24 au primit întâi diagnosticul de pietre la rinichi. Cei 14 la care investigațiile au durat peste 5 ore au murit." },  // aprobat de autor
+      { lucrare: "anevrism-hematurie", pentru: "Sângele în urină a apărut la 87% din 30 de pacienți cu anevrism rupt; când se vedea cu ochiul liber, a întârziat diagnosticul." }  // aprobat de autor
     ],
     "pneumotorax": [
       { lucrare: "nice-trauma", pentru: "Pneumotoraxul sufocant se decomprimă înainte de imagistică dacă pacientul este instabil sau respiră foarte greu; urmează drenul. La ceilalți, imagistica se face de urgență." }
@@ -274,8 +299,9 @@ const SURSE = {
       { lucrare: "statpearls-vd", pentru: "Infarctul de ventricul drept: hipotensiune, jugulare pline, plămâni curați, prudență la nitrați și la lichide." },
       { lucrare: "nitrati-vd", pentru: "O părere diferită: o meta-analiză nu a găsit mai multe reacții adverse la nitrați, cu dovezi de calitate foarte slabă." }
     ],
-    "infarct/prezentare": [
-      { lucrare: "acc-sca", pentru: "Un prim ECG fără modificări nu exclude infarctul: se repetă, mai ales dacă simptomele continuă." }
+    "infarct/pereche": [
+      { lucrare: "acc-sca", pentru: "Un prim ECG fără modificări nu exclude infarctul: se repetă, mai ales dacă simptomele continuă." },
+      { lucrare: "infarct-fara-durere", pentru: "Din 4.667 de infarcte cu supradenivelare, 13% au venit fără durere în piept. Dintre aceștia, unul din zece avea durere în epigastru." }  // aprobat de autor
     ],
     "insuficienta-cardiaca": [
       { lucrare: "colecist-perete", pentru: "Peretele vezicular se îngroașă și în insuficiența cardiacă, ciroză sau hepatită, fără colecistită." },
@@ -303,6 +329,10 @@ const SURSE = {
     "enterocolita/prezentare": [
       { lucrare: "ileocecita", pentru: "Ileocecita infecțioasă doare în fosa iliacă dreaptă, cu diaree puțină sau deloc; ecografia o deosebește de apendicită." }
     ],
+    "enterocolita/pereche": [
+      { lucrare: "crp-diaree", pentru: "CRP-ul crescut a recunoscut 79% dintre diareile bacteriene, deci o valoare mică nu exclude infecția." },  // aprobat de autor
+      { lucrare: "wses-ischemie", pentru: "Durerea disproporționată față de examen este ischemie până la proba contrarie." }  // aprobat de autor
+    ],
     "hepatita": [
       { lucrare: "acg-ficat", pentru: "Cum se interpretează transaminazele și bilirubina crescute." },
       { lucrare: "coledoc-transaminaze", pentru: "Transaminaze peste 500 au apărut la cam o treime dintre pacienții cu calculi în coledoc." },
@@ -314,6 +344,9 @@ const SURSE = {
       { lucrare: "nice-litiaza", pentru: "La bănuiala de pietre în vezica biliară se fac și ecografia, și probele hepatice." },  // aprobat de autor
       { lucrare: "cochrane-colica", pentru: "Operația precoce a scăzut complicațiile din perioada de așteptare, dar dovada vine dintr-un singur studiu." },
       { lucrare: "colica-10-ani", pentru: "Aproape jumătate dintre pacienții veniți la urgență cu o colică nu au revenit și nu s-au operat în 5 ani." }
+    ],
+    "colica-biliara/pereche": [
+      { lucrare: "ecg-abdomen", pentru: "Din 120 de pacienți veniți la urgență cu o durere abdominală nelămurită, 3 aveau supradenivelare de ST pe ECG." }  // aprobat de autor
     ],
     "hernie-reductibila": [
       { lucrare: "herniasurge", pentru: "Herniile cu simptome se operează programat; la bărbații cu simptome minime, supravegherea este acceptabilă." },
@@ -330,7 +363,7 @@ const SURSE = {
 
   // Sursele unui pacient din debriefing: cele ale prezentării mai puțin tipice, apoi cele ale lecției. O lucrare apare o singură dată.
   ale(id, forma, prezentare) {
-    const lista = (prezentare ? this.cazuri[id + "/prezentare"] || [] : []).concat(this.cazuri[forma ? id + "/" + forma : id] || []);
+    const lista = (prezentare ? this.cazuri[id + (prezentare === "pereche" ? "/pereche" : "/prezentare")] || [] : []).concat(this.cazuri[forma ? id + "/" + forma : id] || []);
     const dupaLucrare = new Map();
     lista.forEach((x) => {
       const y = dupaLucrare.get(x.lucrare);
