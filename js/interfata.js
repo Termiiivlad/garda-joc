@@ -994,7 +994,7 @@
     let vazut = 0;
     $("c-diagnostic").querySelectorAll("[data-din]").forEach((g) => {
       let aici = 0;
-      g.querySelectorAll("[data-diagnostic]").forEach((b) => { b.hidden = cauta ? !simplu(b.textContent).includes(cauta) && !prescurtarile(b.dataset.diagnostic).some((x) => simplu(x).startsWith(cauta)) : !!grupAles && g.dataset.din !== grupAles; if (!b.hidden) aici++; });
+      g.querySelectorAll("[data-diagnostic]").forEach((b) => { b.hidden = cauta ? !simplu(b.textContent).includes(cauta) && !prescurtarile(b.dataset.diagnostic).some((x) => (" " + simplu(x)).includes(" " + cauta)) : !!grupAles && g.dataset.din !== grupAles; if (!b.hidden) aici++; });
       g.hidden = !aici;
       vazut += aici;
     });
@@ -1234,8 +1234,11 @@
     alese.sort((a, b) => a.de - b.de).forEach((x) => {
       if (puse.has(x.i + x.fel)) return;
       puse.add(x.i + x.fel);
-      html += curat(text.slice(loc, x.de)) + butonLamurire("termen:" + x.i + ":" + x.fel, text.slice(x.de, x.la));
-      loc = x.la;
+      // Punctul sau virgula de după termen rămâne lângă el: altfel, pe telefon, poate ajunge singur pe rândul următor.
+      const semn = (text.slice(x.la).match(/^[.,;:)]+/) || [""])[0];
+      const buton = butonLamurire("termen:" + x.i + ":" + x.fel, text.slice(x.de, x.la));
+      html += curat(text.slice(loc, x.de)) + (semn ? '<span class="lipit">' + buton + curat(semn) + "</span>" : buton);
+      loc = x.la + semn.length;
     });
     return html + curat(text.slice(loc));
   }

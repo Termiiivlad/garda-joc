@@ -185,14 +185,19 @@ const REGULI = {
     { grup: "Abdomen", lista: [
       { id: "abces", nume: "Abces perianal", echipa: "partiala" },
       { id: "anevrism", nume: "Anevrism de aortă rupt", cautare: ["AAA"], echipa: "completa", sangerare: true },
+      { id: "angiocolita", nume: "Angiocolită acută", cautare: ["colangită"], echipa: "completa" },   // aprobat de autor: numele și căutarea
       { id: "apendicita", nume: "Apendicită acută", echipa: "partiala" },
       { id: "colecistita", nume: "Colecistită acută", echipa: "completa" },
       { id: "colica-biliara", nume: "Colică biliară", cautare: ["litiază", "calcul"], echipa: "completa" },
-      { id: "hernie-reductibila", nume: "Hernie care se reduce", echipa: "partiala" },
-      { id: "hernie", nume: "Hernie ireductibilă sau strangulată", echipa: "partiala" },
-      { id: "ischemie", nume: "Ischemie mezenterică", echipa: "completa" },
+      { id: "diverticulita", nume: "Diverticulită acută", cautare: ["sigmoidită", "perforație", "abces pericolic"], echipa: "completa" },   // aprobat de autor: numele și căutarea
+      { id: "eventratie-reductibila", nume: "Eventrație care se reduce", cautare: ["eventrație reductibilă", "hernie incizională", "hernie ventrală"], echipa: "partiala" },   // aprobat de autor: numele și căutarea
+      { id: "eventratie", nume: "Eventrație ireductibilă sau strangulată", cautare: ["eventrație încarcerată", "hernie incizională", "hernie ventrală"], echipa: "partiala" },   // aprobat de autor: numele și căutarea
+      { id: "hernie-reductibila", nume: "Hernie care se reduce", cautare: ["hernie reductibilă"], echipa: "partiala" },   // aprobat de autor: căutarea
+      { id: "hernie", nume: "Hernie ireductibilă sau strangulată", cautare: ["hernie încarcerată", "hernie strangulată"], echipa: "partiala" },   // aprobat de autor: căutarea
+      { id: "icter-obstructiv", nume: "Icter obstructiv", cautare: ["icter mecanic", "litiază coledociană", "calcul în coledoc", "tumoră de cap de pancreas", "colangiocarcinom"], echipa: "completa" },   // aprobat de autor: numele și căutarea
+      { id: "ischemie", nume: "Ischemie mezenterică", cautare: ["infarct entero-mezenteric", "infarct mezenteric"], echipa: "completa" },   // aprobat de autor: căutarea
       { id: "ocluzie", nume: "Ocluzie intestinală", cautare: ["ileus"], echipa: "partiala" },
-      { id: "pancreatita", nume: "Pancreatită acută", echipa: "completa" },
+      { id: "pancreatita", nume: "Pancreatită acută", cautare: ["pancreas"], echipa: "completa" },   // aprobat de autor: căutarea
       { id: "stenoza", nume: "Stenoză digestivă înaltă", echipa: "completa" },
       { id: "ulcer-perforat", nume: "Ulcer perforat", cautare: ["perforație"], echipa: "completa" }
     ] },
@@ -258,9 +263,9 @@ const REGULI = {
   */
   sonde: {
     nazogastrica: { nume: "Sondă nazogastrică", durata: 10,            // durata: aprobat de autor
-      rezultat: "Se evacuează cam 50 ml de lichid gastric clar, fără sânge." },   // aprobat de autor
+      rezultat: "Se evacuează aproximativ 50 ml de lichid gastric clar, fără sânge." },   // aprobat de autor
     urinara: { nume: "Sondă urinară", durata: 5,                       // durata: aprobat de autor
-      rezultat: ["Urină clară, cam 60 ml pe oră.", "Urină concentrată, cam 30 ml pe oră.", "Urină foarte puțină, sub 15 ml pe oră."] }   // aprobat de autor
+      rezultat: ["Urină clară, aproximativ 60 ml pe oră.", "Urină concentrată, aproximativ 30 ml pe oră.", "Oligurie, sub 15 ml pe oră."] }   // aprobat de autor
   },
   durataInternare: 10,
   monitorizare: 240,                     // minute în UPU, până la reevaluare (cerută de autor)
@@ -329,7 +334,8 @@ const REGULI = {
     { nume: "Mihnea S.", sex: "M" }, { nume: "Teodora C.", sex: "F" }, { nume: "Horia B.", sex: "M" },
     { nume: "Raluca D.", sex: "F" }, { nume: "Emil F.", sex: "M" }, { nume: "Sanda I.", sex: "F" },
     { nume: "Luca E.", sex: "M" }, { nume: "Simona V.", sex: "F" },
-    { nume: "Tudor I.", sex: "M" }, { nume: "Carmen L.", sex: "F" }, { nume: "Iustin M.", sex: "M" }, { nume: "Adela P.", sex: "F" }
+    { nume: "Tudor I.", sex: "M" }, { nume: "Carmen L.", sex: "F" }, { nume: "Iustin M.", sex: "M" }, { nume: "Adela P.", sex: "F" },
+    { nume: "Paul Z.", sex: "M" }, { nume: "Nadia O.", sex: "F" }, { nume: "Cezar T.", sex: "M" }, { nume: "Irina E.", sex: "F" }, { nume: "Liviu O.", sex: "M" }, { nume: "Olga Z.", sex: "F" }
   ],
 
   // Debriefing

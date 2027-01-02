@@ -80,6 +80,33 @@ const SURSE = {
     "coledoc-transaminaze": { autori: "Mohamed MFH și colab.", titlu: "Choledocholithiasis Can Present with Marked Transaminases Elevation: Systematic Review and Meta-Analysis", unde: "Dig Dis Sci", an: 2023, link: "https://pubmed.ncbi.nlm.nih.gov/37269372/" },
     "coledoc-ecografie": { autori: "Gurusamy KS și colab.", titlu: "Ultrasound versus liver function tests for diagnosis of common bile duct stones", unde: "Cochrane Database Syst Rev", an: 2015, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6464762/", liber: true },
     "easl-ficat": { autori: "European Association for the Study of the Liver", titlu: "EASL Clinical Practical Guidelines on the management of acute (fulminant) liver failure", unde: "J Hepatol", an: 2017, link: "https://pubmed.ncbi.nlm.nih.gov/28417882/" },
+    // Aprobate de autor (02.01.2027): lucrările despre ischemia prin tromboză, eventrație, diverticulită, icter obstructiv și angiocolită (până la „angiocolita-tumora”). Citite doar rezumatele, în afară de ghidul WSES.
+    "eventratie-urgenta": { autori: "Quiroga-Centeno AC și colab.", titlu: "Mapping the therapeutic landscape in emergency incisional hernia: a scoping review", unde: "Hernia", an: 2025, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11836210/", liber: true },
+    "eventratie-registru": { autori: "Helgstrand F și colab.", titlu: "Outcomes after emergency versus elective ventral hernia repair: a prospective nationwide study", unde: "World J Surg", an: 2013, link: "https://pubmed.ncbi.nlm.nih.gov/23756775/" },
+    "eventratie-asteptare": { autori: "Verhelst J și colab.", titlu: "Watchful waiting in incisional hernia: is it safe?", unde: "Surgery", an: 2015, link: "https://pubmed.ncbi.nlm.nih.gov/25616943/" },
+    "eventratie-ct": { autori: "Hrebinko KA și colab.", titlu: "Predictors of acute incisional hernia incarceration at initial hernia diagnosis on computed tomography", unde: "J Trauma Acute Care Surg", an: 2024, link: "https://pubmed.ncbi.nlm.nih.gov/37335920/" },
+    // aprobate de autor (REVIEW-MEDICAL-3, punctele 4, 6 și 7): următoarele patru, citite ca rezumate
+    "eventratie-asteptare-sua": { autori: "Dadashzadeh ER și colab.", titlu: "The Risk of Incarceration During Nonoperative Management of Incisional Hernias: A Population-based Analysis of 30,998 Patients", unde: "Ann Surg", an: 2022, link: "https://pubmed.ncbi.nlm.nih.gov/32773624/" },
+    "eventratie-asteptare-danemarca": { autori: "Kokotovic D și colab.", titlu: "Watchful waiting as a treatment strategy for patients with a ventral hernia appears to be safe", unde: "Hernia", an: 2016, link: "https://pubmed.ncbi.nlm.nih.gov/26838293/" },
+    "charcot": { autori: "Rumsey S și colab.", titlu: "Diagnostic accuracy of Charcot's triad: a systematic review", unde: "ANZ J Surg", an: 2017, link: "https://pubmed.ncbi.nlm.nih.gov/28213923/" },
+    "pancreas-olanda": { autori: "Mackay TM și colab.", titlu: "Nationwide compliance with a multidisciplinary guideline on pancreatic cancer during 6-year follow-up", unde: "Pancreatology", an: 2020, link: "https://pubmed.ncbi.nlm.nih.gov/33069583/" },
+    "ischemie-tromboza": { autori: "Peter D și colab.", titlu: "Embolic and Atherosclerosis-Associated Acute Mesenteric Ischemia: Distinct Clinical Entities with Different Outcomes", unde: "Ann Vasc Surg", an: 2026, link: "https://pubmed.ncbi.nlm.nih.gov/42874857/" },
+    "ischemie-biomarkeri": { autori: "Berikkhanov Z și colab.", titlu: "Biomarkers in Acute Mesenteric Ischemia: A Systematic Review of Diagnostic Performance and Injury-Related Signals", unde: "Diagnostics (Basel)", an: 2026, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13703922/", liber: true },
+    "wses-diverticulita": { autori: "Sartelli M și colab.", titlu: "2020 update of the WSES guidelines for the management of acute colonic diverticulitis in the emergency setting", unde: "World J Emerg Surg", an: 2020, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7206757/", liber: true },
+    "dinamo": { autori: "Mora-López L și colab.", titlu: "Efficacy and Safety of Nonantibiotic Outpatient Treatment in Mild Acute Diverticulitis (DINAMO-study): A Multicentre, Randomised, Open-label, Noninferiority Trial", unde: "Ann Surg", an: 2021, link: "https://pubmed.ncbi.nlm.nih.gov/34183510/" },
+    "crp-diverticulita": { autori: "Mäkelä JT și colab.", titlu: "The role of C-reactive protein in prediction of the severity of acute diverticulitis in an emergency unit", unde: "Scand J Gastroenterol", an: 2015, link: "https://pubmed.ncbi.nlm.nih.gov/25665622/" },
+    "diverticulita-ecografie": { autori: "Shokoohi H și colab.", titlu: "Ultrasound accuracy in acute diverticulitis: A systematic review and Meta-analysis", unde: "Am J Emerg Med", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/40088707/" },
+    "diverticulita-abces": { autori: "Lambrichts DPV și colab.", titlu: "Multicentre study of non-surgical management of diverticulitis with abscess formation", unde: "Br J Surg", an: 2019, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6593757/", liber: true },
+    "ladies": { autori: "Lambrichts DPV și colab.", titlu: "Hartmann's procedure versus sigmoidectomy with primary anastomosis for perforated diverticulitis with purulent or faecal peritonitis (LADIES): a multicentre, parallel-group, randomised, open-label, superiority trial", unde: "Lancet Gastroenterol Hepatol", an: 2019, link: "https://pubmed.ncbi.nlm.nih.gov/31178342/" },
+    "icter-adult": { autori: "Nelson M și colab.", titlu: "Evaluation of Jaundice in Adults", unde: "Am Fam Physician", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/39823630/" },
+    "asge-coledoc": { autori: "ASGE Standards of Practice Committee și colab.", titlu: "ASGE guideline on the role of endoscopy in the evaluation and management of choledocholithiasis", unde: "Gastrointest Endosc", an: 2019, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8594622/", liber: true },
+    "coledoc-operatie": { autori: "Dasari BV și colab.", titlu: "Surgical versus endoscopic treatment of bile duct stones", unde: "Cochrane Database Syst Rev", an: 2013, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6464772/", liber: true },
+    "drenaj-pancreas": { autori: "van der Gaag NA și colab.", titlu: "Preoperative biliary drainage for cancer of the head of the pancreas", unde: "N Engl J Med", an: 2010, link: "https://pubmed.ncbi.nlm.nih.gov/20071702/" },
+    "drenaj-stent-metalic": { autori: "Costamagna G și colab.", titlu: "Preoperative Biliary Drainage with Metal Stent Versus Early Surgery in Patients with Pancreatic Cancer: A Randomized Clinical Trial", unde: "Ann Surg Oncol", an: 2026, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13242453/", liber: true },
+    "easl-cale-biliara": { autori: "European Association for the Study of the Liver", titlu: "EASL Clinical Practice Guidelines on the management of extrahepatic cholangiocarcinoma", unde: "J Hepatol", an: 2025, link: "https://pubmed.ncbi.nlm.nih.gov/40348685/" },
+    "tokyo-angiocolita": { autori: "Miura F și colab.", titlu: "Tokyo Guidelines 2018: initial management of acute biliary infection and flowchart for acute cholangitis", unde: "J Hepatobiliary Pancreat Sci", an: 2018, link: "https://pubmed.ncbi.nlm.nih.gov/28941329/" },
+    "angiocolita-operatie": { autori: "Lai EC și colab.", titlu: "Endoscopic biliary drainage for severe acute cholangitis", unde: "N Engl J Med", an: 1992, link: "https://pubmed.ncbi.nlm.nih.gov/1584258/" },
+    "angiocolita-tumora": { autori: "Kumar R și colab.", titlu: "Endoscopic biliary drainage for severe acute cholangitis in biliary obstruction as a result of malignant and benign diseases", unde: "J Gastroenterol Hepatol", an: 2004, link: "https://pubmed.ncbi.nlm.nih.gov/15304115/" },
     "cochrane-colica": { autori: "Gurusamy KS și colab.", titlu: "Early versus delayed laparoscopic cholecystectomy for uncomplicated biliary colic", unde: "Cochrane Database Syst Rev", an: 2013, link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11473020/", liber: true },
     "colica-10-ani": { autori: "Altieri MS și colab.", titlu: "What happens to biliary colic patients in New York State? 10-year follow-up from emergency department visits", unde: "Surg Endosc", an: 2018, link: "https://pubmed.ncbi.nlm.nih.gov/29063306/" },
     "asteptare-hernie": { autori: "Fitzgibbons RJ Jr și colab.", titlu: "Watchful waiting vs repair of inguinal hernia in minimally symptomatic men: a randomized clinical trial", unde: "JAMA", an: 2006, link: "https://pubmed.ncbi.nlm.nih.gov/16418463/" },
@@ -250,6 +277,11 @@ const SURSE = {
       { lucrare: "wses-ischemie", pentru: "Durerea disproporționată față de examen este ischemie până la proba contrarie. Angio-CT-ul se face fără întârziere, chiar și cu rinichii afectați. Heparina, revascularizarea și reevaluarea intestinului. Unde există experiență, prima alegere la artera astupată este tratamentul endovascular." },  // aprobat de autor
       { lucrare: "lactat-ischemie", pentru: "Un lactat normal nu exclude ischemia: a întârziat diagnosticul." }
     ],
+    // Aprobate de autor (02.01.2027): sursele capcanei cu eventrația.
+    "ischemie/prezentare": [
+      { lucrare: "ischemie-tromboza", pentru: "La 43% dintre cei 190 de pacienți, artera s-a astupat pe ateroscleroză, nu printr-un cheag venit din inimă; la ei, tratamentul a început mai târziu și au murit în spital mai mulți (76% față de 60%)." },
+      { lucrare: "ischemie-biomarkeri", pentru: "Lactatul și D-dimerii pot crește și din alte cauze, deci nicio analiză nu ajunge singură: diagnosticul îl pune CT-ul cu contrast." }
+    ],
     "ischemie/pereche": [
       { lucrare: "wses-ischemie", pentru: "Jumătate dintre ischemiile acute sunt date de embolii, de multe ori din fibrilația atrială." },
       { lucrare: "esc-fa", pentru: "Fibrilația atrială poate fi paroxistică, adică apare și dispare." },
@@ -347,6 +379,58 @@ const SURSE = {
     ],
     "colica-biliara/pereche": [
       { lucrare: "ecg-abdomen", pentru: "Din 120 de pacienți veniți la urgență cu o durere abdominală nelămurită, 3 aveau supradenivelare de ST pe ECG." }  // aprobat de autor
+    ],
+    // Aprobate de autor (02.01.2027): alegerea surselor și frazele despre ele, la eventrație, diverticulită, icter obstructiv și angiocolită.
+    "eventratie": [
+      { lucrare: "wses-hernie", pentru: "Ghidul pentru herniile complicate ale peretelui abdominal, cu tot cu eventrațiile: la suspiciunea de strangulare se operează imediat." },
+      { lucrare: "eventratie-urgenta", pentru: "O trecere în revistă a 73 de studii despre eventrația operată de urgență: decese la cam 4% (12 studii), reintervenții la 8% și complicații la 31% (câte 5 studii)." },
+      { lucrare: "eventratie-registru", pentru: "În registrul danez al herniilor peretelui abdominal (ombilicale, epigastrice și eventrații), riscul de deces, de reintervenție și de reinternare a fost de 2 până la 15 ori mai mare la operația de urgență decât la cea programată." }
+    ],
+    "eventratie-reductibila": [
+      { lucrare: "eventratie-asteptare", pentru: "Din 104 pacienți care au așteptat, 34 au ajuns la operație, 8 dintre ei de urgență, pentru că eventrația s-a blocat." },
+      { lucrare: "eventratie-asteptare-sua", pentru: "Din 23.022 de pacienți neoperați, 1,2% au ajuns la operație de urgență în primul an și 2,6% în cinci ani." },
+      { lucrare: "eventratie-asteptare-danemarca", pentru: "Dintre pacienții cu eventrație care au așteptat, 4% au avut nevoie de operație de urgență în cinci ani." },
+      { lucrare: "eventratie-ct", pentru: "Riscul ca eventrația să se blocheze a fost mai mare când în sac era intestin subțire și când deschizătura era mai îngustă." }
+    ],
+    "diverticulita/simpla": [
+      { lucrare: "wses-diverticulita", pentru: "Ghidul pentru urgențe: CT la bănuiala de diverticulită; la forma necomplicată, antibioticele nu sunt obligatorii la pacientul cu imunitate bună și fără semne de infecție generală, iar cel fără alte boli se poate trata acasă." },
+      { lucrare: "dinamo", pentru: "Din 480 de pacienți cu o formă ușoară, tratați acasă, 3,3% dintre cei fără antibiotic au ajuns la internare, față de 5,8% dintre cei cu antibiotic." },
+      { lucrare: "crp-diverticulita", pentru: "Un CRP de peste 150 mg/L a despărțit forma complicată de cea simplă, cu sensibilitate de 85% și specificitate de 65%." }
+    ],
+    "diverticulita/abces": [
+      { lucrare: "wses-diverticulita", pentru: "Un abces de cel mult 4–5 cm se tratează întâi doar cu antibiotice; tratamentul nu reușește la cam 20% dintre pacienți. La cei cu abces, colonoscopia de mai târziu a găsit mai des un cancer." },
+      { lucrare: "diverticulita-abces", pentru: "La 447 de pacienți cu abces, rezultatele au fost asemănătoare cu drenaj sau doar cu antibiotice. De la 3 cm, tratamentul a eșuat mai des, iar de la 5 cm a fost nevoie mai des de operație." },
+      { lucrare: "diverticulita-ecografie", pentru: "Ecografia recunoaște diverticulita la 92,5% dintre pacienți, dar complicațiile doar la 58%, deci abcesul se caută la CT." }
+    ],
+    "diverticulita/peritonita": [
+      { lucrare: "wses-diverticulita", pentru: "Peritonita generalizată se operează: Hartmann la pacientul instabil sau cu multe boli, rezecție cu anastomoză la cel stabil." },
+      { lucrare: "ladies", pentru: "La pacienții stabili, sub 85 de ani și cu imunitate normală, rezecția cu anastomoză a fost preferabilă operației Hartmann: mai mulți au rămas fără stomă după un an." }
+    ],
+    "icter-obstructiv/litiaza": [
+      { lucrare: "icter-adult", pentru: "Cum se caută cauza unui icter: bilirubina totală și directă, enzimele ficatului, INR-ul, apoi ecografia, CT-ul sau colangiografia prin rezonanță magnetică." },
+      { lucrare: "coledoc-ecografie", pentru: "O ecografie negativă nu exclude calculii din coledoc." },
+      { lucrare: "coledoc-transaminaze", pentru: "Transaminaze peste 500 au apărut la cam o treime dintre pacienții cu calculi în coledoc, deci singure nu înseamnă hepatită." },
+      { lucrare: "asge-coledoc", pentru: "Ghidul pentru calculii din coledoc: când se bănuiesc și cum se extrag endoscopic." },
+      { lucrare: "coledoc-operatie", pentru: "Operația deschisă și extragerea endoscopică au avut decese și complicații asemănătoare; după operație au rămas mai puțini calculi." }
+    ],
+    "icter-obstructiv/pancreas": [
+      { lucrare: "icter-adult", pentru: "Cum se caută cauza unui icter, de la analize la imagini." },
+      { lucrare: "drenaj-pancreas", pentru: "Drenajul de rutină înaintea operației a adus complicații grave la 74% dintre pacienți, față de 39% la operația făcută devreme. Studiul a cuprins doar pacienți cu bilirubina de cel mult 14,6 mg/dL." },
+      { lucrare: "pancreas-olanda", pentru: "Ghidul olandez cere drenaj înaintea operației când bilirubina trece de 250 µmol/L, adică de 14,6 mg/dL." },
+      { lucrare: "drenaj-stent-metalic", pentru: "Cu stent metalic, drenajul nu a mai fost mai riscant decât operația făcută devreme." }
+    ],
+    "icter-obstructiv/cale-biliara": [
+      { lucrare: "easl-cale-biliara", pentru: "Ghidul european pentru colangiocarcinomul extrahepatic: diagnostic, clasificare și tratament." },
+      { lucrare: "icter-adult", pentru: "Cum se caută cauza unui icter, de la analize la imagini." }
+    ],
+    "angiocolita/litiaza": [
+      { lucrare: "tokyo-angiocolita", pentru: "Forma ușoară răspunde de obicei la antibiotice; cea medie cere drenaj precoce, iar cea severă, cât mai repede după primele măsuri." },
+      { lucrare: "angiocolita-operatie", pentru: "La angiocolita severă, au murit 13 din 41 de pacienți operați de urgență și 4 din 41 cu drenaj endoscopic." },
+      { lucrare: "charcot", pentru: "Triada febră, icter și durere apare doar la 36% dintre pacienții cu angiocolită: când există, ajută mult, dar lipsa ei nu exclude boala." }
+    ],
+    "angiocolita/tumora": [
+      { lucrare: "angiocolita-tumora", pentru: "Drenajul endoscopic a funcționat la fel de bine la blocajul printr-o tumoră și la cel benign: 94% și 96% dintre pacienți s-au ameliorat." },
+      { lucrare: "tokyo-angiocolita", pentru: "Cauza se tratează după ce starea generală s-a îmbunătățit; întâi se golește bila." }
     ],
     "hernie-reductibila": [
       { lucrare: "herniasurge", pentru: "Herniile cu simptome se operează programat; la bărbații cu simptome minime, supravegherea este acceptabilă." },
